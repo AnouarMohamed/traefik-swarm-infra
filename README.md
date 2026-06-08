@@ -57,3 +57,13 @@ Paste the generated value into `TRAEFIK_AUTH_USERS` in `.env`.
 4. `cleanup/`
 
 Each service folder keeps its own deployment script and stack file.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Operations](docs/OPERATIONS.md)
+- [Security](docs/SECURITY.md)
+- [Service Inventory](docs/SERVICE_INVENTORY.md)
+- [Evolution To Nginx And K3s](docs/EVOLUTION_TO_NGINX_AND_K3S.md)
+- [Validation Guide](docs/VALIDATION.md)
+- [Runbooks](runbooks/README.md)
