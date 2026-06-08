@@ -1,0 +1,85 @@
+version: '3.8'
+services:
+  RP:
+    image: "traefik:v2.11.25"
+    command:
+      - --log.level=DEBUG
+      - --log.filePath=/var/log/traefik/traefik.log
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --providers.docker
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.swarmmode=true
+      - --providers.docker.network=traefik-net
+      - --api
+      - --api.dashboard=true
+      - --certificatesresolvers.leresolver.acme.caserver=https://acme-v02.api.letsencrypt.org/directory
+
+      - --certificatesresolvers.leresolver.acme.email=${LETSENCRYPT_EMAIL:-admin@example.com}
+
+      - --certificatesresolvers.leresolver.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.leresolver.acme.tlschallenge=true
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - traefik-net
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - letsencrypt:/letsencrypt
+      - traefik-logs:/var/log/traefik
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+      labels:
+        # Dashboard
+        - "traefik.enable=true"
+       
+        - "traefik.http.routers.traefik.rule=Host(`traefik.itorchestra.com`)"
+        - "traefik.http.routers.traefik.service=api@internal"
+        - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+        - "traefik.http.routers.traefik.tls.certresolver=leresolver"
+        - "traefik.http.routers.traefik.entrypoints=websecure"
+        - "traefik.http.routers.traefik.middlewares=authinfra,infra-ratelimit,infra-compress"
+
+        # global redirect to https
+        - "traefik.http.routers.http-catchall.rule=hostregexp(`{host:.+}`)"
+        - "traefik.http.routers.http-catchall.entrypoints=web"
+        - "traefik.http.routers.http-catchall.middlewares=redirect-to-https"
+
+        # Middlewares
+
+        - "traefik.http.middlewares.authinfra.basicauth.users=${TRAEFIK_AUTH_USERS:?set TRAEFIK_AUTH_USERS in .env}"
+        - "traefik.http.middlewares.authinfra.basicauth.removeheader=true"
+
+        # Ratelimit.
+        - "traefik.http.middlewares.infra-ratelimit.ratelimit.average=6000"
+        - "traefik.http.middlewares.infra-ratelimit.ratelimit.burst=400"
+        - "traefik.http.middlewares.infra-ratelimit.ratelimit.period=1m"
+        
+        # Retry 4 times with exponential backoff
+        - "traefik.http.middlewares.infra-retry.retry.attempts=4"
+        - "traefik.http.middlewares.infra-retry.retry.initialinterval=100ms"
+        
+        # Enable compression
+        - "traefik.http.middlewares.infra-compress.compress=true"
+
+        # Middleware redirect to https
+        - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+        - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+
+        # Middleware redirect to www
+        - "traefik.http.middlewares.redirect-to-www.redirectregex.regex=^https?://(?:www\\.)?(.*)"
+        - "traefik.http.middlewares.redirect-to-www.redirectregex.replacement=https://www.$$1"
+        - "traefik.http.middlewares.redirect-to-www.redirectregex.permanent=true"
+
+networks:
+  traefik-net:
+    external: true
+volumes:
+  letsencrypt:
+    external: true
+  traefik-logs:
+    external: true

@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  wp:
+    image: ito/wordpress:latest
+    env_file:
+      - .env
+    deploy:
+      replicas: 1
+      labels:
+         - "traefik.enable=true"
+         - "traefik.http.routers.school-plus-wp.rule=Host(`school-plus.itorchestra.com`)"
+         - "traefik.http.services.school-plus-wp.loadbalancer.server.port=80"
+         - "traefik.http.routers.school-plus-wp.tls=true"
+         - "traefik.http.routers.school-plus-wp.tls.certresolver=leresolver"
+         - "traefik.http.routers.school-plus-wp.entrypoints=websecure"
+         - "traefik.http.routers.school-plus-wp.middlewares=authinfra"
+    volumes:
+         - school-plus:/var/www/html
+    networks:
+      - traefik-net
+      - mysql-net
+
+
+volumes:
+  school-plus:
+    external: true
+
+networks:
+  traefik-net:
+    external: true
+  mysql-net:
+    external: true

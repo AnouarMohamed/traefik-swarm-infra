@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  wp:
+    image: ito/wordpress:latest
+    env_file:
+      - .env
+    deploy:
+      replicas: 1
+      labels:
+         - "traefik.enable=true"
+         - "traefik.http.routers.elysium-empyrean-wp.rule=Host(`elysium-empyrean.itorchestra.com`)"
+         - "traefik.http.services.elysium-empyrean-wp.loadbalancer.server.port=80"
+         - "traefik.http.routers.elysium-empyrean-wp.tls=true"
+         - "traefik.http.routers.elysium-empyrean-wp.tls.certresolver=leresolver"
+         - "traefik.http.routers.elysium-empyrean-wp.entrypoints=websecure"
+         - "traefik.http.routers.elysium-empyrean-wp.middlewares=infra-compress"
+    volumes:
+         - elysium-empyrean:/var/www/html
+    networks:
+      - traefik-net
+      - mysql-net
+
+
+volumes:
+  elysium-empyrean:
+    external: true
+
+networks:
+  traefik-net:
+    external: true
+  mysql-net:
+    external: true

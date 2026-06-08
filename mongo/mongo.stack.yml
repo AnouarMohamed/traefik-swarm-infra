@@ -1,0 +1,62 @@
+version: '3.1'
+
+services:
+  db:
+    image: mongo:7.0.11
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/MOONGO_ROOT_PASSWORD
+    networks:
+      - mongo-db
+    ports:
+      - 27017:27017
+    secrets:
+      - MOONGO_ROOT_PASSWORD
+    volumes:
+      - mongo-db:/data/db
+      - mongo-config:/data/configdb
+    
+  mongo-express:
+    image: mongo-express
+    environment:
+      ME_CONFIG_MONGODB_ENABLE_ADMIN: 'true'
+      ME_CONFIG_MONGODB_SERVER: 'db'
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_MONGODB_ADMINUSERNAME: root
+      ME_CONFIG_MONGODB_ADMINPASSWORD_FILE: /run/secrets/MOONGO_ROOT_PASSWORD
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD_FILE: /run/secrets/MONGO_EXPRESS_PASSWORD
+    networks:
+      - traefik-net
+      - mongo-db
+    secrets:
+      - MOONGO_ROOT_PASSWORD
+      - MONGO_EXPRESS_PASSWORD
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.mongo-express.rule=Host(`mongo-panel.itorchestra.com`)"
+        - "traefik.http.services.mongo-express.loadbalancer.server.port=8081"
+        - "traefik.http.routers.mongo-express.tls=true"
+        - "traefik.http.routers.mongo-express.tls.certresolver=leresolver"
+        - "traefik.http.routers.mongo-express.middlewares=infra-ratelimit"
+        - "traefik.http.routers.mongo-express.entrypoints=websecure"
+   
+volumes:
+  mongo-db:
+    external: true
+  mongo-config:
+    external: true
+
+networks:
+  traefik-net:
+    external: true
+  mongo-db:
+    external: true
+
+secrets:
+  MOONGO_ROOT_PASSWORD:
+    external: true
+  MONGO_EXPRESS_PASSWORD:
+    external: true

@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.3
+    deploy:
+      replicas: 1
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/MYSQL_PRIME_ROOT_PASSWORD
+    volumes:
+      - mysql-vol:/var/lib/mysql
+    networks:
+      - mysql-net
+    secrets:
+      - MYSQL_PRIME_ROOT_PASSWORD
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:5.2.1
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.phpmyadmin.rule=Host(`admin.itorchestra.com`)"
+        - "traefik.http.services.phpmyadmin.loadbalancer.server.port=80"
+        - "traefik.http.routers.phpmyadmin.tls=true"
+        - "traefik.http.routers.phpmyadmin.tls.certresolver=leresolver"
+        - "traefik.http.routers.phpmyadmin.middlewares=authinfra"
+        - "traefik.http.routers.phpmyadmin.entrypoints=websecure"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 300M
+    networks:
+      - traefik-net
+      - mysql-net
+
+
+volumes:
+  mysql-vol:
+    external: true
+
+networks:
+  traefik-net:
+    external: true
+  mysql-net:
+    external: true
+
+secrets:
+  MYSQL_PRIME_ROOT_PASSWORD:
+    external: true

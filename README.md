@@ -1,0 +1,59 @@
+# ITO Traefik Swarm Infrastructure
+
+This repository contains the first infrastructure phase for ITO: Docker Swarm application stacks exposed through Traefik.
+
+It is intended as a presentation-ready and sanitized infrastructure reference. Secrets are not committed. Runtime credentials must be supplied through Docker secrets or local `.env` files.
+
+## Contents
+
+- `traefik/` - Traefik reverse proxy stack, ACME TLS, dashboard route, middlewares.
+- `portainer/` - Portainer CE and Swarm agent stack.
+- `jenkins/` - Jenkins service stack.
+- `glpi/` - GLPI stack.
+- `passbolt/` - Passbolt and MariaDB stack using Docker secrets.
+- `superset/` - Superset custom image and stack template.
+- `mongo/` - MongoDB and Mongo Express stack using Docker secrets.
+- `mysql-stack/` - Production MySQL and phpMyAdmin stack.
+- `mysql-dev/` - Development MySQL and phpMyAdmin stack.
+- `wordpress-apps/` - Shared WordPress image and per-site stack files.
+- `cleanup/` - Docker cleanup helper stack.
+
+## Security Notes
+
+- Real `.env` files are ignored.
+- Docker secrets are referenced by name only.
+- Traefik Basic Auth users are injected through `TRAEFIK_AUTH_USERS`.
+- ACME account data such as `acme.json` is ignored.
+
+## Minimal Setup
+
+Create the Swarm network once:
+
+```bash
+docker network create --driver overlay --attachable traefik-net
+```
+
+Create required external volumes and Docker secrets before deploying stacks that reference them.
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+Generate the Traefik Basic Auth value:
+
+```bash
+docker run --rm httpd:2.4 htpasswd -nbB admin 'change-me'
+```
+
+Paste the generated value into `TRAEFIK_AUTH_USERS` in `.env`.
+
+## Deploy Order
+
+1. `traefik/`
+2. data services: `mysql-stack/`, `mysql-dev/`, `mongo/`, `passbolt/`
+3. applications: `portainer/`, `jenkins/`, `glpi/`, `superset/`, `wordpress-apps/*`
+4. `cleanup/`
+
+Each service folder keeps its own deployment script and stack file.
