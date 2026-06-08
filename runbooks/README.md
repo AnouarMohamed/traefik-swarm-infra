@@ -84,3 +84,63 @@ git status --short
 ```
 
 Real secrets must not appear in tracked files.
+
+## 7. Validate All Traefik Labels
+
+```bash
+rg -n "traefik.http.routers|traefik.http.services|traefik.enable" .
+```
+
+For a deployed service:
+
+```bash
+docker service inspect <stack>_<service> --format '{{json .Spec.Labels}}'
+```
+
+Check router name, host rule, TLS resolver, middleware, and target port.
+
+## 8. Recreate Edge Network
+
+Only do this if the network is missing and no services are attached.
+
+```bash
+docker network create --driver overlay --attachable traefik-net
+```
+
+If services already exist, redeploy affected stacks so they attach to the recreated network.
+
+## 9. Restore Traefik ACME Volume
+
+```bash
+docker volume create letsencrypt || true
+docker run --rm \
+  -v letsencrypt:/data \
+  -v "$PWD:/backup" \
+  alpine sh -c "cd /data && tar xzf /backup/traefik-letsencrypt-backup.tgz"
+cd traefik
+./deploy.sh
+```
+
+Validate:
+
+```bash
+docker service logs traefik_RP --tail 100
+curl -Ik https://traefik.itorchestra.com/
+```
+
+## 10. Emergency Disable A Public Route
+
+Remove or set:
+
+```yaml
+- "traefik.enable=false"
+```
+
+Then redeploy the affected stack:
+
+```bash
+cd <stack-folder>
+./deploy.sh
+```
+
+Confirm the route disappeared from the dashboard.
