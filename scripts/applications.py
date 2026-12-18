@@ -158,7 +158,8 @@ def main():
     admin = "probe:" + (TEMP / "dashboard-pass").read_text().strip()
     os.environ.update(WORDPRESS_IMAGE="ito/wordpress:ci", SUPERSET_IMAGE="ito/superset:ci",
                       MONGO_ADMIN_CIDRS="192.0.2.1/32", PORTAINER_ADMIN_CIDRS="192.0.2.1/32")
-    docker("node", "update", "--label-add", "portainer_agent=true", "self")
+    node = docker("info", "--format", "{{.Swarm.NodeID}}")
+    docker("node", "update", "--label-add", "portainer_agent=true", node)
     for name in ["mysql-net", "mysql-dev", "mongo-db"]:
         docker("network", "create", "--driver", "overlay", "--internal", name)
     for name in ["mysql-vol", "mysql-dev", "mongo-db", "mongo-config", "jenkins-home", "superset-vol"]:
