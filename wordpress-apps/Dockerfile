@@ -2,7 +2,9 @@ FROM wordpress:7.2.0-php8.4-apache@sha256:00612fa4596cd40e43a7f193c72286bb78019f
 
 COPY custom.ini $PHP_INI_DIR/conf.d/
 # Remove compiler headers and their dependent development tools from the PHP runtime.
-RUN apt-get purge -y --auto-remove linux-libc-dev \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade login.defs passwd \
+    && apt-get purge -y --auto-remove linux-libc-dev \
     && rm -rf /var/lib/apt/lists/* \
     && sed -i -e 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
     && sed -i -e 's/:80>/:8080>/' /etc/apache2/sites-available/000-default.conf

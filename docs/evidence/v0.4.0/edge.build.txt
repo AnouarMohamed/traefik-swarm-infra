@@ -1,0 +1,4 @@
+edge runtime user: 65532:65532
+PASS  edge running/healthy
+SPDX packages: 370
+PASS  ito/edge:ci has no fixable critical findings

@@ -2,6 +2,7 @@
 """Break and restore disposable Swarm resources. Only the hosted smoke job may run this."""
 
 import base64
+import gzip
 import hashlib
 import json
 import os
@@ -14,35 +15,13 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from lab import TEMP, docker, require_job_swarm, service_container, wait
+
 EDGE = "traefik_RP"
 APP = "rollback-probe"
 DASHBOARD = "https://127.0.0.1/dashboard/"
-TEMP = Path(os.environ["RUNNER_TEMP"])
 TLS = ssl.create_default_context(cafile=str(TEMP / "lab-ca.crt"))
 RESULTS = {}
-
-
-def docker(*args, data=None, timeout=90):
-    result = subprocess.run(["docker", *args], input=data, capture_output=True, timeout=timeout)
-    if result.returncode:
-        # Never log stdin or credentials.
-        raise RuntimeError(f"docker {args[0]} failed: {result.stderr.decode()[:350]}")
-    return result.stdout.decode().strip()
-
-
-def wait(label, probe, timeout=100):
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        value = probe()
-        if value:
-            return value
-        time.sleep(0.5)
-    raise TimeoutError(f"{label} did not converge within {timeout} seconds")
-
-
-def service_container(service):
-    ids = docker("ps", "-q", "--filter", f"label=com.docker.swarm.service.name={service}")
-    return ids if len(ids) == 12 else None
 
 
 def response(password=None):
@@ -136,11 +115,11 @@ def database():
     password = secrets.token_hex(32)
     docker("secret", "create", "drill-password", "-", data=password.encode())
     client = f"[client]\nuser=root\npassword={password}\n".encode()
-    docker("secret", "create", "drill-client", "-", data=client)
+    docker("secret", "create", "backup-client", "-", data=client)
     docker("network", "create", "--driver", "overlay", "--internal", "drill-private")
     for name in ("source", "restored"):
         docker("service", "create", "--detach", "--name", f"db-{name}", "--network", "drill-private",
-               "--secret", "drill-password", "--secret", "drill-client",
+               "--secret", "drill-password", "--secret", "backup-client",
                "--mount", f"type=volume,src=drill-{name},dst=/var/lib/mysql",
                "--env", "MYSQL_ROOT_PASSWORD_FILE=/run/secrets/drill-password", image)
     def ready(service):
@@ -154,7 +133,7 @@ def database():
         return None
 
     def sql(cid, statement):
-        return docker("exec", "-i", cid, "mysql", "--defaults-extra-file=/run/secrets/drill-client",
+        return docker("exec", "-i", cid, "mysql", "--defaults-extra-file=/run/secrets/backup-client",
                       "--protocol=tcp", "--host=127.0.0.1", "--batch", "--skip-column-names",
                       data=statement.encode())
 
@@ -170,25 +149,25 @@ def database():
     rows = sql(source, query)
     if len(rows.splitlines()) != 500 or sql(dest, "SHOW DATABASES LIKE 'proof';"):
         raise RuntimeError("source or restore destination has unexpected data")
-    dump = docker("exec", source, "mysqldump", "--defaults-extra-file=/run/secrets/drill-client",
-                  "--single-transaction", "--no-tablespaces", "--set-gtid-purged=OFF", "--databases", "proof")
-    if not dump or source == dest:
+    backup = TEMP / "mysql-backup"
+    subprocess.run(["scripts/mysql-backup.sh", "default", "db-source", "proof", str(backup)],
+                   check=True, timeout=90)
+    subprocess.run(["sha256sum", "--check", "SHA256SUMS"], cwd=backup, check=True)
+    archive = backup / "proof.sql.gz"
+    if not archive.stat().st_size or source == dest:
         raise RuntimeError("invalid backup or duplicate container")
     start = time.monotonic()
-    sql(dest, dump + "\n")
+    with gzip.open(archive, "rt") as stream:
+        sql(dest, stream.read())
     restored = sql(dest, query)
     if rows != restored:
         raise RuntimeError("restored rows differ")
-    record("mysql_restore", start, source=source, target=dest, rows=500,
+    record("mysql_restore", start, source=source, target=dest, rows=500, archive_bytes=archive.stat().st_size,
            sha256=hashlib.sha256(restored.encode()).hexdigest(), match=True)
 
 
 def main():
-    if os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or os.environ.get("GITHUB_ACTIONS") != "true":
-        raise RuntimeError("hosted runner required")
-    expected = (TEMP / "proof-swarm-id").read_text().strip()
-    if not expected or docker("info", "--format", "{{.Swarm.Cluster.ID}}") != expected:
-        raise RuntimeError("refusing to operate outside this job's disposable Swarm")
+    require_job_swarm()
     password = (TEMP / "dashboard-pass").read_text().strip()
     recover_edge(password)
     rotate(password)

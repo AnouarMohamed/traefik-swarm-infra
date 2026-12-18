@@ -7,7 +7,13 @@ RUN uv venv /opt/venv --python /usr/local/bin/python \
     && uv pip sync --python /opt/venv/bin/python --require-hashes /tmp/requirements.txt
 
 FROM base
-RUN groupadd --gid 1000 superset \
+# Refresh affected Debian runtime libraries without copying compilers into the final image.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libc-bin libc6 libssl3t64 libzstd1 login.defs openssl openssl-provider-legacy passwd \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y setuptools wheel \
+    && groupadd --gid 1000 superset \
     && useradd --uid 1000 --gid superset --no-create-home --home-dir /app/superset_home superset \
     && install -d -m 0700 -o superset -g superset /app/superset_home
 COPY --from=packages /opt/venv /opt/venv

@@ -30,10 +30,13 @@ deny contains sprintf("%s: publishing port %v outside the edge is forbidden", [n
 socket_allowed(name, service, mount) if {
     name == "docker-api"
     startswith(service.image, "haproxy:")
+    mount.target == "/var/run/docker.sock"
+    "ALL" in service.cap_drop
     mount.read_only
     service.read_only
     object.keys(service.networks) == {"discovery"}
     input.networks.discovery.internal
+    input.networks.discovery.driver_opts.encrypted == "true"
     "node.role == manager" in service.deploy.placement.constraints
 }
 
@@ -43,6 +46,8 @@ socket_allowed(name, service, mount) if {
     mount.target == "/var/run/docker.sock"
     object.keys(service.networks) == {"agent_network"}
     input.networks.agent_network.internal
+    input.networks.agent_network.driver_opts.encrypted == "true"
+    "node.platform.os == linux" in service.deploy.placement.constraints
     "node.labels.portainer_agent == true" in service.deploy.placement.constraints
 }
 
@@ -61,7 +66,7 @@ deny contains sprintf("%s: use a secret file for %s", [name, key]) if {
 
 deny contains sprintf("%s: database cannot join the edge network", [name]) if {
     some name, service in input.services
-    regex.match(`^(mysql|mongo|mariadb)[:@]`, service.image)
+    regex.match(`(^|/)(mysql|mongo|mariadb)[:@]`, service.image)
     "traefik-net" in object.keys(service.networks)
 }
 
@@ -81,10 +86,8 @@ valid_router(labels, prefix) if {
 
 valid_router(labels, prefix) if {
     prefix == "traefik.http.routers.metrics"
-    labels["traefik.http.routers.metrics.entrypoints"] == "metrics"
     labels["traefik.http.routers.metrics.service"] == "prometheus@internal"
-    labels["traefik.http.routers.metrics.middlewares"] == "scrapers"
-    labels["traefik.http.middlewares.scrapers.ipallowlist.sourcerange"] == "172.30.254.0/24"
+    metrics_only(labels, "traefik.http.routers.metrics.service")
 }
 
 deny contains sprintf("%s: %s requires websecure and TLS", [name, prefix]) if {
@@ -97,7 +100,8 @@ deny contains sprintf("%s: %s requires websecure and TLS", [name, prefix]) if {
     not valid_router(labels, prefix)
 }
 
-required := {"traefik": "authinfra", "jenkins": "authinfra", "phpmyadmin": "authinfra",
+required := {"invoice-plus-wp": "authinfra", "school-plus-wp": "authinfra",
+             "traefik": "authinfra", "jenkins": "authinfra", "phpmyadmin": "authinfra",
              "phpmyadmin-dev": "authinfra", "portainer": "portainer-admin", "mongo-express": "mongo-admin"}
 
 deny contains sprintf("%s: missing %s middleware", [router, control]) if {
@@ -116,4 +120,41 @@ deny contains sprintf("%s: refuse unrestricted administrator network", [name]) i
     endswith(lower(label), ".ipallowlist.sourcerange")
     some cidr in split(ranges, ",")
     endswith(trim_space(cidr), "/0")
+}
+
+secret_mounted(service, file) if {
+    some secret in service.secrets
+    target := object.get(secret, "target", secret.source)
+    file == concat("", ["/run/secrets/", target])
+}
+
+deny contains sprintf("%s: %s must reference a mounted Swarm secret", [name, key]) if {
+    some name, service in input.services
+    some key, value in service.environment
+    endswith(key, "_FILE")
+    startswith(value, "/run/secrets/")
+    not secret_mounted(service, value)
+}
+
+deny contains sprintf("%s: dangerous host directory bind", [name]) if {
+    some name, service in input.services
+    some mount in service.volumes
+    mount.type == "bind"
+    trim_right(mount.source, "/") in {"", "/run", "/var/run", "/var/lib/docker", "/etc", "/proc", "/sys"}
+}
+
+deny contains sprintf("%s: metrics must stay on the restricted telemetry entry point", [name]) if {
+    some name, service in input.services
+    labels := service.deploy.labels
+    some key, value in labels
+    endswith(key, ".service")
+    value == "prometheus@internal"
+    not metrics_only(labels, key)
+}
+
+metrics_only(labels, key) if {
+    key == "traefik.http.routers.metrics.service"
+    labels["traefik.http.routers.metrics.entrypoints"] == "metrics"
+    labels["traefik.http.routers.metrics.middlewares"] == "scrapers"
+    labels["traefik.http.middlewares.scrapers.ipallowlist.sourcerange"] == "172.30.254.0/24"
 }
