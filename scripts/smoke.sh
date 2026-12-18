@@ -11,11 +11,14 @@ docker volume create traefik-logs
 umask 077
 openssl rand -hex 24 > "$RUNNER_TEMP/dashboard-pass"
 htpasswd -niB probe < "$RUNNER_TEMP/dashboard-pass" | docker secret create traefik-users-v1 - >/dev/null
-export TRAEFIK_HOST=127.0.0.1
+export TRAEFIK_HOST=127.0.0.1 TRAEFIK_IMAGE=ito/edge:ci
+docker build -t "$TRAEFIK_IMAGE" traefik
+docker image inspect "$TRAEFIK_IMAGE" --format 'Edge user {{.Config.User}}, image {{.Id}}'
+
 sed -e '/certificatesresolvers\./d' -e '/tls.certresolver=/d' \
     traefik/traefik.stack.yml > "$RUNNER_TEMP/edge.yml"
 cp traefik/docker-api.cfg "$RUNNER_TEMP/"
-docker stack deploy -c "$RUNNER_TEMP/edge.yml" traefik
+docker stack deploy --resolve-image never -c "$RUNNER_TEMP/edge.yml" traefik
 trap 'docker stack ps --no-trunc traefik; docker service logs --tail 20 traefik_RP >&2' EXIT
 url=https://127.0.0.1/dashboard/
 auth="probe:$(<"$RUNNER_TEMP/dashboard-pass")"

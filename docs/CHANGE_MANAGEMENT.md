@@ -19,7 +19,7 @@ git status --short
 find . -name '*.sh' -print0 | xargs -0 -n1 bash -n
 git diff
 cd <stack-folder>
-./deploy.sh
+./deploy.sh "$CTX"
 ```
 
 ## Pre-Deployment Checklist
@@ -39,7 +39,7 @@ cd <stack-folder>
 docker stack services <stack>
 docker stack ps <stack>
 docker service logs <stack>_<service> --tail 100
-curl -Ik https://<host>/
+curl -I https://<host>/
 ```
 
 For Traefik itself:
@@ -56,7 +56,7 @@ For an app stack:
 ```bash
 git revert <bad_commit>
 cd <stack-folder>
-./deploy.sh
+./deploy.sh "$CTX"
 ```
 
 For Traefik edge failure:

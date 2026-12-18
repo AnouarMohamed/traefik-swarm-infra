@@ -4,17 +4,17 @@
 
 | Folder | Stack/service role | Main dependencies | Public exposure model |
 | --- | --- | --- | --- |
-| `traefik/` | edge proxy | `traefik-net`, ACME storage, auth env | dashboard and routers |
+| `traefik/` | edge proxy | `traefik-net`, ACME storage, htpasswd secret | dashboard and routers |
 | `portainer/` | Swarm management UI and agent | Docker socket/agent, volume | Traefik route |
 | `jenkins/` | CI/CD | persistent home volume | Traefik route |
 | `glpi/` | ITSM app | database, files | Traefik route |
 | `passbolt/` | password manager | MariaDB, Docker secrets, keys | Traefik route |
-| `superset/` | BI/dashboard app | custom image, env, metadata state | Traefik route |
+| `superset/` | BI/dashboard app | custom image, runtime secret, metadata state | Traefik route |
 | `mongo/` | MongoDB and Mongo Express | Docker secrets, volumes | Mongo Express route |
 | `mysql-stack/` | production MySQL and phpMyAdmin | Docker secrets, volumes | phpMyAdmin route |
 | `mysql-dev/` | development MySQL and phpMyAdmin | Docker secrets, volumes | phpMyAdmin route |
 | `wordpress-apps/` | multiple WordPress apps | shared image, per-site DB/env | per-site Traefik routes |
-| `cleanup/` | cleanup helper | Docker engine access | internal/helper |
+| `cleanup/` | manual image cleanup | explicitly selected context | operator only |
 
 ## Dependency Notes
 

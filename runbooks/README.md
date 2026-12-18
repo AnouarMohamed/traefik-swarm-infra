@@ -4,8 +4,8 @@
 
 ```bash
 docker service ls
-docker service ps traefik_traefik
-docker service logs traefik_traefik --tail 200
+docker service ps traefik_RP
+docker service logs traefik_RP --tail 200
 ```
 
 Check:
@@ -13,7 +13,7 @@ Check:
 - Docker node is healthy.
 - ports 80 and 443 are available.
 - ACME storage is mounted.
-- `TRAEFIK_AUTH_USERS` exists.
+- `traefik-users-v1` exists.
 - `traefik-net` exists.
 
 ## 2. Route Missing From Dashboard
@@ -34,7 +34,7 @@ Common causes:
 ## 3. Certificate Issue
 
 ```bash
-docker service logs traefik_traefik --tail 300 | rg -i "acme|certificate|challenge|error"
+docker service logs traefik_RP --tail 300 | rg -i "acme|certificate|challenge|error"
 ```
 
 Check:
@@ -118,14 +118,14 @@ docker run --rm \
   -v "$PWD:/backup" \
   alpine sh -c "cd /data && tar xzf /backup/traefik-letsencrypt-backup.tgz"
 cd traefik
-./deploy.sh
+./deploy.sh "$CTX"
 ```
 
 Validate:
 
 ```bash
 docker service logs traefik_RP --tail 100
-curl -Ik https://traefik.itorchestra.com/
+curl -I https://traefik.itorchestra.com/
 ```
 
 ## 10. Emergency Disable A Public Route
@@ -140,7 +140,7 @@ Then redeploy the affected stack:
 
 ```bash
 cd <stack-folder>
-./deploy.sh
+./deploy.sh "$CTX"
 ```
 
 Confirm the route disappeared from the dashboard.

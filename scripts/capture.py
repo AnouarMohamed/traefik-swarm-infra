@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 def capture_edge(browser):
     password = (Path(os.environ["RUNNER_TEMP"]) / "dashboard-pass").read_text().strip()
     token = b64encode(f"probe:{password}".encode()).decode()
-    page = browser.new_page(ignore_https_errors=True, viewport={"width": 1160, "height": 780},
+    page = browser.new_page(ignore_https_errors=True, viewport={"width": 1440, "height": 820},
                             device_scale_factor=1.5)
 
     def local_only(route):
@@ -23,7 +23,10 @@ def capture_edge(browser):
     page.goto("https://127.0.0.1/dashboard/", wait_until="domcontentloaded")
     page.get_by_text("websecure").first.wait_for()
     page.evaluate("document.fonts.ready")
-    page.screenshot(path="dist/dashboard.png", animations="disabled")
+    # Wait until the browser has finished drawing the animated Traefik charts.
+    page.wait_for_timeout(1800)
+    page.screenshot(path="dist/dashboard.png", animations="disabled",
+                    clip={"x": 0, "y": 0, "width": 1440, "height": 720})
     page.goto("https://127.0.0.1/dashboard/#/http/routers")
     page.get_by_text("http-catchall").first.wait_for()
     page.get_by_text("api@internal").first.wait_for()

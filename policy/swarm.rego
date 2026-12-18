@@ -14,9 +14,10 @@ deny contains sprintf("%s: use an immutable image digest", [name]) if {
 
 edge_port(name, service, port) if {
     name == "RP"
-    startswith(service.image, "traefik:")
-    port.published in {80, 443}
-    port.target == port.published
+    service.read_only
+    "ALL" in service.cap_drop
+    service.deploy.labels["traefik.http.routers.traefik.service"] == "api@internal"
+    port.target == {80: 8080, 443: 8443}[port.published]
     port.protocol == "tcp"
 }
 

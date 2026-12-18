@@ -6,7 +6,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export LETSENCRYPT_EMAIL=ci@example.invalid TRAEFIK_HOST=edge.example.invalid
 export PORTAINER_ADMIN_CIDRS=192.0.2.4/32 MONGO_ADMIN_CIDRS=192.0.2.4/32
-# Stand-ins for the two locally built images until a release digest is selected.
+# Stand-ins for locally built images until a release digest is selected.
+export TRAEFIK_IMAGE=traefik:v3.8.3@sha256:06107e29a84b949f5c194b49407c5d09370ebc7e43d4fb1ae2b4652231cf7fb7
 export WORDPRESS_IMAGE=wordpress:7.2.0-php8.4-apache@sha256:00612fa4596cd40e43a7f193c72286bb78019f175f37c00d7ed41be40c0454f3
 export SUPERSET_IMAGE=apache/superset:6.1.0@sha256:16b50bbef6648912a79e3293d418fefa743ce555d36c5af6b85d859119ed7f88
 mkdir -p "$work/rendered"

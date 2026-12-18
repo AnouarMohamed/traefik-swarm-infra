@@ -25,7 +25,7 @@ Common causes:
 - missing external volume.
 - bad command flag.
 - Docker socket permission/access issue.
-- missing `TRAEFIK_AUTH_USERS`.
+- missing `traefik-users-v1`.
 
 ## Route Does Not Appear
 
@@ -74,20 +74,7 @@ Check:
 
 ## Dashboard Auth Fails
 
-Check `.env`:
-
-```text
-TRAEFIK_AUTH_USERS=admin:$$2y$$...
-```
-
-Dollar signs must be escaped for Compose/stack interpolation.
-
-Redeploy:
-
-```bash
-cd traefik
-./deploy.sh
-```
+Verify the selected Docker secret name and htpasswd format. Store the unescaped file with one user per line. Confirm the service mounts it as `/run/secrets/dashboard-users`. See the [rotation procedure](SECRETS_AND_VOLUMES.md).
 
 ## App Starts But Data Missing
 

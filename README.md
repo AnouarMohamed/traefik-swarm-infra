@@ -1,14 +1,12 @@
 # ITO Traefik Swarm Infrastructure
 
-This repository contains the first infrastructure phase for ITO: Docker Swarm application stacks exposed through Traefik.
-
-It is intended as a presentation-ready and sanitized infrastructure reference. Secrets are not committed. Runtime credentials must be supplied through Docker secrets or local `.env` files.
+Docker Swarm infrastructure for multi-site WordPress, data services and internal tools. Traefik discovers routes through a restricted Docker API proxy. The release workflow renders every stack, enforces security policies and exercises a real edge on a disposable runner.
 
 ## Live Swarm verification
 
 [Workflow runs](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/workflows/release.yml) · [Release downloads and logs](https://github.com/AnouarMohamed/traefik-swarm-infra/releases)
 
-The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node Swarm. It checks HTTP redirect (301), missing and incorrect credentials (401), authenticated access (200), and an unknown host (404). Playwright captures the dashboard and router list from that service. The lab uses localhost, a temporary password and a default TLS certificate. Public DNS, ACME and the application stacks are outside this test.
+The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node Swarm. It checks HTTP redirect (301), missing and incorrect credentials (401), authenticated access (200), and an unknown host (404). The lab uses localhost, a temporary password and a default TLS certificate. Public DNS, ACME and the application stacks are outside this test.
 
 [View the screenshots and raw evidence](docs/evidence/README.md)
 
@@ -26,47 +24,15 @@ The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node S
 - `mysql-stack/` - Production MySQL and phpMyAdmin stack.
 - `mysql-dev/` - Development MySQL and phpMyAdmin stack.
 - `wordpress-apps/` - Shared WordPress image and per-site stack files.
-- `cleanup/` - Docker cleanup helper stack.
+- `cleanup/` - Manual preview and opt-in cleanup of labelled dangling images.
 
-## Security Notes
+## Verify locally
 
-- Real `.env` files are ignored.
-- Docker secrets are referenced by name only.
-- Traefik Basic Auth users are injected through `TRAEFIK_AUTH_USERS`.
-- ACME account data such as `acme.json` is ignored.
+Run `scripts/validate.sh` with Docker CLI and Conftest, or allow it to run the pinned Conftest image locally. The script renders all stack templates in a temporary directory and expects an intentionally exposed MongoDB service to be rejected. Run `scripts/security.sh` from a clean checkout with Docker for history, Dockerfile and configuration scanning.
 
-## Minimal Setup
+## Deploy
 
-Create the Swarm network once:
-
-```bash
-docker network create --driver overlay --attachable traefik-net
-```
-
-Create required external volumes and Docker secrets before deploying stacks that reference them.
-
-Copy the example environment file:
-
-```bash
-cp .env.example .env
-```
-
-Generate the Traefik Basic Auth value:
-
-```bash
-docker run --rm httpd:2.4 htpasswd -nbB admin 'change-me'
-```
-
-Paste the generated value into `TRAEFIK_AUTH_USERS` in `.env`.
-
-## Deploy Order
-
-1. `traefik/`
-2. data services: `mysql-stack/`, `mysql-dev/`, `mongo/`, `passbolt/`
-3. applications: `portainer/`, `jenkins/`, `glpi/`, `superset/`, `wordpress-apps/*`
-4. `cleanup/`
-
-Each service folder keeps its own deployment script and stack file.
+Start with the [operator guide](docs/OPERATIONS.md) and [secret inventory](docs/SECRETS_AND_VOLUMES.md). Set your own hostnames, Docker context and image digests. Deploy Traefik, then databases, then their consumers. The Portainer stack is optional. Existing installations need a backup and migration review before moving to the new image versions.
 
 ## Documentation
 

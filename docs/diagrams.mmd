@@ -3,7 +3,7 @@
 flowchart TB
   users["Users / admins"] --> dns["DNS"]
   dns --> traefik["Traefik RP service :80/:443"]
-  traefik --> docker["Docker provider / Swarm API"]
+  traefik --> docker["Swarm provider / Swarm API"]
   docker --> labels["service labels"]
   labels --> routers["routers"]
   routers --> middlewares["middlewares"]

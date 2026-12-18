@@ -22,7 +22,7 @@ Look for:
 - router creation messages.
 - backend connection failures.
 - middleware errors.
-- Docker provider errors.
+- Swarm provider errors.
 
 ## Dashboard
 
@@ -66,7 +66,7 @@ docker service logs <stack>_<service> --tail 100
 
 ## Future Improvements
 
-- lower log level from `DEBUG` after initial troubleshooting if log volume is too high.
+- rotate access logs and review retention.
 - ship Traefik logs to a central log system.
 - export metrics to Prometheus.
 - add synthetic probes for each public hostname.

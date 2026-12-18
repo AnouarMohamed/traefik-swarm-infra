@@ -27,7 +27,7 @@ deploy:
 | `infra-compress` | response compression | `traefik/traefik.stack.yml` |
 | `redirect-to-https` | HTTP to HTTPS redirect | `traefik/traefik.stack.yml` |
 | `redirect-to-www` | optional www redirect | `traefik/traefik.stack.yml` |
-| `biHeader` | Superset CORS/embedding headers | `superset/superset-stack.yml` |
+| `mongo-admin` / `portainer-admin` | management source allowlists | respective app stacks |
 
 ## Label Review Rules
 

@@ -23,7 +23,7 @@ services:
         constraints: [node.role == manager]
 
   RP:
-    image: traefik:v3.8.3@sha256:06107e29a84b949f5c194b49407c5d09370ebc7e43d4fb1ae2b4652231cf7fb7
+    image: ${TRAEFIK_IMAGE:?set TRAEFIK_IMAGE to the verified edge image digest}
     command:
       - --log.level=INFO
       - --accesslog=true
@@ -32,8 +32,8 @@ services:
       - --accesslog.fields.headers.defaultmode=drop
       - --accesslog.fields.names.ClientUsername=drop
       - --accesslog.fields.names.RequestPath=drop
-      - --entrypoints.web.address=:80
-      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.address=:8080
+      - --entrypoints.websecure.address=:8443
       - --entrypoints.health.address=127.0.0.1:8082
       - --ping.entrypoint=health
       - --providers.swarm.endpoint=tcp://docker-api:2375
@@ -46,16 +46,9 @@ services:
       - --certificatesresolvers.leresolver.acme.tlschallenge=true
     read_only: true
     cap_drop: [ALL]
-    cap_add: [NET_BIND_SERVICE]
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 3
-      start_period: 10s
     ports:
-      - "80:80"
-      - "443:443"
+      - "80:8080"
+      - "443:8443"
     networks: [traefik-net, discovery]
     volumes:
       - letsencrypt:/letsencrypt
@@ -63,6 +56,7 @@ services:
     secrets:
       - source: dashboard-users
         target: dashboard-users
+        uid: "65532"
         mode: 0400
     deploy:
       replicas: 1

@@ -1,75 +1,22 @@
-# Security
+# Security boundaries
 
-## Security Objective
+## What is enforced
 
-The Traefik Swarm platform uses dynamic discovery while keeping secrets out of Git. The main security challenge is visibility: routes are distributed across stack files, so review discipline is required.
+| Boundary | Control | How to verify |
+| --- | --- | --- |
+| External traffic | Only edge ports 80 and 443 may be published. HTTPS uses a resolver and HTTP redirects. | [Swarm policy](../policy/swarm.rego), [HTTP probes](../scripts/smoke.sh) |
+| Docker manager | Traefik contacts an internal HAProxy service over an encrypted overlay. Only discovery reads and health checks are accepted. | [Exact path and method rules](../traefik/docker-api.cfg), real service-list, secret, container and POST probes |
+| Credentials | Traefik reads htpasswd from a Swarm secret. Superset reads its key at process start. Each WordPress stack has a separate password file. | [Secret inventory](SECRETS_AND_VOLUMES.md) |
+| Images | Stack policy requires a digest. The release checks Trivy reports for fixable critical vulnerabilities. | [Scanner gate](../scripts/scan-image.sh) |
+| Changes | Full history Gitleaks, ShellCheck, Checkov on Dockerfiles, Trivy config and Conftest run in CI. | [Workflow](../.github/workflows/release.yml) |
 
-## Secrets
+Gitleaks has one fingerprint exception for the public disposable credential in commit `91cce1a`. CI now generates a random password per run. Report findings privately through the repository owner's security contact. Never attach raw secret values, backups or ACME storage.
 
-Never commit:
+## Remaining exposure
 
-- `.env`.
-- Docker secret files.
-- ACME private data.
-- database passwords.
-- Passbolt keys.
-- Superset secret keys.
-- generated htpasswd values for real users.
-
-Committed examples must remain placeholders.
-
-## Traefik Dashboard
-
-The dashboard is useful but sensitive. It reveals routers, services, middlewares, and operational topology.
-
-Rules:
-
-- protect it with basic auth.
-- do not expose it without TLS.
-- consider IP allowlisting or VPN for production.
-- rotate the basic-auth hash when access changes.
-
-## ACME Storage
-
-Traefik ACME state must be protected because it contains certificate account data and private key material.
-
-Rules:
-
-- keep ACME storage out of Git.
-- back it up if production depends on it.
-- restrict file permissions.
-- avoid deleting it during normal stack cleanup.
-
-## Middleware Model
-
-Traefik middlewares can enforce:
-
-- HTTPS redirect.
-- basic auth.
-- security headers.
-- rate limiting.
-- compression.
-
-Because middlewares can be attached by label, reviews must confirm that each public route has the correct middleware chain.
-
-## Threat Model
-
-| Threat | Control |
-| --- | --- |
-| accidental route exposure | review `traefik.enable` and router labels |
-| weak dashboard protection | basic auth through `TRAEFIK_AUTH_USERS` |
-| secret leak | `.env`, secret files, and ACME data ignored |
-| certificate failure | Traefik ACME logs and resolver configuration |
-| lateral network exposure | attach only required services to `traefik-net` |
-| app compromise | separate stacks, secrets, and volumes |
-
-## Hardening Backlog
-
-- centralize route inventory.
-- add CI checks for labels.
-- restrict dashboard by IP or VPN.
-- document each Docker secret owner.
-- add log shipping.
-- alert on ACME failures.
-- minimize service attachment to shared networks.
-
+- The Docker socket is equivalent to host administration. A read-only bind alone cannot prevent API writes. Only the filtered discovery proxy and optional Portainer agent receive the socket. Compromise of either socket holder remains serious. The proxy can read service metadata, so environment values and labels must be non-sensitive.
+- A shared edge overlay allows lateral access between backends. Enforce application authentication independently, reduce membership and separate tenants with distinct overlays where needed.
+- The demo certificate never proves public certificate issuance. Check an external endpoint with a trusted CA and confirm the anonymous challenge and authenticated response.
+- Superset uses same-origin defaults. Enable embedding only with a reviewed frame policy, guest token key and authorized origins. Never reuse a key from a published legacy image. For existing metadata, follow the [Superset re-encryption procedure](https://superset.apache.org/admin-docs/configuration/configuring-superset/).
+- Portainer remains optional and highly privileged. See [restricted management](OPERATIONS.md#restricted-management) for the node placement, transport and IP limitations.
+- Application images are pinned to freeze reviewed content. Rebuild and rescan when security updates appear. A passing gate can still contain high findings or vulnerabilities without a published fix.

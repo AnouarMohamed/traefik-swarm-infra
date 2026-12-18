@@ -20,7 +20,7 @@ Status: accepted for phase one.
 
 ## ADR-002: Use Traefik As The Dynamic Edge
 
-Decision: use Traefik with Docker provider and Swarm mode.
+Decision: use Traefik with the Swarm provider and restricted socket proxy.
 
 Reasoning:
 
@@ -47,7 +47,7 @@ Reasoning:
 
 - services should not become public just because they exist.
 - route exposure is a deliberate per-service decision.
-- it reduces accidental exposure on the shared Docker provider.
+- it reduces accidental exposure on the shared Swarm provider.
 
 Tradeoff:
 

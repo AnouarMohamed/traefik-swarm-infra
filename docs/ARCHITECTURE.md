@@ -33,7 +33,7 @@ flowchart TB
 | Jenkins stack | CI/CD control service |
 | GLPI stack | IT service management |
 | WordPress apps | shared image and per-site stack files |
-| Cleanup stack | helper for Docker cleanup tasks |
+| Cleanup CLI | labelled dangling images only |
 
 ## Network Model
 
@@ -52,7 +52,7 @@ Each app stack can declare labels such as:
 ```text
 traefik.enable=true
 traefik.http.routers.<name>.rule=Host(...)
-traefik.http.routers.<name>.tls.certresolver=letsencrypt
+traefik.http.routers.<name>.tls.certresolver=leresolver
 ```
 
 Benefits:

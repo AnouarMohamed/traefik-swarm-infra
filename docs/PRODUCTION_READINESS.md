@@ -15,7 +15,7 @@ The Traefik Swarm repo is a valid first-phase infrastructure. Production readine
 | logs | Traefik log volume | central logging and retention |
 | dashboard | basic auth | VPN/IP restriction recommended |
 | deployment | per-folder scripts | controlled release process |
-| validation | manual commands | synthetic route checks |
+| validation | CI policy and edge smoke tests | synthetic route checks |
 | migration | documented evolution | Nginx/K3s path maintained |
 
 ## High-Priority Improvements
@@ -25,7 +25,7 @@ The Traefik Swarm repo is a valid first-phase infrastructure. Production readine
 - back up `letsencrypt` volume.
 - back up all stateful service data.
 - restrict dashboard and admin tools.
-- reduce debug logging if log volume is too high.
+- rotate access logs and set a disk budget.
 - validate Docker secrets before stack deploy.
 - document exact restore procedure per stateful app.
 

@@ -28,8 +28,8 @@ docker stack ls
 ## Traefik Validation
 
 ```bash
-docker service ps traefik_traefik
-docker service logs traefik_traefik --tail 200
+docker service ps traefik_RP
+docker service logs traefik_RP --tail 200
 ```
 
 Validate dashboard route with authentication.
@@ -40,7 +40,7 @@ For each public hostname:
 
 ```bash
 curl -I http://<host>/
-curl -Ik https://<host>/
+curl -I https://<host>/
 ```
 
 Expected:

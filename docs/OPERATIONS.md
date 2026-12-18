@@ -1,116 +1,47 @@
-# Operations
+# Operating the stacks
 
-## Operator Contract
+Use a Linux Swarm manager and an explicit Docker context. The scripts run Docker's stack renderer and [Conftest](https://www.conftest.dev/) with the [repository policy](../policy/swarm.rego) before deployment. The scripts pass the context to Docker on each call. They do not change the global context or source a shell script from an environment file.
 
-The operator is responsible for:
+## Edge bootstrap
 
-- Docker context selection.
-- Swarm network creation.
-- Docker secret creation.
-- external volume creation.
-- stack deployment order.
-- DNS records.
-- Traefik ACME storage safety.
-- validating public routes after deploy.
-
-## Minimal Bootstrap
+Choose the context, replace the hostnames and provide an ACME contact. The example domains in the application labels belong to the original infrastructure. Use domains you control. Point DNS at your edge before enabling ACME.
 
 ```bash
-docker network create --driver overlay --attachable traefik-net
-cp .env.example .env
+export CTX=my-manager
+export TRAEFIK_IMAGE=registry.example.com/ito/edge@sha256:REPLACE_WITH_VERIFIED_DIGEST
+export LETSENCRYPT_EMAIL=operator@example.com
+export TRAEFIK_HOST=edge.example.com
+docker --context "$CTX" node ls
+docker --context "$CTX" network create --driver overlay traefik-net
+docker --context "$CTX" volume create letsencrypt
+docker --context "$CTX" volume create traefik-logs
+htpasswd -nB admin | docker --context "$CTX" secret create traefik-users-v1 -
+./traefik/deploy.sh "$CTX"
+docker --context "$CTX" stack services traefik
+curl -I "https://$TRAEFIK_HOST/dashboard/"
 ```
 
-Generate the dashboard/basic-auth hash:
+Build the edge with `docker build -t registry.example.com/ito/edge:reviewed traefik` and push it before selecting a digest. The runtime runs as UID 65532. Grant that UID write access to existing log and ACME volumes and preserve file mode 0600 on acme.json. New empty volumes inherit permissions from the image. Use a local htpasswd binary. It prompts for the password without placing it in a command line. The default secret name is `traefik-users-v1`. Set `TRAEFIK_USERS_SECRET` to select another version. Keep one edge replica and ensure persistent volumes follow the task. With local storage on multiple managers, constrain placement to the node holding the data or provision shared storage. Changing the HAProxy config on an existing Swarm requires a new versioned Docker config name.
+
+## Application bootstrap
+
+Provision [volumes, networks and secrets](SECRETS_AND_VOLUMES.md) before deploying a stack. Docker's stack command does not build or distribute your custom image. Build from the narrow contexts below or select a verified published image. The deployment policy requires an immutable digest for each image.
 
 ```bash
-docker run --rm httpd:2.4 htpasswd -nbB admin 'change-me'
+docker build -f superset/Dockerfile -t registry.example.com/ito/superset:reviewed superset
+docker build -f wordpress-apps/Dockerfile -t registry.example.com/ito/wordpress:reviewed wordpress-apps
 ```
 
-Place the escaped value in:
+After pushing to a registry reachable by each node, set `SUPERSET_IMAGE` and `WORDPRESS_IMAGE` to full references ending in `@sha256:…`. Keep registry credentials scoped to read access on worker nodes. For WordPress, copy each site's `sample.env` to its own `.env` and edit only the database host, user and name. Use the site's Docker secret for the password. An existing volume may already contain a wp-config.php with a legacy plaintext password. Review it before switching.
 
-```text
-TRAEFIK_AUTH_USERS=...
-```
+Deploy data stacks before their consumers. Use the same context argument with every service script, for example `./mysql-stack/deploy.sh "$CTX"`. For Superset, use one replica for SQLite and the startup migration, then run `docker --context "$CTX" exec -it CONTAINER superset fab create-admin` on the node running the task. The command prompts for account details. Use a separately managed metadata database and migration job for production scaling.
 
-## Deployment Order
+## Restricted management
 
-Recommended order:
+Mongo Express and Portainer require `MONGO_ADMIN_CIDRS` and `PORTAINER_ADMIN_CIDRS` respectively. Set each to trusted addresses. Swarm ingress may mask the client address. Verify permitted and denied clients end to end before enabling these routes. Do not allow the entire ingress subnet as a workaround. Prefer a private admin network. Portainer agents run only on Linux nodes explicitly labelled `portainer_agent=true`. The agent has administrative Docker access. Its internal overlay is encrypted and only the server joins the edge. The server uses the agent's self-signed transport with verification skipped, so keep the overlay private.
 
-1. Traefik.
-2. Portainer.
-3. data services.
-4. business applications.
-5. WordPress applications.
-6. cleanup helper last.
+## Maintenance
 
-Why this order:
+`./cleanup/deploy.sh "$CTX"` previews dangling images labelled `io.itorchestra.disposable=true`. The optional `--apply` argument keeps Docker's confirmation prompt and prunes only labelled dangling images older than 72 hours. Retire any previously deployed cron container separately. Removing a file here will not stop a running job.
 
-- the edge must exist before public routes can work.
-- Portainer helps inspect later deployments.
-- databases should exist before dependent apps initialize.
-- cleanup helpers should not run before the platform is stable.
-
-## Deploying A Stack
-
-Most folders contain a `deploy.sh` script. The expected pattern is:
-
-```bash
-cd <service-folder>
-./deploy.sh
-```
-
-Before deploying, check:
-
-- required secrets exist.
-- required volumes exist.
-- the stack references `traefik-net` if it needs public routing.
-- labels use the intended hostname.
-- DNS points to the edge node.
-
-## Adding A New Public Service
-
-1. Create the app stack file.
-2. Attach the service to `traefik-net`.
-3. Add Traefik router labels.
-4. Add TLS resolver label.
-5. Add middleware labels if needed.
-6. Deploy the stack.
-7. Check Traefik dashboard and logs.
-8. Test `curl -I https://<host>/`.
-
-## Traefik Operations
-
-Useful checks:
-
-```bash
-docker service ls
-docker service ps traefik_traefik
-docker service logs traefik_traefik --tail 100
-```
-
-Dashboard access should be protected by the configured basic-auth middleware.
-
-## Rollback
-
-Swarm rollback is normally a stack redeploy from Git:
-
-```bash
-git revert <bad_commit>
-cd <service-folder>
-./deploy.sh
-```
-
-For a broken app route, remove or fix the labels and redeploy that app stack. Traefik will update dynamically.
-
-## Backup Responsibilities
-
-This repo documents deployment, not backup execution. Production operation must include:
-
-- database dumps.
-- off-node backups.
-- volume backup strategy.
-- secret backup and recovery.
-- restore drills.
-
-Passbolt, GLPI, Superset, and WordPress databases must not be treated as disposable container state.
-
+Before updating stateful images, back up data and rehearse vendor migration steps on copies. Moving from the baseline changes major versions of Traefik, Superset and Passbolt. Validate plugin, database, authentication and storage compatibility before moving any existing volume. See [change management](CHANGE_MANAGEMENT.md).
