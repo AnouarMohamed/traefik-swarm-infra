@@ -1,0 +1,14 @@
+apache-superset==6.1.0
+# Superset's database and Google Sheets connectors still use the Paramiko 3 API.
+paramiko<4
+# Match the SQLAlchemy generation used by Superset and Flask-AppBuilder.
+sqlalchemy<2
+# Imported by the Superset CLI when registering its database test command.
+rich
+# Match Superset's cache factory and SQLAlchemy session interfaces.
+Flask-Caching==2.3.1
+Flask-SQLAlchemy==2.5.1
+Flask<3
+Flask-AppBuilder==5.0.2
+# Loaded when building the Superset login page.
+cachetools

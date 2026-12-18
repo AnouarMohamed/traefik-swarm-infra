@@ -20,3 +20,11 @@ Gitleaks has one fingerprint exception for the public disposable credential in c
 - Superset uses same-origin defaults. Enable embedding only with a reviewed frame policy, guest token key and authorized origins. Never reuse a key from a published legacy image. For existing metadata, follow the [Superset re-encryption procedure](https://superset.apache.org/admin-docs/configuration/configuring-superset/).
 - Portainer remains optional and highly privileged. See [restricted management](OPERATIONS.md#restricted-management) for the node placement, transport and IP limitations.
 - Application images are pinned to freeze reviewed content. Rebuild and rescan when security updates appear. A passing gate can still contain high findings or vulnerabilities without a published fix.
+
+## Superset dependency review
+
+The image installs the Apache Superset 6.1.0 wheel on [Python 3.11](https://superset.apache.org/admin-docs/6.1.0/installation/pypi/). The [lock file](../superset/requirements.txt) pins runtime distributions and their SHA-256 hashes. Regenerate it with the command in its header, review the diff, then rebuild. The build tools stay in a separate stage.
+
+The [single override](../superset/overrides.in) selects Pillow 13.0.0, outside [Superset's declared range](https://pypi.org/pypi/apache-superset/6.1.0/json). The previous range includes versions affected by [CVE-2026-112393](https://github.com/advisories/GHSA-332p-7hrc-92wf) and other decoder issues. No vulnerability is excluded from the scanner. This downstream combination lacks upstream support. [The application check](../scripts/check_superset.py) rejects additional version conflicts, checks codec support and fetches the login page and a JavaScript bundle. It does not test every chart, export, connector or report. Revisit the exception on every update and test your workloads before adoption.
+
+The single-server example uses local SQLite metadata and initializes roles on startup. Use a separately backed-up metadata database, a migration plan and a dedicated account provisioning workflow before scaling or handling production data.

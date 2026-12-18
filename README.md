@@ -14,10 +14,19 @@ The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node S
 
 [![Traefik HTTP routers on the v0.2.0 runner](docs/evidence/v0.2.0/routers.png)](docs/evidence/v0.2.0/routers.png)
 
+## Monitoring evidence
+
+In [run 50326198533](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50326198533), the test generated a burst of invalid and anonymous requests. Prometheus counted 100 HTTPS requests and 28 challenges. Loki returned the same 28 HTTP 401 records. The 4.7 ms p95 describes this loopback run only.
+
+[![Grafana charts for request rate, p95 latency, CPU and memory during the test](docs/evidence/v0.3.0/grafana.png)](docs/evidence/v0.3.0/grafana.png)
+
+[Open the Loki logs](docs/evidence/v0.3.0/loki.png) · [See the firing alert](docs/evidence/v0.3.0/alertmanager.png) · [Read the measured values](docs/evidence/v0.3.0/monitoring.json) · [Reproduce the lab](docs/OBSERVABILITY.md)
+
 ## Contents
 
 - `traefik/` - Traefik reverse proxy stack, ACME TLS, dashboard route, middlewares.
 - `portainer/` - Portainer CE and Swarm agent stack.
+- `monitoring/` - Prometheus, Grafana, Loki, Alloy, Alertmanager and exporters.
 - `jenkins/` - Jenkins service stack.
 - `glpi/` - GLPI stack.
 - `passbolt/` - Passbolt and MariaDB stack using Docker secrets.

@@ -17,7 +17,7 @@ SOURCE_DIRS = {
     "mysql-stack", "passbolt", "portainer", "runbooks", "scripts",
     "superset", "traefik", "wordpress-apps", "policy", "monitoring",
 }
-SOURCE_NAMES = {"README", "README.md", "dockerfile", "Dockerfile", "sample.env", ".dockerignore", "SHA256SUMS"}
+SOURCE_NAMES = {"README", "README.md", "dockerfile", "Dockerfile", "sample.env", ".dockerignore", "SHA256SUMS", "requirements.txt", "requirements.in", "overrides.in"}
 SOURCE_SUFFIXES = {".md", ".yml", ".yaml", ".sh", ".py", ".ini", ".mmd", ".cfg", ".rego", ".alloy", ".json"}
 
 

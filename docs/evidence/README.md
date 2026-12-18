@@ -2,6 +2,22 @@
 
 Each screenshot opens at full size. The linked workflow shows which commit and runner produced it.
 
+## v0.3.0 · Traffic, logs and an authentication alert
+
+[Run 50326198533](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50326198533) · [Checksums](v0.3.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v0.3.0)
+
+The [query results](v0.3.0/monitoring.json) and [run log](v0.3.0/monitoring.txt) cover a controlled burst of HTTPS requests. Prometheus counted 100 requests and 28 authentication challenges. The redirect probe was up. The estimated p95 was 4.7 ms on loopback during this run.
+
+[![Grafana shows HTTPS traffic, p95 latency, CPU and memory](v0.3.0/grafana.png)](v0.3.0/grafana.png)
+
+Alloy forwarded Traefik access logs to Loki. The query returned 28 HTTP 401 records, matching the counter above.
+
+[![Grafana log panel displaying timestamped HTTP 401 records from Loki](v0.3.0/loki.png)](v0.3.0/loki.png)
+
+The test deliberately crossed the threshold of 15 challenges in a minute. Alertmanager received the warning locally. No external notification was sent.
+
+[![Expanded TraefikAuthFailures warning in Alertmanager](v0.3.0/alertmanager.png)](v0.3.0/alertmanager.png)
+
 ## v0.2.0 · Non-root edge and Docker API isolation
 
 [Run 50284536698](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50284536698) · [Checksums](v0.2.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v0.2.0)
