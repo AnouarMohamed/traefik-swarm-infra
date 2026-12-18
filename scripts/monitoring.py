@@ -75,7 +75,7 @@ def alert():
 
 def exercise():
     # Requests stay on the loopback interface of this fresh runner.
-    ctx = ssl._create_unverified_context()
+    ctx = ssl.create_default_context(cafile=str(Path(os.environ["RUNNER_TEMP"]) / "lab-ca.crt"))
     generated = 0
     # Establish normal activity, exercise the alert, then restore normal traffic.
     for count, pause, challenge_every in [(16, 1.0, 0), (52, 0.5, 2), (16, 1.0, 0)]:

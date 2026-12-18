@@ -5,7 +5,8 @@ set -euo pipefail
 [[ $(docker info --format '{{.Swarm.LocalNodeState}}') == inactive ]]
 mkdir -p dist
 docker swarm init --advertise-addr "$(hostname -I | awk '{print $1}')" >/dev/null
-docker network create --driver overlay --attachable traefik-net
+docker info --format '{{.Swarm.Cluster.ID}}' > "$RUNNER_TEMP/proof-swarm-id"
+docker network create --driver overlay traefik-net
 docker volume create letsencrypt
 docker volume create traefik-logs
 umask 077
@@ -18,17 +19,27 @@ docker image inspect "$TRAEFIK_IMAGE" --format 'Edge user {{.Config.User}}, imag
 sed -e '/certificatesresolvers\./d' -e '/tls.certresolver=/d' \
     traefik/traefik.stack.yml > "$RUNNER_TEMP/edge.yml"
 cp traefik/docker-api.cfg "$RUNNER_TEMP/"
-docker stack deploy --resolve-image never -c "$RUNNER_TEMP/edge.yml" traefik
+scripts/lab-tls.sh
+docker stack deploy --resolve-image never -c "$RUNNER_TEMP/edge.yml" -c "$RUNNER_TEMP/tls-stack.yml" traefik
 trap 'docker stack ps --no-trunc traefik; docker service logs --tail 20 traefik_RP >&2' EXIT
 url=https://127.0.0.1/dashboard/
 auth="probe:$(<"$RUNNER_TEMP/dashboard-pass")"
-curl -4kfsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 3 -u "$auth" "$url" -o /dev/null
+curl -4fsS --cacert "$RUNNER_TEMP/lab-ca.crt" --max-time 5 --retry 30 --retry-all-errors --retry-delay 3 -u "$auth" "$url" -o /dev/null
 docker stack services traefik
+echo 'PASS  HTTPS verified the lab certificate chain and loopback identity'
+if curl --silent --max-time 5 --cacert "$RUNNER_TEMP/lab-ca.crt" --noproxy '*' \
+    --resolve wrong.invalid:443:127.0.0.1 https://wrong.invalid/ -o /dev/null; then
+    echo 'Unexpected TLS acceptance for wrong.invalid' >&2
+    exit 1
+else
+    [[ $? == 60 ]]
+    echo 'PASS  HTTPS rejected a hostname outside the certificate SANs (curl 60)'
+fi
 
 check() {
     local probe=$1 expected=$2 actual
     shift 2
-    actual=$(curl -4ksS --max-time 8 -o /dev/null -w '%{http_code}' "$@")
+    actual=$(curl -4sS --cacert "$RUNNER_TEMP/lab-ca.crt" --max-time 8 -o /dev/null -w '%{http_code}' "$@")
     echo "HTTP $actual  $probe  ${*: -1}  (expected $expected)"
     [[ $actual == "$expected" ]]
 }

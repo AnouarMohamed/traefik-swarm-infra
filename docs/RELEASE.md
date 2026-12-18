@@ -7,7 +7,7 @@
 Use a trusted copy of [the verifier](../scripts/verify-release.sh) and Cosign 3. Run the following from a checkout, changing the version to the tag under review.
 
 ```bash
-version=v0.4.0
+version=v0.5.0
 repo=AnouarMohamed/traefik-swarm-infra
 mkdir -p "dist/$version"
 gh release download "$version" --repo "$repo" --dir "dist/$version"
@@ -33,6 +33,23 @@ The images target Linux amd64. Each container was built from a restricted build 
 ```bash
 jq -r '.Results[]?.Vulnerabilities[]? | [.Severity,.VulnerabilityID,.PkgName,.FixedVersion] | @tsv' dist/"$version"/*.trivy.json
 ```
+
+## Use the image archives
+
+Starting with v0.5.0, the release also carries each tested Docker archive. This is useful for offline inspection or when registry permissions limit access. Run the verification above first. Loading restores the local tag `ito/<kind>:ci` and may replace that tag. Use a clean Docker context.
+
+```bash
+(
+  set -eu
+  cd "dist/$version"
+  for kind in edge wordpress superset; do
+    docker load --input "$kind.tar.gz"
+    test "$(docker image inspect "ito/$kind:ci" --format '{{.Id}}')" = "$(cat "$kind.image-id.txt")"
+  done
+)
+```
+
+The image ID identifies the image configuration, while the registry digest identifies the manifest. A Swarm deployment still needs a digest accessible to all nodes. If you mirror an archive, validate the registry's resulting digest and signature policy before use.
 
 ## Publish a new version
 

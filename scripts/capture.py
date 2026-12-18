@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 def capture_edge(browser):
     password = (Path(os.environ["RUNNER_TEMP"]) / "dashboard-pass").read_text().strip()
     token = b64encode(f"probe:{password}".encode()).decode()
-    page = browser.new_page(ignore_https_errors=True, viewport={"width": 1600, "height": 900},
+    page = browser.new_page(viewport={"width": 1600, "height": 900},
                             device_scale_factor=1.5)
 
     def local_only(route):
@@ -35,8 +35,14 @@ def capture_edge(browser):
     page.close()
 
 
+def launch_chrome(tool):
+    # Scope the browser exception to the exact public key issued by this run.
+    pin = (Path(os.environ["RUNNER_TEMP"]) / "edge.spki").read_text().strip()
+    return tool.chromium.launch(channel="chrome", args=["--ignore-certificate-errors-spki-list=" + pin])
+
+
 if __name__ == "__main__":
     with sync_playwright() as tool:
-        browser = tool.chromium.launch(channel="chrome")
+        browser = launch_chrome(tool)
         capture_edge(browser)
         browser.close()
