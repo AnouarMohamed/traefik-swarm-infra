@@ -43,6 +43,10 @@ def wait_for(label, predicate, seconds=90):
         except (URLError, TimeoutError, ConnectionError) as error:
             print(label, error, flush=True)
         time.sleep(2)
+    for path in ("alertmanagers", "alerts", "targets", "rules"):
+        print(path, json.dumps(get(PROM + "/api/v1/" + path)["data"])[:2400])
+    print("Received by Alertmanager", get(AM + "/api/v2/alerts"))
+    print("Entry point counters", get(PROM + "/api/v1/query", query="traefik_entrypoint_requests_total")["data"])
     raise TimeoutError(label)
 
 
@@ -113,7 +117,14 @@ def main():
     evidence = {"targets": wait_for("all four scrape targets are up", targets)}
     wait_for("Grafana provisioned the edge dashboard", lambda: get(GRAFANA + "/api/dashboards/uid/swarm-edge"))
     wait_for("redirect probe matches HTTPS", lambda: query('probe_success{job="blackbox"}') == 1)
+    wait_for("Prometheus discovered Alertmanager", lambda: get(PROM + "/api/v1/alertmanagers")["data"]["activeAlertmanagers"])
+    # A counter needs a pre-traffic sample for increase() to measure the entire burst.
+    failures = 'traefik_entrypoint_requests_total{entrypoint="websecure",code="401"}'
+    wait_for("baseline 401 series", lambda: query("sum(" + failures + ")"))
     exercise()
+    print("401 counter after traffic", query("sum(" + failures + ")"), flush=True)
+    print("401 increase over one minute", query("sum(increase(" + failures + "[1m]))"), flush=True)
+    wait_for("Prometheus is firing the auth alert", lambda: query('ALERTS{alertname="TraefikAuthFailures",alertstate="firing"}'))
     evidence["alert"] = wait_for("Alertmanager received the authentication alert", alert)
     evidence["loki_401_records"] = wait_for("Loki contains 401 responses", challenges)
     expressions = {

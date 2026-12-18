@@ -7,7 +7,7 @@ export GRAFANA_PASSWORD_FILE=$secret_dir/admin
 openssl rand -hex 24 > "$GRAFANA_PASSWORD_FILE"
 chmod 0444 "$GRAFANA_PASSWORD_FILE"
 compose=(docker compose -f monitoring/compose.yml)
-trap '"${compose[@]}" ps; "${compose[@]}" logs --no-color --tail 10 prometheus blackbox loki alloy cadvisor >&2' ERR
+trap '"${compose[@]}" ps; "${compose[@]}" logs --no-color --tail 10 prometheus blackbox loki alloy cadvisor alertmanager >&2' ERR
 "${compose[@]}" config -q
 "${compose[@]}" pull --quiet
 "${compose[@]}" run --rm --no-deps --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus.yml
