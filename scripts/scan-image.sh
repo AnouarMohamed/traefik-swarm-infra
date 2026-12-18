@@ -8,7 +8,10 @@ trap 'rm -rf "$work"' EXIT
 docker save "$name" -o "$work/image.tar"
 # Analyze the same archive in both tools, without access to the host daemon.
 if [[ -n ${3:-} ]]; then
-    docker run --rm --network none --user "$(id -u):$(id -g)" -e SYFT_CHECK_FOR_APP_UPDATE=false -v "$work:/input:ro" \
+    mkdir "$work/scratch"
+    docker run --rm --network none --user "$(id -u):$(id -g)" \
+        -e SYFT_CHECK_FOR_APP_UPDATE=false -e XDG_CACHE_HOME=/tmp/.cache \
+        -v "$work/image.tar:/input/image.tar:ro" -v "$work/scratch:/tmp" \
         anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 \
         scan docker-archive:/input/image.tar -o spdx-json > "$3"
     jq -e '.spdxVersion == "SPDX-2.3" and (.packages | length > 0)' "$3" >/dev/null
