@@ -1,6 +1,20 @@
 # Swarm evidence
 
-Each screenshot opens at full size. The linked workflow shows which commit and runner produced it.
+Open any screenshot at full resolution. The linked run identifies the exact commit, job and runner. Use `python3 scripts/check_evidence.py --signatures` with Cosign 3 from the repository root to verify the original files. Releases before v0.4.0 have checksums only.
+
+## v0.4.0 · Signed container images and scanner results
+
+[Run 50328953835](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50328953835) · [Checksums](v0.4.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v0.4.0)
+
+All three builds ran as non-root users. The publisher checked the Docker image IDs before and after the push, then signed the registry digests. [Verify the signed checksums](../RELEASE.md) with the [Sigstore bundle](v0.4.0/SHA256SUMS.sigstore.json). The release includes the full SPDX and Trivy JSON files.
+
+| Tested image | Registry reference | Image ID | SPDX packages | Critical | High |
+| --- | --- | --- | ---: | ---: | ---: |
+| [Traefik](v0.4.0/edge.build.txt) | [Digest](v0.4.0/edge.digest.txt) | [ID](v0.4.0/edge.image-id.txt) | 370 | 0 | 0 |
+| [WordPress](v0.4.0/wordpress.build.txt) | [Digest](v0.4.0/wordpress.digest.txt) | [ID](v0.4.0/wordpress.image-id.txt) | 264 | 1 | 110 |
+| [Superset](v0.4.0/superset.build.txt) | [Digest](v0.4.0/superset.digest.txt) | [ID](v0.4.0/superset.image-id.txt) | 277 | 0 | 70 |
+
+WordPress carried CVE-2026-6653 in libxml2 with no fixed version in that scan. The gate blocks fixable critical findings. See the [Superset compatibility exception](../SECURITY.md#superset-dependency-review).
 
 ## v0.3.0 · Traffic, logs and an authentication alert
 

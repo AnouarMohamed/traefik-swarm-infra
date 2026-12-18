@@ -1,0 +1,1 @@
+ghcr.io/anouarmohamed/traefik-swarm-infra/wordpress@sha256:a3571067d2366fb676c42dd254d78e5322f78ec96cb36871cafd9a72b6840565
