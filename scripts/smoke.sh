@@ -13,7 +13,7 @@ umask 077
 openssl rand -hex 24 > "$RUNNER_TEMP/dashboard-pass"
 htpasswd -niB probe < "$RUNNER_TEMP/dashboard-pass" | docker secret create traefik-users-v1 - >/dev/null
 export TRAEFIK_HOST=127.0.0.1 TRAEFIK_IMAGE=ito/edge:ci
-if [[ ${1:-} != catalog || $GITHUB_REF_TYPE != tag ]]; then
+if [[ ${USE_CANDIDATES:-false} != true ]]; then
     docker build -t "$TRAEFIK_IMAGE" traefik
 fi
 docker image inspect "$TRAEFIK_IMAGE" --format 'Edge user {{.Config.User}}, image {{.Id}}'

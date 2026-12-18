@@ -7,6 +7,7 @@ identity="https://github.com/AnouarMohamed/traefik-swarm-infra/.github/workflows
 trust=(--certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com)
 cosign verify-blob "${trust[@]}" --bundle SHA256SUMS.sigstore.json SHA256SUMS
 sha256sum --check --strict SHA256SUMS
+python3 "$(dirname "$0")/check_archives.py" "$version"
 if [[ ${2:-} == --images ]]; then
     for kind in edge wordpress superset; do
         ref=$(<"$kind.digest.txt")

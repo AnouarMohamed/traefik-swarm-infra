@@ -1,0 +1,1 @@
+ghcr.io/anouarmohamed/traefik-swarm-infra/edge@sha256:7285706ee6aca7602f7e0f48fb72c12671a2c0be8ca7c1b67b5d5a835cdfb299

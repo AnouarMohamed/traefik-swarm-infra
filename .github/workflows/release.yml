@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+# The verification branch rehearses the tag-only image transfer without write permissions.
+env:
+  USE_CANDIDATES: ${{ github.ref_type == 'tag' || github.ref == 'refs/heads/verify/swarm' }}
+
 defaults:
   run:
     shell: bash
@@ -43,6 +47,7 @@ jobs:
           if-no-files-found: error
 
   verify:
+    needs: images
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -58,6 +63,19 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install playwright==1.56.0
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.USE_CANDIDATES == 'true'
+        with:
+          name: edge-archive
+          path: images
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.USE_CANDIDATES == 'true'
+        with:
+          name: edge-build-evidence
+          path: images
+      - name: Load the tested edge for recovery and monitoring
+        if: env.USE_CANDIDATES == 'true'
+        run: scripts/load-images.sh edge
       - name: Verify Swarm routing, authentication and Docker API isolation
         run: |
           mkdir -p dist
@@ -99,7 +117,7 @@ jobs:
           path: dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.USE_CANDIDATES == 'true'
         with:
           name: ${{ matrix.kind }}-archive
           path: ${{ matrix.kind }}.tar.gz
@@ -125,24 +143,21 @@ jobs:
           .venv/bin/pip install playwright==1.56.0
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.USE_CANDIDATES == 'true'
         with:
           pattern: '*-archive'
           path: images
           merge-multiple: true
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.USE_CANDIDATES == 'true'
         with:
           pattern: '*-build-evidence'
           path: images
           merge-multiple: true
       - name: Load the release candidates or build local development images
         run: |
-          if [[ $GITHUB_REF_TYPE == tag ]]; then
-            for kind in edge wordpress superset; do
-              docker load -i "images/$kind.tar.gz"
-              test "$(docker image inspect "ito/$kind:ci" --format '{{.Id}}')" = "$(cat "images/$kind.image-id.txt")"
-            done
+          if [[ $USE_CANDIDATES == true ]]; then
+            scripts/load-images.sh edge wordpress superset
           else
             docker build -t ito/wordpress:ci wordpress-apps
             docker build -t ito/superset:ci superset
@@ -260,14 +275,17 @@ jobs:
         run: |
           cd dist
           {
-            echo "Swarm templates, recovery drills, live captures and three Linux amd64 images with SBOMs and Trivy reports."
+            echo "Verified 15 Swarm stacks, 21 services and 30 cross-site database denials on the tested Linux amd64 images."
             echo
             echo "[Verification run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Verification instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/RELEASE.md)"
             echo
             echo '~~~'
             cat *.digest.txt
             echo '~~~'
-            echo "Verify the signed checksums before using docker load on an image archive."
+            echo "The source archive, Docker archives, SPDX inventories, scan reports and original screenshots are covered by the signed checksums."
+            echo
+            echo "Review unresolved findings before use. A passing build blocks fixable critical vulnerabilities and fixable high-severity OS vulnerabilities."
+            echo
             echo "The single-node test uses loopback, disposable credentials and local TLS. ACME is disabled in CI."
           } > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" ./* --verify-tag --notes-file "$RUNNER_TEMP/notes.md"

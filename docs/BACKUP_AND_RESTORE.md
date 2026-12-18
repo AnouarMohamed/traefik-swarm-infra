@@ -1,70 +1,50 @@
-# Backup And Restore
+# Backups and restore testing
 
-## Scope
+The [recovery job](RECOVERY.md) exercises a MySQL logical restore into a second empty service with a different volume. It compares the ordered rows and records their SHA-256. It never publishes credentials or a dump. A lab restore on the same manager leaves separate failure scenarios to test, including loss of a disk, node or encryption key.
 
-This repo documents infrastructure, but several stacks contain state. Backups are mandatory for any serious operation.
+## Back up one MySQL database
 
-## Backup Inventory
+Use a Docker context pointing to the node running the database task. The [backup script](../scripts/mysql-backup.sh) refuses zero or multiple matching tasks. It requires one additional secret containing a MySQL [client option file](https://dev.mysql.com/doc/refman/8.4/en/option-file-options.html) with a `[client]` group, user and password. The default database stacks do not mount this optional credential.
 
-| Asset | Why it matters |
-| --- | --- |
-| Traefik `letsencrypt` volume | ACME account and certificates |
-| Traefik logs | incident analysis |
-| MySQL production volume | production database state |
-| MySQL dev volume | development database state |
-| Mongo volume | Mongo data |
-| Passbolt database and keys | password manager integrity |
-| Jenkins home volume | jobs, plugins, credentials |
-| GLPI data/database | ITSM records and attachments |
-| Superset metadata and secret key | dashboards and auth/session integrity |
-| WordPress DB/uploads | site content |
-
-## Backup Principles
-
-- database dumps are not optional.
-- volume snapshots are not enough unless restore is tested.
-- off-node backups are required.
-- secrets and application keys must be backed up with the data that depends on them.
-- restore drills should happen before migration.
-
-## Example Volume Backup
+1. Provision a dedicated backup account. Review the [MySQL 8.4 dump privileges](https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html) for your views, triggers, routines and events.
+2. Store its option file outside the checkout. Create a versioned Swarm secret from that file using the manager context. In the database service's `secrets` list, mount it as `backup-client` with a restrictive mode and the UID used for the dump. Declare the external secret at the top level. Review and deploy the change during a maintenance window.
+3. Choose an existing private, encrypted parent directory on the machine running the command. The final directory must be new. Quiesce schema migrations for the duration of the dump.
 
 ```bash
-docker run --rm \
-  -v letsencrypt:/data:ro \
-  -v "$PWD:/backup" \
-  alpine tar czf /backup/traefik-letsencrypt-backup.tgz -C /data .
+backup="$HOME/private-backups/site-$(date -u +%Y%m%dT%H%M%SZ)"
+scripts/mysql-backup.sh "$DB_NODE_CONTEXT" mysql-stack_db site_db "$backup"
+(cd "$backup" && sha256sum --check SHA256SUMS)
 ```
 
-## Example Database Dump Pattern
+The script streams one InnoDB schema through gzip under a private umask. It includes triggers, events and routines. It does not archive MySQL account grants, binary logs, GTID state or filesystem uploads. Compression offers no confidentiality. Encrypt and transfer both files to access-controlled off-node storage. Keep a trusted copy of the digest separately.
 
-Use the appropriate database credentials and service names for each stack:
+## Restore to a separate empty instance
+
+Provision a new service and volume isolated from the original. Use a separate restore account whose client option file is mounted at `/run/secrets/restore-client`. Confirm the target container and database are disposable before importing. A dump can overwrite existing tables and execute SQL, so use a trusted backup.
 
 ```bash
-docker exec <mysql-container> \
-  mysqldump -u root -p --all-databases > mysql-backup.sql
+(
+  set -euo pipefail
+  cd "$backup"
+  sha256sum --check SHA256SUMS
+  gzip -t site_db.sql.gz
+  gzip -dc site_db.sql.gz | docker --context "$RESTORE_CONTEXT" exec -i "$RESTORE_CONTAINER" \
+    mysql --defaults-extra-file=/run/secrets/restore-client
+)
 ```
 
-Do not commit dumps.
+Compare row counts and ordered content hashes against a snapshot taken at the same consistency point. Reconcile accounts and grants separately. Validate login, a representative write and application reads on a private clone. Record the restore time, data cutoff, tested schema and rollback decision before any cutover.
 
-## Restore Order
+## State to protect together
 
-1. restore Docker Swarm node and network.
-2. restore Traefik ACME data or prepare reissuance.
-3. restore databases.
-4. restore app volumes and keys.
-5. deploy Traefik.
-6. deploy data services.
-7. deploy applications.
-8. validate routes.
+| Workload | Required recovery material | Validation on the restored copy |
+| --- | --- | --- |
+| Traefik | ACME account, certificates, access policy and htpasswd material | UID 65532 can write the certificate file, mode 0600 is preserved and the protected route challenges clients. |
+| WordPress | Each database, uploads, configuration and corresponding secret | Media renders and only the correct site account can select the schema. |
+| MySQL and MongoDB | Consistent logical backups, account grants and point-in-time recovery logs if required | Collections or tables can be read with the intended account. |
+| Passbolt | MariaDB, GPG and JWT volumes, server key material and configuration | Existing users can decrypt a test item. |
+| Superset | Metadata database and matching encryption key | A saved dashboard can query its data source. |
+| Jenkins and GLPI | Jenkins home, encryption material, GLPI database, configuration and attachments | A controlled test job works and an existing ticket attachment opens. |
+| Monitoring | Grafana, Prometheus and Loki volumes, rules and access policy | Data sources work, queries return history and a test alert reaches its receiver. |
 
-## Restore Gate
-
-A backup is credible only after:
-
-- a service starts from restored data.
-- authentication still works.
-- files/uploads are present.
-- public route works.
-- rollback is documented.
-
+Follow vendor-specific consistency and encryption procedures for each workload. Preserve old volumes until restore validation and rollback review are complete. Never commit dumps, private keys, real access logs, cookies or ACME storage.

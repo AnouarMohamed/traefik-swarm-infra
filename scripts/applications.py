@@ -145,7 +145,18 @@ def verify_catalog(admin):
     tested = {Path(path) for path in SERVICES.values()} | set(SITES) | {Path("traefik/traefik.stack.yml")}
     if templates != tested or len(stacks) != len(templates) or any(n != "1/1" for n in services.values()):
         raise RuntimeError(f"Catalog coverage failed: {templates ^ tested} / {stacks} / {services}")
-    REPORT.update(services=services, stacks=sorted(stacks), https_routers=sorted(enabled),
+    images = {}
+    for kind in ["edge", "wordpress", "superset"]:
+        image = f"ito/{kind}:ci"
+        image_id = docker("image", "inspect", image, "--format", "{{.Id}}")
+        tasks = docker("ps", "-q", "--filter", "ancestor=" + image).splitlines()
+        expected_count = len(SITES) if kind == "wordpress" else 1
+        if len(tasks) != expected_count:
+            raise RuntimeError(f"Expected {expected_count} running {kind} tasks, found {len(tasks)}")
+        if any(docker("inspect", "--format", "{{.Image}}", task) != image_id for task in tasks):
+            raise RuntimeError(f"Running task differs from the tested {kind} image")
+        images[kind] = image_id
+    REPORT.update(image_ids=images, services=services, stacks=sorted(stacks), https_routers=sorted(enabled),
                   utc=datetime.now(timezone.utc).isoformat(), commit=os.environ["GITHUB_SHA"])
     blocked = sum(len(site["denied_schemas"]) for site in REPORT["sites"].values())
     print(f"PASS  {blocked} cross-site schema selections denied", flush=True)

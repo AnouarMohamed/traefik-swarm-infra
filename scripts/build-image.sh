@@ -66,6 +66,6 @@ elif [[ $kind == wordpress ]]; then
     docker exec "$cid" php -r 'exit(ini_get("upload_max_filesize")==="500M" ? 0 : 1);'
 fi
 scripts/scan-image.sh "$image" "dist/$kind.trivy.json" "dist/$kind.spdx.json"
-if [[ $GITHUB_REF_TYPE == tag ]]; then
+if [[ ${USE_CANDIDATES:-false} == true ]]; then
     docker image save "$image" | gzip -n -1 > "$kind.tar.gz"
 fi

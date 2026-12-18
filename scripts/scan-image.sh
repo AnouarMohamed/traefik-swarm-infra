@@ -22,10 +22,16 @@ docker run --rm -v "$work:/input:ro" \
     image --input /input/image.tar --scanners vuln --format json --no-progress > "$report"
 jq -e '.Results | length > 0' "$report" >/dev/null
 jq -r '[.Results[]?.Vulnerabilities[]?] | group_by(.Severity)[] | "\(.[0].Severity) \(length)"' "$report"
-jq -e '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" and (.FixedVersion // "") != "")] | length == 0' \
-    "$report" >/dev/null || {
-    jq -r '.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL" and (.FixedVersion // "") != "") | [.VulnerabilityID,.PkgName,.InstalledVersion,.FixedVersion] | @tsv' "$report"
-    echo "Refusing an image with fixable critical findings" >&2
+# Preserve the full report. The gate considers a finding fixable only when
+# Trivy lists a version for the detected distribution or language package.
+jq -r '.Results[] as $result | $result.Vulnerabilities[]?
+    | select((.FixedVersion // "") != "")
+    | select(.Severity == "CRITICAL" or (.Severity == "HIGH" and $result.Class == "os-pkgs"))
+    | [.Severity, .VulnerabilityID, .PkgName, .InstalledVersion, .FixedVersion] | @tsv' \
+    "$report" > "$work/blocked"
+if [[ -s $work/blocked ]]; then
+    cat "$work/blocked"
+    echo 'Refusing an image with fixable critical or high OS findings' >&2
     exit 1
-}
-echo "PASS  $name has no fixable critical findings"
+fi
+echo "PASS  $name has no fixable critical findings or fixable high OS findings"

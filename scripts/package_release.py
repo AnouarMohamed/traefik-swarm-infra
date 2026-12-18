@@ -31,7 +31,7 @@ def selected_files():
         if not raw:
             continue
         path = Path(raw.decode())
-        if path in {Path(".github/workflows/release.yml"), Path(".github/dependabot.yml"), Path(".gitleaksignore"), Path(".gitignore")}:
+        if path in {Path(".github/workflows/release.yml"), Path(".github/dependabot.yml"), Path(".gitleaksignore"), Path(".gitignore"), Path(".gitattributes")}:
             paths.append(path)
             continue
         if path.parts[:2] == ("docs", "evidence") and path.suffix in {".png", ".log", ".txt"}:

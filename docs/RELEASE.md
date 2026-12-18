@@ -4,7 +4,7 @@
 
 ## Verify a download
 
-Use a trusted copy of [the verifier](../scripts/verify-release.sh) and Cosign 3. Run the following from a checkout, changing the version to the tag under review.
+Use the trusted [verifier](../scripts/verify-release.sh) and [archive checker](../scripts/check_archives.py) from the same checkout, Python 3.10+ and Cosign 3. Run the following from a checkout, changing the version to the tag under review.
 
 ```bash
 version=v0.5.0
@@ -17,9 +17,11 @@ gh release download "$version" --repo "$repo" --dir "dist/$version"
 )
 ```
 
-The verifier validates the signed checksum list against GitHub's OIDC issuer and the exact workflow path and tag. It then checks every listed file with SHA-256. This binds the archive, image digests, SBOMs, screenshots, and logs to the same release. Earlier tags have checksums only.
+The verifier validates the signed checksum list against GitHub's OIDC issuer and the exact workflow path and tag. It then checks every listed file with SHA-256. This binds the archive, image digests, SBOMs, screenshots, and logs to the same release. Releases before v0.4.0 have checksums only.
 
-To verify the registry signatures as well, pass `--images` to the verifier. Authenticate to GHCR with a read-only credential if required. Pull by the verified digest, never by a floating tag. For example, after verifying the release in the directory above:
+The verifier also checks each source file in `MANIFEST.json`. From v0.5.0 it reads the Docker archives without loading or extracting them. It checks each image configuration ID, layer hash, platform, runtime user and source revision. From v1.0.0 it compares those IDs to the services running in the catalog and verifies both lab managers used the published edge image. For v0.5.0 the recovery job built its own edge from the same source and logged its own image ID.
+
+To verify the registry signatures as well, pass `--images` to the verifier. Authenticate to GHCR with a read-only credential if required. Pull by the verified digest, never by a floating tag. Use the verified files from the download directory to set the stack variables.
 
 ```bash
 export TRAEFIK_IMAGE="$(cat "dist/$version/edge.digest.txt")"
@@ -28,7 +30,7 @@ export SUPERSET_IMAGE="$(cat "dist/$version/superset.digest.txt")"
 docker pull "$TRAEFIK_IMAGE"
 ```
 
-The images target Linux amd64. Each container was built from a restricted build context. The build job checks that each runtime is non-root and healthy, saves the image, generates a Syft SPDX inventory and scans it with Trivy. A fixable critical finding fails the job. High findings and critical vulnerabilities with no available fix still require review. To inspect the results:
+The images target Linux amd64. Each container was built from a restricted build context. The build job checks that each runtime is non-root and healthy, saves the image, generates a Syft SPDX inventory and scans it with Trivy. A fixable critical finding fails the job. From v1.0.0 the gate also rejects fixable high-severity OS findings. Review [remaining findings](SECURITY.md#reading-the-image-reports) with the full scan results.
 
 ```bash
 jq -r '.Results[]?.Vulnerabilities[]? | [.Severity,.VulnerabilityID,.PkgName,.FixedVersion] | @tsv' dist/"$version"/*.trivy.json

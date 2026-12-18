@@ -2,6 +2,24 @@
 
 Open any screenshot at full resolution. The linked run identifies the exact commit, job and runner. Use `python3 scripts/check_evidence.py --signatures` with Cosign 3 from the repository root to verify the original files. Releases before v0.4.0 have checksums only.
 
+## v0.5.0 · Task loss, credential rotation, rollback and restore
+
+[Run 50330791612](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50330791612) · [Checksums](v0.5.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v0.5.0)
+
+[Recovery report](v0.5.0/recovery.json) · [Terminal output](v0.5.0/recovery.txt) · [HTTPS probe log](v0.5.0/smoke.log) · [Signed checksum bundle](v0.5.0/SHA256SUMS.sigstore.json)
+
+Swarm replaced the killed edge and returned authenticated HTTP 200 after 15.845 seconds. The new credential worked and the old one returned 401. A deliberately broken update paused. The route recovered 3.543 seconds after the rollback command. MySQL restored 500 randomized rows into a separate empty instance and every ordered row matched. See the [timing definitions](../RECOVERY.md).
+
+[![Swarm service state, rollback status, credentials and matching MySQL restore hash](v0.5.0/recovery.png)](v0.5.0/recovery.png)
+
+The [policy test](v0.5.0/policy.txt) first checks all real templates. The red line is an expected rejection of an exposed MongoDB port on a temporary copy.
+
+[![Conftest passes the stack catalog and blocks a published MongoDB port](v0.5.0/policy.png)](v0.5.0/policy.png)
+
+The publisher checked [the edge digest](v0.5.0/edge.digest.txt) against its workflow identity. [The build log](v0.5.0/edge.build.txt) records the runtime user and inventory count.
+
+[![Cosign validates the registry digest, signing certificate and transparency log](v0.5.0/signature.png)](v0.5.0/signature.png)
+
 ## v0.4.0 · Signed container images and scanner results
 
 [Run 50328953835](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50328953835) · [Checksums](v0.4.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v0.4.0)
