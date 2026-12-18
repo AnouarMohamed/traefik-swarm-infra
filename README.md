@@ -8,33 +8,33 @@ This repository runs six WordPress sites, MySQL, MongoDB, Superset, Passbolt, GL
 
 The [v1.0.0 release job](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50385329516) deployed **15 stacks and 21 services** on a disposable Swarm. Traefik served **15 HTTPS routes**. The dashboard also counts the redirect, ping and metrics routers. Click any screenshot to view it at full resolution.
 
-[![Traefik dashboard showing 18 healthy HTTP routers, 20 services and 9 middlewares](docs/evidence/v1.0.0/catalog-dashboard.png)](docs/evidence/v1.0.0/catalog-dashboard.png?raw=1)
+[![Traefik dashboard showing 18 healthy HTTP routers, 20 services and 9 middlewares](docs/evidence/v1.0.0/catalog-dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/catalog-dashboard.png)
 
-[View all running services](docs/evidence/v1.0.0/services.png?raw=1) · [Read the router table](docs/evidence/v1.0.0/catalog-routers.png?raw=1) · [Inspect the report and image IDs](docs/evidence/v1.0.0/applications.json)
+[View all running services](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/services.png) · [Read the router table](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/catalog-routers.png) · [Inspect the report and image IDs](docs/evidence/v1.0.0/applications.json)
 
 ### Site isolation and access control
 
 All six WordPress accounts queried their own schema. MySQL denied all **30 cross-site schema selections**. Portainer and Mongo Express both returned 403 before the client entered the allowlist. The Docker API proxy permitted service discovery and denied secret reads, container listing and writes.
 
-[![Terminal showing the six WordPress schema checks, denied admin requests and HTTPS responses](docs/evidence/v1.0.0/applications.png)](docs/evidence/v1.0.0/applications.png?raw=1)
+[![Terminal showing the six WordPress schema checks, denied admin requests and HTTPS responses](docs/evidence/v1.0.0/applications.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/applications.png)
 
-[Read the application probes](docs/evidence/v1.0.0/applications.txt) · [Check TLS and Docker API results](docs/evidence/v1.0.0/smoke.log) · [See Conftest block a public MongoDB port](docs/evidence/v1.0.0/policy.png?raw=1) · [Check tamper detection](docs/evidence/v1.0.0/integrity.txt)
+[Read the application probes](docs/evidence/v1.0.0/applications.txt) · [Check TLS and Docker API results](docs/evidence/v1.0.0/smoke.log) · [See Conftest block a public MongoDB port](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/policy.png) · [Check tamper detection](docs/evidence/v1.0.0/integrity.txt)
 
 ### Monitoring and alerting
 
 The test triggered an alert with a burst of anonymous requests. The Prometheus API counted 95 HTTPS requests. By the time Grafana refreshed, the counter had reached 99. Both showed **28 authentication challenges**, matching the 28 HTTP 401 records in Loki. The estimated p95 latency was 4.7 ms on loopback.
 
-[![Live Grafana charts showing traffic, p95 latency, HTTP 401 responses and the firing alert](docs/evidence/v1.0.0/grafana.png)](docs/evidence/v1.0.0/grafana.png?raw=1)
+[![Live Grafana charts showing traffic, p95 latency, HTTP 401 responses and the firing alert](docs/evidence/v1.0.0/grafana.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/grafana.png)
 
-[Open the Loki logs](docs/evidence/v1.0.0/loki.png?raw=1) · [See the active alert](docs/evidence/v1.0.0/alertmanager.png?raw=1) · [Read the query results](docs/evidence/v1.0.0/monitoring.json) · [Reproduce monitoring](docs/OBSERVABILITY.md)
+[Open the Loki logs](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/loki.png) · [See the active alert](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/alertmanager.png) · [Read the query results](docs/evidence/v1.0.0/monitoring.json) · [Reproduce monitoring](docs/OBSERVABILITY.md)
 
 ### Recovery drills
 
 Swarm restored authenticated HTTPS **15.827 seconds** after the test killed the Traefik container. In a separate drill, a bad deployment paused. The original backend responded **3.551 seconds** after rollback began. The same runner rotated the dashboard secret and restored 500 MySQL rows to an empty volume. Every row matched.
 
-[![Swarm replacement and rollback status, old and new credential responses and restored MySQL hash](docs/evidence/v1.0.0/recovery.png)](docs/evidence/v1.0.0/recovery.png?raw=1)
+[![Swarm replacement and rollback status, old and new credential responses and restored MySQL hash](docs/evidence/v1.0.0/recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/recovery.png)
 
-[Inspect timing and hashes](docs/evidence/v1.0.0/recovery.json) · [Read the drill procedure](docs/RECOVERY.md) · [See the Cosign check](docs/evidence/v1.0.0/signature.png?raw=1) · [Browse every screenshot](docs/evidence/README.md)
+[Inspect timing and hashes](docs/evidence/v1.0.0/recovery.json) · [Read the drill procedure](docs/RECOVERY.md) · [See the Cosign check](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/signature.png) · [Browse every screenshot](docs/evidence/README.md)
 
 Two disposable single-manager Swarms ran these tests using temporary credentials, loopback and a per-run certificate authority. Both used the released edge image. The lab checks startup and selected application paths. Public ACME, production backups and multi-node failover remain operator checks.
 

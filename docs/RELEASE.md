@@ -59,6 +59,7 @@ The image ID identifies the image configuration, while the registry digest ident
 2. Create a new `vMAJOR.MINOR.PATCH` Git tag on that commit and push the tag. Never move a published tag.
 3. Tag jobs build and test every image before granting a separate job package write and OIDC permissions. The publisher checks the loaded image ID, pushes to GHCR, pulls the registry digest, checks the ID again and signs the immutable reference. It immediately verifies the workflow identity on the signature.
 4. The release job packages the same commit, signs the checksums and publishes the assets after verification. Check the release using the procedure above. Copy the unmodified captures and matching results into [the evidence gallery](evidence/README.md) in a follow-up commit so the evidence points to the exact tested tag.
+5. Keep embedded PNG paths relative so the gallery also works offline. For full-size links, use the raw GitHub URL at the commit that added each capture. Check a click from the rendered gallery while signed out. GitHub's file viewer can fail to follow a `?raw=1` redirect during navigation.
 
 ## Local archive
 
