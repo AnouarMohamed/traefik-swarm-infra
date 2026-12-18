@@ -8,7 +8,12 @@ if [[ -z ${WINDOWID:-} ]]; then
     sudo apt-get install -y --no-install-recommends xterm xvfb xauth imagemagick fonts-dejavu-core
     export RECEIPT_DIR="$PWD/dist"
     if [[ $mode == signature ]]; then RECEIPT_DIR="$PWD/signed"; fi
-    xvfb-run -a -s "-screen 0 1800x1200x24" xterm +sb -geometry 110x32 \
+    rows=32
+    if [[ $mode == policy ]]; then rows=27; fi
+    if [[ $mode == recovery ]]; then rows=36; fi
+    xvfb-run -a -s "-screen 0 1800x1200x24" xterm +sb -b 18 -geometry "106x$rows" \
+        -xrm 'XTerm*color1: #ff9085' -xrm 'XTerm*color2: #8fe5a0' \
+        -xrm 'XTerm*color4: #8dc9ff' -xrm 'XTerm*color12: #8dc9ff' \
         -fa 'DejaVu Sans Mono' -fs 14 -bg '#10171e' -fg '#edf3fa' \
         -e bash "$0" "$mode"
     test -s "$RECEIPT_DIR/$mode.png"
@@ -19,17 +24,22 @@ export TERM=xterm-256color PAGER=cat
 PS4='$ '
 set -x
 git --no-pager log -1 --format='%h %s'
+{ set +x; } 2>/dev/null
 case $mode in
     policy)
+        set -x
         cat dist/policy.txt
         ;;
     recovery)
+        set -x
         docker service ls --format 'table {{.Name}}\t{{.Replicas}}\t{{.Ports}}'
         docker service inspect rollback-probe --format '{{.UpdateStatus.State}}'
-        jq -r '.tests | to_entries[] | [.key, .value.elapsed_seconds, "seconds"] | @tsv' dist/recovery.json
+        jq -r '.tests | to_entries[] | "\(.key)   \(.value.elapsed_seconds)s"' dist/recovery.json
+        jq -r '.tests.edge_replacement | "\(.previous) -> \(.replacement) HTTP \(.final_http)"' dist/recovery.json
         jq '.tests.secret_rotation, .tests.mysql_restore' dist/recovery.json
         ;;
     signature)
+        set -x
         cat signed/edge.digest.txt
         jq '.packages | length' dist/edge.spdx.json
         jq '[.Results[]?.Vulnerabilities[]?] | length' dist/edge.trivy.json

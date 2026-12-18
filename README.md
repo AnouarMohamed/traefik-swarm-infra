@@ -6,7 +6,7 @@ Docker Swarm infrastructure for multi-site WordPress, data services and internal
 
 [Workflow runs](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/workflows/release.yml) · [Release downloads and logs](https://github.com/AnouarMohamed/traefik-swarm-infra/releases)
 
-The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node Swarm. It checks HTTP redirect (301), missing and incorrect credentials (401), authenticated access (200), and an unknown host (404). The lab uses localhost, a temporary password and a default TLS certificate. Public DNS, ACME and the application stacks are outside this test.
+The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node Swarm. It checks HTTP redirect (301), missing and incorrect credentials (401), authenticated access (200), and an unknown host (404). The lab uses localhost, a temporary password and a certificate issued by a per-run lab CA. Public DNS, ACME and the application stacks are outside this test.
 
 [View the screenshots and raw evidence](docs/evidence/README.md)
 
@@ -59,6 +59,7 @@ Start with the [operator guide](docs/OPERATIONS.md) and [secret inventory](docs/
 - [Secrets And Volumes](docs/SECRETS_AND_VOLUMES.md)
 - [Change Management](docs/CHANGE_MANAGEMENT.md)
 - [Observability](docs/OBSERVABILITY.md)
+- [Recovery drills and timing boundaries](docs/RECOVERY.md)
 - [Backup And Restore](docs/BACKUP_AND_RESTORE.md)
 - [Production Readiness](docs/PRODUCTION_READINESS.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
