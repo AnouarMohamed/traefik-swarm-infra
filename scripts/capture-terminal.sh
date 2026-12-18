@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Record the actual terminal window on a private X display, including the command lines.
 set -euo pipefail
-mode=${1:?policy, recovery, services or signature}
+mode=${1:?policy, recovery, services, applications or signature}
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && ${GITHUB_ACTIONS:-} == true ]]
 if [[ -z ${WINDOWID:-} ]]; then
-    sudo apt-get update -qq
-    sudo apt-get install -y --no-install-recommends xterm xvfb xauth imagemagick fonts-dejavu-core
+    if ! command -v xterm >/dev/null || ! command -v xvfb-run >/dev/null || ! command -v import >/dev/null; then
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends xterm xvfb xauth imagemagick fonts-dejavu-core
+    fi
     export RECEIPT_DIR="$PWD/dist"
     if [[ $mode == signature ]]; then RECEIPT_DIR="$PWD/signed"; fi
     rows=32
-    if [[ $mode == policy ]]; then rows=27; fi
+    if [[ $mode == policy ]]; then rows=30; fi
     if [[ $mode == recovery ]]; then rows=36; fi
     xvfb-run -a -s "-screen 0 1800x1200x24" xterm +sb -b 18 -geometry "106x$rows" \
         -xrm 'XTerm*color1: #ff9085' -xrm 'XTerm*color2: #8fe5a0' \
@@ -35,12 +37,16 @@ case $mode in
         docker service ls --format 'table {{.Name}}\t{{.Replicas}}\t{{.Ports}}'
         docker service inspect rollback-probe --format '{{.UpdateStatus.State}}'
         jq -r '.tests | to_entries[] | "\(.key)   \(.value.elapsed_seconds)s"' dist/recovery.json
-        jq -r '.tests.edge_replacement | "\(.previous) -> \(.replacement) HTTP \(.final_http)"' dist/recovery.json
+        jq -r '.tests.edge_replacement| "\(.previous) -> \(.replacement) \(.final_http)"' dist/recovery.json
         jq '.tests.secret_rotation, .tests.mysql_restore' dist/recovery.json
+        ;;
+    applications)
+        set -x
+        cat dist/applications.txt
         ;;
     services)
         set -x
-        docker service ls --format 'table {{.Name}}\t{{.Replicas}}\t{{.Image}}' | cut -c1-103
+        docker service ls --format 'table {{.Name}}\t{{.Replicas}}\t{{.Image}}'
         jq '.stacks | length' dist/applications.json
         jq '.https_routers | length' dist/applications.json
         ;;

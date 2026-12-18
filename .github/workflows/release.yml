@@ -153,6 +153,7 @@ jobs:
           scripts/smoke.sh catalog | tee dist/integration-smoke.log
           python3 scripts/applications.py | tee dist/applications.txt
           scripts/capture-terminal.sh services
+          scripts/capture-terminal.sh applications
       - name: Show task and image problems without application secrets
         if: failure()
         run: |

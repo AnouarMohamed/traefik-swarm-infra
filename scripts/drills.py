@@ -2,6 +2,7 @@
 """Break and restore disposable Swarm resources. Only the hosted smoke job may run this."""
 
 import base64
+import gzip
 import hashlib
 import json
 import os
@@ -114,11 +115,11 @@ def database():
     password = secrets.token_hex(32)
     docker("secret", "create", "drill-password", "-", data=password.encode())
     client = f"[client]\nuser=root\npassword={password}\n".encode()
-    docker("secret", "create", "drill-client", "-", data=client)
+    docker("secret", "create", "backup-client", "-", data=client)
     docker("network", "create", "--driver", "overlay", "--internal", "drill-private")
     for name in ("source", "restored"):
         docker("service", "create", "--detach", "--name", f"db-{name}", "--network", "drill-private",
-               "--secret", "drill-password", "--secret", "drill-client",
+               "--secret", "drill-password", "--secret", "backup-client",
                "--mount", f"type=volume,src=drill-{name},dst=/var/lib/mysql",
                "--env", "MYSQL_ROOT_PASSWORD_FILE=/run/secrets/drill-password", image)
     def ready(service):
@@ -132,7 +133,7 @@ def database():
         return None
 
     def sql(cid, statement):
-        return docker("exec", "-i", cid, "mysql", "--defaults-extra-file=/run/secrets/drill-client",
+        return docker("exec", "-i", cid, "mysql", "--defaults-extra-file=/run/secrets/backup-client",
                       "--protocol=tcp", "--host=127.0.0.1", "--batch", "--skip-column-names",
                       data=statement.encode())
 
@@ -148,16 +149,20 @@ def database():
     rows = sql(source, query)
     if len(rows.splitlines()) != 500 or sql(dest, "SHOW DATABASES LIKE 'proof';"):
         raise RuntimeError("source or restore destination has unexpected data")
-    dump = docker("exec", source, "mysqldump", "--defaults-extra-file=/run/secrets/drill-client",
-                  "--single-transaction", "--no-tablespaces", "--set-gtid-purged=OFF", "--databases", "proof")
-    if not dump or source == dest:
+    backup = TEMP / "mysql-backup"
+    subprocess.run(["scripts/mysql-backup.sh", "default", "db-source", "proof", str(backup)],
+                   check=True, timeout=90)
+    subprocess.run(["sha256sum", "--check", "SHA256SUMS"], cwd=backup, check=True)
+    archive = backup / "proof.sql.gz"
+    if not archive.stat().st_size or source == dest:
         raise RuntimeError("invalid backup or duplicate container")
     start = time.monotonic()
-    sql(dest, dump + "\n")
+    with gzip.open(archive, "rt") as stream:
+        sql(dest, stream.read())
     restored = sql(dest, query)
     if rows != restored:
         raise RuntimeError("restored rows differ")
-    record("mysql_restore", start, source=source, target=dest, rows=500,
+    record("mysql_restore", start, source=source, target=dest, rows=500, archive_bytes=archive.stat().st_size,
            sha256=hashlib.sha256(restored.encode()).hexdigest(), match=True)
 
 

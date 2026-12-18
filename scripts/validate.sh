@@ -22,20 +22,23 @@ for file in */*.stack.yml */*-stack.yml wordpress-apps/*/*.stack.yml; do
     fi
     docker stack config -c "$work/$file" > "$work/rendered/$(basename "$file")"
 done
-policy_test() {
+policy_run() {
+    local command=$1
+    shift
     if command -v conftest >/dev/null; then
-        conftest test --policy policy "$@"
+        conftest "$command" --policy policy "$@"
     else
         docker run --rm --network none -v "$PWD/policy:/policy:ro" -v "$work:/checks:ro" \
-            openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0 test --policy /policy "${@/#$work//checks}"
+            openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0 "$command" --policy /policy "${@/#$work//checks}"
     fi
 }
-policy_test "$work/rendered"/*.yml
+policy_run verify
+policy_run test "$work/rendered"/*.yml
 
 # Prove that removing the database boundary makes the gate fail.
 sed '/^  db:$/a\    ports: [{target: 27017, published: 27017, protocol: tcp}]' \
     "$work/rendered/mongo.stack.yml" > "$work/exposed.yml"
-if policy_test "$work/exposed.yml" > "$work/rejection" 2>&1; then
+if policy_run test "$work/exposed.yml" > "$work/rejection" 2>&1; then
     echo 'An exposed database passed policy' >&2
     exit 1
 fi

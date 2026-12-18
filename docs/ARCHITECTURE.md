@@ -1,93 +1,44 @@
-# Architecture
+# Swarm architecture
 
-## Executive Summary
-
-This repository documents the original ITO Docker Swarm infrastructure phase. Application stacks run as Swarm services and expose public routes through Traefik labels on a shared overlay network.
-
-The architecture is dynamic: Traefik watches Docker metadata, discovers routers, applies middlewares, and issues ACME certificates. This is powerful because each app can declare its own route close to its stack definition.
-
-## Platform Layers
+Traefik is the only service that publishes application traffic to the host. It receives HTTP on port 80, redirects to HTTPS on 443 and selects a backend using labels on Swarm services. The dashboard and metrics use internal Traefik services.
 
 ```mermaid
 flowchart TB
-  users[Public users] --> dns[DNS]
-  dns --> traefik[Traefik reverse proxy]
-  traefik --> labels[Docker labels]
-  labels --> apps[Swarm application services]
-  apps --> dbs[Databases and volumes]
-  traefik --> acme[ACME / Let's Encrypt]
-  portainer[Portainer] --> swarm[Docker Swarm control]
+  Users[HTTPS clients] -->|80 and 443| Edge[Traefik]
+  Edge -->|traefik-net| Apps[Application services]
+  Apps -->|Private overlays| DB[Databases]
+  DB --> Data[(Data volumes)]
+  Edge -.->|Discovery reads| Proxy[HAProxy]
+  Proxy -.->|Unix socket| Manager[Swarm manager]
+  Manager -.->|Schedules| Apps
+  Edge -->|Production ACME| Certs[(Certificate volume)]
+  Edge -->|JSON access logs| Alloy
+  Alloy --> Loki
+  Prom[Prometheus] -->|Internal metrics| Edge
+  Prom --> Alert[Alertmanager]
+  Grafana --> Prom
+  Grafana --> Loki
 ```
 
-## Core Components
+## Request path
 
-| Component | Responsibility |
-| --- | --- |
-| Traefik | public edge, routing, TLS, dashboard, middlewares |
-| Docker Swarm | service scheduler, overlay networking, stack deployment |
-| Portainer | visual operations surface for stacks and services |
-| MySQL stacks | production and development database environments |
-| Mongo stack | MongoDB and Mongo Express |
-| Passbolt stack | password manager and MariaDB |
-| Superset stack | BI service with custom image |
-| Jenkins stack | CI/CD control service |
-| GLPI stack | IT service management |
-| WordPress apps | shared image and per-site stack files |
-| Cleanup CLI | labelled dangling images only |
+1. Swarm maps the public ports to 8080 and 8443 on [the non-root edge](../traefik/Dockerfile). The runtime has a read-only root filesystem and drops all Linux capabilities.
+2. The [edge configuration](../traefik/traefik.stack.yml) defines shared middleware. Public DNS and the ACME resolver are operator concerns. In CI, a per-run CA issues a certificate for loopback and temporary test names.
+3. [Application labels](LABEL_MODEL.md) define the hostname, entry point, middleware and backend port. The shared `traefik-net` overlay carries traffic to the service. See the [route catalog](ROUTE_CATALOG.md) for hostnames and ports.
+4. Database services stay off that overlay. They use networks shared with their clients. A separate account and schema per WordPress site limit database access even though the clients share the same MySQL overlay.
 
-## Network Model
+## Discovery and management
 
-The main shared edge network is:
+Traefik reads service metadata through an [HAProxy allowlist](../traefik/docker-api.cfg). The proxy runs on a manager and is isolated on an internal encrypted overlay. It has a read-only bind to the Docker socket. The proxy's method and path rules enforce the API restriction. The bind flag alone cannot prevent API writes.
 
-```text
-traefik-net
-```
+Portainer is optional. A separate [agent overlay](../portainer/portainer-agent-stack.yml) links the server to administrative agents on labelled nodes. This grants broad management capabilities. Review [the management boundary](OPERATIONS.md#restricted-management) before opting in.
 
-Services that need public routing attach to this overlay network. Traefik also attaches to it, allowing it to reach routed services by Swarm DNS names.
+## State and monitoring
 
-## Dynamic Routing Model
+Local named volumes preserve state across task replacement on a node. They do not follow a task to another machine. Pin stateful workloads to appropriate nodes or provision storage with the required recovery properties. Back up keys with their dependent data and rehearse the [restore procedure](BACKUP_AND_RESTORE.md).
 
-Each app stack can declare labels such as:
+The [monitoring profile](OBSERVABILITY.md) runs on the edge manager. Prometheus reaches an unpublished metrics endpoint. Alloy tails the access-log volume. Grafana reads Prometheus and Loki. Alertmanager and the operator interfaces bind to loopback. One manager is sufficient for this lab, and remains a single point of failure.
 
-```text
-traefik.enable=true
-traefik.http.routers.<name>.rule=Host(...)
-traefik.http.routers.<name>.tls.certresolver=leresolver
-```
+## Release path
 
-Benefits:
-
-- route config stays close to the service.
-- new services can be added without editing a central route file.
-- Traefik reloads dynamically from Docker events.
-- ACME integration is built in.
-
-Tradeoffs:
-
-- route behavior is spread across many stack files.
-- label mistakes are easy to miss.
-- dashboard/debugging is required to understand the active route graph.
-- dynamic behavior is harder to present and audit than a central Nginx route file.
-
-## State Model
-
-State lives in:
-
-- Docker volumes.
-- database containers.
-- Docker secrets.
-- app-specific config files.
-- Traefik ACME storage.
-
-The repo intentionally commits only templates and references. Real runtime state remains outside Git.
-
-## Evolution Path
-
-This repo is phase one:
-
-```text
-Traefik + Swarm -> Nginx + Swarm edge -> K3s platform lab
-```
-
-It remains valuable because it shows the original dependencies, deployment order, and operating assumptions that the later Nginx and K3s repos improve.
-
+The [workflow](../.github/workflows/release.yml) separates read-only verification from publishing. Branches can build, scan and test. Release tags can promote tested images by digest, sign them and publish a signed checksum list binding the archives, reports and captures. See [release verification](RELEASE.md) and the [evidence gallery](evidence/README.md).

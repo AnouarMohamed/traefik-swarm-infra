@@ -1,54 +1,25 @@
-# Production Readiness
+# Production readiness
 
-## Position
+Treat this as a tested single-manager reference. A passing [workflow](VALIDATION.md) shows how a newly provisioned runner behaved. It cannot establish the state of your domains, machines, credentials or backups.
 
-The Traefik Swarm repo is a valid first-phase infrastructure. Production readiness depends on operational controls around the stacks.
-
-## Matrix
-
-| Area | Current repo | Production expectation |
+| Area | Repository evidence | What to establish on the target system |
 | --- | --- | --- |
-| edge routing | Traefik labels | route inventory and label review |
-| TLS | Traefik ACME resolver | expiry alerts and ACME storage backup |
-| secrets | `.env` and Docker secrets | documented rotation and ownership |
-| state | Docker volumes | off-node backups and restore drills |
-| logs | Traefik log volume | central logging and retention |
-| dashboard | basic auth | VPN/IP restriction recommended |
-| deployment | per-folder scripts | controlled release process |
-| validation | CI policy and edge smoke tests | synthetic route checks |
-| migration | documented evolution | Nginx/K3s path maintained |
+| Routing | Swarm service labels, rendered policy checks, HTTPS probes | Own the DNS names, review public routes and test an actual transaction on each service. |
+| TLS | Local CA, name validation and negative hostname test | Check public ACME issuance, renewal, expiry alert delivery and a protected backup of `acme.json`. |
+| Manager access | Restricted discovery API with denied secrets, container listing and write probes | Restrict host access and monitor the socket holders. Keep Portainer off until its management boundary is verified. |
+| Authentication | Positive and negative password probes, versioned secret rotation | Require unique operator accounts, private access or SSO and MFA for sensitive applications. Confirm the trusted source addresses seen through ingress. |
+| Supply chain | Image IDs, SPDX inventories, Trivy reports and signed release digests | Review the exact digest's remaining findings, upstream support and driver requirements. Mirror and rescan when necessary. |
+| Recovery | A replaced edge task, service rollback and a 500-row MySQL dump restored on the same runner | Rehearse a full restore on separate machines from encrypted off-node backups. Measure data loss and recovery time against agreed objectives. |
+| Capacity | Local traffic, latency and resource samples | Load-test representative operations and set resource budgets, log rotation and storage alerts. |
+| Availability | One running task per service in the lab | Plan for manager quorum, regional failure and data placement. Task restart alone does not cover loss of a node or disk. |
+| Observability | Local metrics, logs, active warnings and a redirect probe | Add owned HTTPS targets and route a test alert to the on-call team. The reference receiver does not send notifications. |
 
-## High-Priority Improvements
+## Before changing an existing installation
 
-- create a route owner list.
-- alert on certificate expiry.
-- back up `letsencrypt` volume.
-- back up all stateful service data.
-- restrict dashboard and admin tools.
-- rotate access logs and set a disk budget.
-- validate Docker secrets before stack deploy.
-- document exact restore procedure per stateful app.
+1. Inventory volumes, database versions, account names and key dependencies. Preserve the old image digests and configuration.
+2. Restore a private copy to a separate environment. Review vendor migrations before changing database versions or metadata encryption keys.
+3. Test the desired routes, including blocked clients, session handling, uploads, login, database permissions and persistent state after task replacement.
+4. Agree on a rollback point with the service owner. A service rollback cannot reverse a database migration.
+5. Record the release digest, verified backups and time of the last successful restore. Keep sensitive records outside the repository.
 
-## Production Gate For New Services
-
-Do not expose a new service until:
-
-1. DNS is correct.
-2. route labels are complete.
-3. middleware is selected.
-4. service is attached to `traefik-net`.
-5. secrets exist.
-6. volumes exist.
-7. health is validated.
-8. backup owner is known if stateful.
-
-## When To Move Beyond This Phase
-
-Move toward Nginx or K3s when:
-
-- route audit becomes too difficult.
-- Git-based desired state becomes important.
-- namespaces/RBAC/policies are needed.
-- platform onboarding requires stronger standards.
-- the team needs Kubernetes experience for GKE or other managed platforms.
-
+See [security boundaries](SECURITY.md), [recovery drills](RECOVERY.md), [backups](BACKUP_AND_RESTORE.md) and [operating instructions](OPERATIONS.md).

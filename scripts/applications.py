@@ -117,15 +117,17 @@ def sites(admin):
         protected = "middlewares=authinfra" in site.read_text()
         check(name, "/wp-admin/install.php?step=1", b"weblog_title", admin if protected else None)
         wp = wait("WordPress task", lambda: service_container(name + "_wp"))
-        other = f"tenant{(index + 1) % len(SITES)}"
+        others = [f"tenant{n}" for n in range(len(SITES)) if n != index]
         test = """mysqli_report(MYSQLI_REPORT_OFF);
 $db = new mysqli(getenv("WORDPRESS_DB_HOST"), getenv("WORDPRESS_DB_USER"),
     trim(file_get_contents(getenv("WORDPRESS_DB_PASSWORD_FILE"))), getenv("WORDPRESS_DB_NAME"));
 if ($db->connect_error || !$db->query("SELECT 1")) exit(1);
-if ($db->select_db($argv[1]) || $db->errno !== 1044) exit(2);"""
-        docker("exec", wp, "php", "-r", test, other)
-        REPORT["sites"][name] = {"own_database": "ok", "other_database": "denied", "mysql_error": 1044}
-        print(f"PASS  {name} can query its own database and is denied on {other}", flush=True)
+foreach (array_slice($argv, 1) as $other) {
+    if ($db->select_db($other) || $db->errno !== 1044) exit(2);
+}"""
+        docker("exec", wp, "php", "-r", test, *others)
+        REPORT["sites"][name] = {"own_database": "ok", "denied_schemas": others, "mysql_error": 1044}
+        print(f"PASS  {name} own database OK, denied on {len(others)} other schemas (MySQL 1044)", flush=True)
 
 def verify_catalog(admin):
     status, body = probe("", "/api/http/routers", admin)
@@ -145,6 +147,8 @@ def verify_catalog(admin):
         raise RuntimeError(f"Catalog coverage failed: {templates ^ tested} / {stacks} / {services}")
     REPORT.update(services=services, stacks=sorted(stacks), https_routers=sorted(enabled),
                   utc=datetime.now(timezone.utc).isoformat(), commit=os.environ["GITHUB_SHA"])
+    blocked = sum(len(site["denied_schemas"]) for site in REPORT["sites"].values())
+    print(f"PASS  {blocked} cross-site schema selections denied", flush=True)
     print(f"PASS  {len(stacks)} stacks, {len(services)} services, {len(enabled)} HTTPS routers", flush=True)
     (OUTPUT / "applications.json").write_text(json.dumps(REPORT, indent=2) + "\n")
     with sync_playwright() as tool:

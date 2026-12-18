@@ -1,31 +1,15 @@
-%% ITO Traefik Swarm Infrastructure diagram source
-
 flowchart TB
-  users["Users / admins"] --> dns["DNS"]
-  dns --> traefik["Traefik RP service :80/:443"]
-  traefik --> docker["Swarm provider / Swarm API"]
-  docker --> labels["service labels"]
-  labels --> routers["routers"]
-  routers --> middlewares["middlewares"]
-  middlewares --> services["Traefik services"]
-  services --> tasks["Swarm app tasks"]
-  traefik --> acme["ACME resolver leresolver"]
-  acme --> letsencrypt["letsencrypt volume"]
-
----
-
-flowchart LR
-  app["Application stack"] --> labels["Traefik labels"]
-  labels --> route["Router"]
-  route --> mw["Middleware chain"]
-  mw --> backend["Load balancer service port"]
-  backend --> task["Container task"]
-
----
-
-flowchart TB
-  traefikphase["Traefik + Swarm"] --> nginxphase["Nginx + Swarm edge"]
-  nginxphase --> k3sphase["K3s platform lab"]
-  traefikphase --> reason1["fast dynamic discovery"]
-  nginxphase --> reason2["central route audit"]
-  k3sphase --> reason3["Kubernetes primitives and GitOps path"]
+  Users[HTTPS clients] -->|80 and 443| Edge[Traefik]
+  Edge -->|traefik-net| Apps[Application services]
+  Apps -->|Private overlays| DB[Databases]
+  DB --> Data[(Data volumes)]
+  Edge -.->|Discovery reads| Proxy[HAProxy]
+  Proxy -.->|Unix socket| Manager[Swarm manager]
+  Manager -.->|Schedules| Apps
+  Edge -->|Production ACME| Certs[(Certificate volume)]
+  Edge -->|JSON access logs| Alloy
+  Alloy --> Loki
+  Prom[Prometheus] -->|Internal metrics| Edge
+  Prom --> Alert[Alertmanager]
+  Grafana --> Prom
+  Grafana --> Loki
