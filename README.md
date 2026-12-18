@@ -10,6 +10,10 @@ It is intended as a presentation-ready and sanitized infrastructure reference. S
 
 The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node Swarm. It checks HTTP redirect (301), missing and incorrect credentials (401), authenticated access (200), and an unknown host (404). Playwright captures the dashboard and router list from that service. The lab uses localhost, a temporary password and a default TLS certificate. Public DNS, ACME and the application stacks are outside this test.
 
+[View the screenshots and raw evidence](docs/evidence/README.md)
+
+[![Traefik HTTP routers on the v0.1.0 runner](docs/evidence/v0.1.0/routers.png)](docs/evidence/v0.1.0/routers.png)
+
 ## Contents
 
 - `traefik/` - Traefik reverse proxy stack, ACME TLS, dashboard route, middlewares.

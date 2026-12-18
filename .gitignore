@@ -12,3 +12,9 @@ __pycache__/
 *.pyc
 .DS_Store
 dist/
+!docs/evidence/*/smoke.log
+.venv/
+*.sql
+*.sql.gz
+*.tgz
+*.tar.gz

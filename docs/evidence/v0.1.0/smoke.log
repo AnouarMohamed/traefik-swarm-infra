@@ -1,0 +1,68 @@
+fy364xs23o7xamq5mksqd8yp1
+letsencrypt
+traefik-logs
+Creating service traefik_RP
+ID             NAME         MODE         REPLICAS   IMAGE              PORTS
+zdnjyg1nwh5s   traefik_RP   replicated   1/1        traefik:v2.11.25   *:80->80/tcp, *:443->443/tcp
+HTTP 301  redirect  http://127.0.0.1/dashboard/  (expected 301)
+HTTP 401  anonymous  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 401  wrong-password  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 200  authenticated  https://127.0.0.1/dashboard/  (expected 200)
+HTTP 404  unknown-host  https://127.0.0.1/dashboard/  (expected 404)
+200 https://127.0.0.1/dashboard/
+200 https://127.0.0.1/dashboard/assets/index-jjiyEA_O.css
+200 https://127.0.0.1/dashboard/assets/index-BtfxIS0I.js
+200 https://127.0.0.1/dashboard/assets/api-DN0wmhrM.js
+200 https://127.0.0.1/dashboard/assets/Default-DGhxF0bM.css
+200 https://127.0.0.1/dashboard/assets/SkeletonBox-BWSttEnE.css
+200 https://127.0.0.1/dashboard/assets/PanelEntry-CwXdgdRv.css
+200 https://127.0.0.1/dashboard/assets/AvatarState-D_A7_ZlA.css
+200 https://127.0.0.1/dashboard/assets/Index-iy_Kg8lZ.css
+200 https://127.0.0.1/dashboard/assets/Default-Bb1CtPnY.js
+200 https://127.0.0.1/dashboard/assets/AvatarState-lKruQZwA.js
+200 https://127.0.0.1/dashboard/assets/SkeletonBox-DA-7PfKB.js
+200 https://127.0.0.1/dashboard/assets/PanelEntry-C0Vr_xV9.js
+200 https://127.0.0.1/dashboard/assets/Helps-BPJHBv24.js
+200 https://127.0.0.1/dashboard/assets/Index-DHVE8tT1.js
+200 https://127.0.0.1/dashboard/assets/logo-C9XRQwqK.svg
+200 https://127.0.0.1/dashboard/assets/Eva-Icons-CJip5A4A.woff2
+200 https://127.0.0.1/dashboard/assets/nunito-v11-latin-600-CUrTXmg-.woff2
+200 https://127.0.0.1/dashboard/assets/nunito-v11-latin-700-D6H9rota.woff2
+200 https://127.0.0.1/dashboard/assets/nunito-v11-latin-regular-COAt7xFi.woff2
+200 https://127.0.0.1/dashboard/assets/flUhRq6tzZclQEJ-Vdg-IuiaDsNcIhQ8tQ-D-x-0Q06.woff2
+200 https://127.0.0.1/api/version
+200 https://127.0.0.1/api/entrypoints
+200 https://127.0.0.1/api/overview
+2.11.25
+Dashboard
+HTTP
+TCP
+UDP
+Plugins
+invert_colors
+Dark theme
+Entrypoints
+
+HTTP
+
+TCP
+
+UDP
+
+Features
+
+Providers
+200 https://traefik.github.io/traefiklabs-hub-button-app/main-v1.js
+200 https://127.0.0.1/dashboard/providers/docker.svg
+200 https://127.0.0.1/dashboard/assets/MainTable-C3b8X64h.css
+200 https://127.0.0.1/dashboard/assets/ToolBar-DrAtrXek.css
+200 https://127.0.0.1/dashboard/assets/ToolBarTable-C30rZ0-o.css
+200 https://127.0.0.1/dashboard/assets/Routers-DwY7iW7v.js
+200 https://127.0.0.1/dashboard/assets/MainTable-CgPuB4h_.js
+200 https://127.0.0.1/dashboard/assets/ToolBarTable-CKAABnrc.js
+200 https://127.0.0.1/dashboard/assets/ToolBar-fKxOLzBj.js
+200 https://127.0.0.1/api/overview
+200 https://127.0.0.1/api/http/routers?search=&status=&per_page=10&page=1
+400 https://127.0.0.1/api/http/routers?search=&status=&per_page=10&page=2
+ID                          NAME           IMAGE                                                                                      NODE            DESIRED STATE   CURRENT STATE            ERROR     PORTS
+lb5krhvbp3pta0sgeoxtode7v   traefik_RP.1   traefik:v2.11.25@sha256:6b0e06781a8c7ecfc0171b86ef4239567913f025d054f829b93836484c08d4de   runnervmdxvd2   Running         Running 21 seconds ago             
