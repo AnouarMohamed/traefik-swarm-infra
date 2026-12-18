@@ -76,5 +76,6 @@ Each service folder keeps its own deployment script and stack file.
 - [Production Readiness](docs/PRODUCTION_READINESS.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Validation Guide](docs/VALIDATION.md)
+- [Releases](docs/RELEASE.md)
 - [Diagram Source](docs/diagrams.mmd)
 - [Runbooks](runbooks/README.md)

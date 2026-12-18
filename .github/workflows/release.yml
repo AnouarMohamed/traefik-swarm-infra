@@ -1,0 +1,67 @@
+name: Swarm verification and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate shell and stack templates
+        run: |
+          git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n
+          for sample in wordpress-apps/*/sample.env; do cp "$sample" "$(dirname "$sample")/.env"; done
+          for stack in */*.yml wordpress-apps/*/*.yml; do
+            echo "$stack"
+            TRAEFIK_AUTH_USERS=placeholder docker stack config -c "$stack" >/dev/null
+          done
+          docker compose -f cleanup/docker-compose.yaml config -q
+      - name: Prepare disposable runner for Traefik v2 Docker API
+        run: |
+          sudo mkdir -p /etc/systemd/system/docker.service.d
+          echo -e '[Service]\nEnvironment=DOCKER_MIN_API_VERSION=1.24' | sudo tee /etc/systemd/system/docker.service.d/traefik.conf
+          sudo systemctl daemon-reload
+          sudo systemctl restart docker
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.56.0
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Test Swarm routing and capture live dashboard
+        run: |
+          mkdir -p dist
+          bash scripts/smoke.sh | tee dist/smoke.log
+        shell: bash
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: swarm-evidence
+          path: dist/
+  release:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: swarm-evidence
+          path: dist
+      - name: Package and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/package_release.py "$GITHUB_REF_NAME"
+          cd dist
+          sha256sum *.png smoke.log >> SHA256SUMS
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" ./* --verify-tag --notes "Swarm reference templates and live dashboard captures from a disposable single-node runner. Local TLS, synthetic auth, ACME disabled. [Verification log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
