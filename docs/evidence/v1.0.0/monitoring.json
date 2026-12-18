@@ -1,0 +1,28 @@
+{
+  "targets": {
+    "blackbox": "up",
+    "cadvisor": "up",
+    "node": "up",
+    "traefik": "up"
+  },
+  "generated_challenges": 26,
+  "alert": {
+    "labels": {
+      "alertname": "TraefikAuthFailures",
+      "severity": "warning"
+    },
+    "startsAt": "2026-12-18T20:52:17.118Z",
+    "state": "active"
+  },
+  "loki_401_records": 28,
+  "samples": {
+    "requests": 95.0,
+    "challenges": 28.0,
+    "p95_seconds": 0.004703703703703704,
+    "probe_success": 1.0,
+    "cpu_series": 32.0,
+    "container_cgroups": 12.0
+  },
+  "utc": "2026-12-18T20:52:34.836070+00:00",
+  "commit": "fcbe128c2d40b078b565430dae131270e4c05663"
+}

@@ -2,6 +2,92 @@
 
 Open any screenshot at full resolution. The linked run identifies the exact commit, job and runner. Use `python3 scripts/check_evidence.py --signatures` with Cosign 3 from the repository root to verify the original files. Releases before v0.4.0 have checksums only.
 
+## v1.0.0 · Complete stack deployment and release verification
+
+[Run 50385329516](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50385329516) · [Checksums](v1.0.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v1.0.0)
+
+The [release workflow](../../.github/workflows/release.yml) created two independent single-node Swarms on GitHub-hosted runners. [The catalog report](v1.0.0/applications.json) records the image IDs used by running tasks. The [catalog startup](v1.0.0/integration-smoke.log) and [recovery startup](v1.0.0/smoke.log) record the same Traefik ID. Verify these captures against the [signed checksums](v1.0.0/SHA256SUMS.sigstore.json) with the [release verifier](../RELEASE.md).
+
+[Stack deployment](#stack-deployment) · [Isolation tests](#isolation-tests) · [Recovery drills](#recovery-drills) · [Traffic and alerting](#traffic-and-alerting) · [Security policy](#security-policy) · [Image signatures](#image-signatures)
+
+### Stack deployment
+
+The manager ran **15 stacks and 21 services**. Every service reached 1/1. The application runner deployed the repository templates using a one-day CA and reserved test domains. These probes cover startup and access control. They do not run complete user journeys or prove public DNS.
+
+[![Docker service ls showing all 21 running tasks, stack count and HTTPS router count](v1.0.0/services.png)](v1.0.0/services.png?raw=1)
+
+The dashboard shows **18 HTTP routers**. The 15 HTTPS routes share the edge with three other rules for redirects, local ping and internal metrics. The HTTP services count describes Traefik backends, while Docker counts tasks and services separately.
+
+[![Traefik 3 dashboard with 18 HTTP routers, 20 HTTP services and 9 middlewares](v1.0.0/catalog-dashboard.png)](v1.0.0/catalog-dashboard.png?raw=1)
+
+[![Complete router list from the catalog runner with test names, TLS status and backend services](v1.0.0/catalog-routers.png)](v1.0.0/catalog-routers.png?raw=1)
+
+### Isolation tests
+
+Each WordPress account queried its own schema. MySQL returned error 1044 on all 30 attempts to select a different site's schema. Both restricted management routes returned 403 before the lab client was added to the allowlist. [Read every response](v1.0.0/applications.txt).
+
+[![Application response codes, schema isolation checks, and denied administrator routes](v1.0.0/applications.png)](v1.0.0/applications.png?raw=1)
+
+### Recovery drills
+
+<details>
+<summary>See the recovery runner before the fault</summary>
+
+This runner starts with just the edge and its Docker API proxy. The four routers handle the dashboard, HTTP redirects, ping and metrics. The full application catalog runs on the other manager.
+
+[![Traefik on the recovery runner before the fault](v1.0.0/dashboard.png)](v1.0.0/dashboard.png?raw=1)
+
+[![Four active router rules on the recovery runner](v1.0.0/routers.png)](v1.0.0/routers.png?raw=1)
+
+</details>
+
+| Event | Observed outcome | Time in this run |
+| --- | --- | ---: |
+| Kill Traefik | A different container served the first authenticated 200 | 15.827 s |
+| Replace the htpasswd secret | Previous password returned 401, replacement returned 200 | 15.116 s |
+| Roll back an invalid service update | The original response body returned after rollback started | 3.551 s |
+| Restore a compressed MySQL dump | All 500 rows matched on a different volume | 0.165 s |
+
+The terminal shows 13.917 seconds for the entire failed update and rollback drill. The [JSON report](v1.0.0/recovery.json) also measures the 3.551 seconds from the rollback command to the first correct response. [Raw results](v1.0.0/recovery.txt) · [Timing definitions](../RECOVERY.md)
+
+[![Terminal showing a completed Swarm rollback, new edge ID, password controls and a matching MySQL hash](v1.0.0/recovery.png)](v1.0.0/recovery.png?raw=1)
+
+### Traffic and alerting
+
+The [monitoring test](../../scripts/monitoring.py) sent 84 HTTPS requests including 26 anonymous requests. Two earlier [access checks](v1.0.0/smoke.log) also returned 401. Prometheus recorded 28 challenges, a successful redirect probe and an estimated p95 latency of 4.7 ms on loopback.
+
+The script saved the [API sample](v1.0.0/monitoring.json) at 20:52:34 UTC with 95 total HTTPS requests. The next Grafana refresh shows 99. Both readings include the same 28 challenges. [Monitoring transcript](v1.0.0/monitoring.txt)
+
+[![Live Grafana dashboard showing request rate, 401 count, latency, CPU and container memory](v1.0.0/grafana.png)](v1.0.0/grafana.png?raw=1)
+
+The Loki API query returned 28 HTTP 401 records from Traefik through Alloy.
+
+[![Grafana access-log panel showing timestamped 401 responses from Loki](v1.0.0/loki.png)](v1.0.0/loki.png?raw=1)
+
+Alertmanager received the local warning when the challenge count crossed 15 in one minute. The lab receiver sends no external notifications.
+
+[![Alertmanager showing the expanded TraefikAuthFailures warning](v1.0.0/alertmanager.png)](v1.0.0/alertmanager.png?raw=1)
+
+### Security policy
+
+The [policy transcript](v1.0.0/policy.txt) includes 12 Rego unit tests, 180 checks on real templates and an intentional failure on a disposable copy. That red line shows the policy rejecting a published MongoDB port. The [scan log](v1.0.0/security.txt) covers Gitleaks, Checkov and Trivy. The [integrity test](v1.0.0/integrity.txt) checks both changed screenshot bytes and a rewritten checksum list.
+
+[![Terminal showing passing tests and the deliberate denial of a MongoDB port](v1.0.0/policy.png)](v1.0.0/policy.png?raw=1)
+
+### Image signatures
+
+The [publisher](../../scripts/sign-image.sh) compared each Docker image ID before and after the push. Cosign verified the digest against the identity of this repository's tagged workflow. Each image name links to the original build output.
+
+| Package | Registry | Build | SPDX entries | Critical | High | High with fix |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| [edge](v1.0.0/edge.build.txt) | [Registry digest](v1.0.0/edge.digest.txt) | [Image ID](v1.0.0/edge.image-id.txt) | 370 | 0 | 0 | 0 |
+| [wordpress](v1.0.0/wordpress.build.txt) | [Registry digest](v1.0.0/wordpress.digest.txt) | [Image ID](v1.0.0/wordpress.image-id.txt) | 264 | 1 | 110 | 0 |
+| [superset](v1.0.0/superset.build.txt) | [Registry digest](v1.0.0/superset.digest.txt) | [Image ID](v1.0.0/superset.image-id.txt) | 251 | 0 | 55 | 6 |
+
+The release gate rejects fixable critical findings and fixable high-severity OS findings. Review the [remaining risks](../SECURITY.md#reading-the-image-reports) and the full Trivy JSON files on the release before use.
+
+[![Cosign checking the edge digest, certificate and transparency log entry](v1.0.0/signature.png)](v1.0.0/signature.png?raw=1)
+
 ## v0.5.0 · Task loss, credential rotation, rollback and restore
 
 [Run 50330791612](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50330791612) · [Checksums](v0.5.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v0.5.0)
@@ -10,15 +96,15 @@ Open any screenshot at full resolution. The linked run identifies the exact comm
 
 Swarm replaced the killed edge and returned authenticated HTTP 200 after 15.845 seconds. The new credential worked and the old one returned 401. A deliberately broken update paused. The route recovered 3.543 seconds after the rollback command. MySQL restored 500 randomized rows into a separate empty instance and every ordered row matched. See the [timing definitions](../RECOVERY.md).
 
-[![Swarm service state, rollback status, credentials and matching MySQL restore hash](v0.5.0/recovery.png)](v0.5.0/recovery.png)
+[![Swarm service state, rollback status, credentials and matching MySQL restore hash](v0.5.0/recovery.png)](v0.5.0/recovery.png?raw=1)
 
 The [policy test](v0.5.0/policy.txt) first checks all real templates. The red line is an expected rejection of an exposed MongoDB port on a temporary copy.
 
-[![Conftest passes the stack catalog and blocks a published MongoDB port](v0.5.0/policy.png)](v0.5.0/policy.png)
+[![Conftest passes the stack catalog and blocks a published MongoDB port](v0.5.0/policy.png)](v0.5.0/policy.png?raw=1)
 
 The v0.5.0 recovery drill used a separate build of the same source. Starting with v1.0.0 both labs load the same images as the publisher. The publisher checked [the edge digest](v0.5.0/edge.digest.txt) against its workflow identity. [The build log](v0.5.0/edge.build.txt) records the runtime user and inventory count.
 
-[![Cosign validates the registry digest, signing certificate and transparency log](v0.5.0/signature.png)](v0.5.0/signature.png)
+[![Cosign validates the registry digest, signing certificate and transparency log](v0.5.0/signature.png)](v0.5.0/signature.png?raw=1)
 
 ## v0.4.0 · Signed container images and scanner results
 
@@ -40,15 +126,15 @@ WordPress carried CVE-2026-6653 in libxml2 with no fixed version in that scan. T
 
 The [query results](v0.3.0/monitoring.json) and [run log](v0.3.0/monitoring.txt) cover a controlled burst of HTTPS requests. Prometheus counted 100 requests and 28 authentication challenges. The redirect probe was up. The estimated p95 was 4.7 ms on loopback during this run.
 
-[![Grafana shows HTTPS traffic, p95 latency, CPU and memory](v0.3.0/grafana.png)](v0.3.0/grafana.png)
+[![Grafana shows HTTPS traffic, p95 latency, CPU and memory](v0.3.0/grafana.png)](v0.3.0/grafana.png?raw=1)
 
 Alloy forwarded Traefik access logs to Loki. The query returned 28 HTTP 401 records, matching the counter above.
 
-[![Grafana log panel displaying timestamped HTTP 401 records from Loki](v0.3.0/loki.png)](v0.3.0/loki.png)
+[![Grafana log panel displaying timestamped HTTP 401 records from Loki](v0.3.0/loki.png)](v0.3.0/loki.png?raw=1)
 
 The test deliberately crossed the threshold of 15 challenges in a minute. Alertmanager received the warning locally. No external notification was sent.
 
-[![Expanded TraefikAuthFailures warning in Alertmanager](v0.3.0/alertmanager.png)](v0.3.0/alertmanager.png)
+[![Expanded TraefikAuthFailures warning in Alertmanager](v0.3.0/alertmanager.png)](v0.3.0/alertmanager.png?raw=1)
 
 ## v0.2.0 · Non-root edge and Docker API isolation
 
@@ -56,9 +142,9 @@ The test deliberately crossed the threshold of 15 challenges in a minute. Alertm
 
 The [probe log](v0.2.0/smoke.log) shows a non-root edge with one replica, a successful service listing and three denied API calls. The [policy run](v0.2.0/policy.txt) deliberately exposes a database in a temporary file. Its rejection is a required assertion. The [Trivy result](v0.2.0/edge-scan.txt) covers the minimal edge.
 
-[![Traefik 3 HTTP dashboard](v0.2.0/dashboard.png)](v0.2.0/dashboard.png)
+[![Traefik 3 HTTP dashboard](v0.2.0/dashboard.png)](v0.2.0/dashboard.png?raw=1)
 
-[![Redirect, local ping and protected API routes](v0.2.0/routers.png)](v0.2.0/routers.png)
+[![Redirect, local ping and protected API routes](v0.2.0/routers.png)](v0.2.0/routers.png?raw=1)
 
 ## v0.1.0 · Traefik 2 baseline
 
@@ -70,8 +156,8 @@ The dashboard opened after successful authentication with a temporary account. T
 
 The HTTP catch-all handles the redirect. The TLS router matches the loopback host and serves the internal API.
 
-[![Traefik HTTP and HTTPS router rules](v0.1.0/routers.png)](v0.1.0/routers.png)
+[![Traefik HTTP and HTTPS router rules](v0.1.0/routers.png)](v0.1.0/routers.png?raw=1)
 
 ### Dashboard
 
-[![Traefik 2 dashboard showing the two entry points, routers, services and middleware](v0.1.0/dashboard.png)](v0.1.0/dashboard.png)
+[![Traefik 2 dashboard showing the two entry points, routers, services and middleware](v0.1.0/dashboard.png)](v0.1.0/dashboard.png?raw=1)

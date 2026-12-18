@@ -1,0 +1,9 @@
+wordpress runtime user: www-data
+PASS  wordpress running/healthy
+SPDX packages: 264
+CRITICAL 1
+HIGH 110
+LOW 878
+MEDIUM 377
+UNKNOWN 64
+PASS  ito/wordpress:ci has no fixable critical findings or fixable high OS findings

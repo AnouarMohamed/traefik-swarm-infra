@@ -1,0 +1,34 @@
+lpbi307g2tqbgrx94kg5ltxff
+letsencrypt
+traefik-logs
+Edge user 65532:65532, image sha256:c3e8027c0ec8dce568cd904d83cc38cec8e7a66f72f601d1f5269dc1c069a220
+edge.crt: OK
+edge.crt: OK
+issuer=CN = Disposable Swarm lab CA
+notBefore=Dec 18 20:50:28 2026 GMT
+notAfter=Dec 19 20:50:28 2026 GMT
+sha256 Fingerprint=FF:18:4A:F9:AE:24:77:98:23:88:FC:9B:09:B7:AD:99:F9:00:85:C3:3D:68:B9:C5:33:DF:86:B3:5C:86:9D:11
+Creating network traefik_discovery
+Creating network traefik_telemetry
+Creating config traefik_tls-file
+Creating config traefik_tls-cert
+Creating config traefik_discovery-v1
+Creating service traefik_RP
+Creating service traefik_docker-api
+ID             NAME                 MODE         REPLICAS   IMAGE                   PORTS
+3bxmlm71wb6y   traefik_RP           replicated   1/1        ito/edge:ci             *:80->8080/tcp, *:443->8443/tcp
+nal5vwu3kf53   traefik_docker-api   replicated   1/1        haproxy:3.2.29-alpine   
+PASS  HTTPS verified the lab certificate chain and loopback identity
+PASS  HTTPS rejected a hostname outside the certificate SANs (curl 60)
+HTTP 301  redirect  http://127.0.0.1/dashboard/  (expected 301)
+HTTP 401  anonymous  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 401  wrong-password  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 200  authenticated  https://127.0.0.1/dashboard/  (expected 200)
+HTTP 404  unknown-host  https://127.0.0.1/dashboard/  (expected 404)
+Discovery proxy GET /services returned 200 (expected 200)
+Discovery proxy GET /secrets returned 403 (expected 403)
+Discovery proxy GET /containers/json returned 403 (expected 403)
+Discovery proxy POST /_ping returned 403 (expected 403)
+ID                          NAME                   IMAGE                                                                                           NODE            DESIRED STATE   CURRENT STATE            ERROR     PORTS
+mjkb3jszujrpwyn2ctpy2ixu2   traefik_RP.1           ito/edge:ci                                                                                     runnervmdxvd2   Running         Running 22 seconds ago             
+77ezjr9nccktsskbxnxh9ab0c   traefik_docker-api.1   haproxy:3.2.29-alpine@sha256:eb3d4d5e5fa85cdcd6411e6408c059503c4cdfb51482845cd50c4e38a54b69cc   runnervmdxvd2   Running         Running 17 seconds ago             

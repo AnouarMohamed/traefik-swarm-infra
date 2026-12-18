@@ -1,0 +1,238 @@
+{
+  "routes": {
+    "awka-wp.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "elysium-empyrean.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "invoice-plus.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "online-resume.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "rotaract-casa-culture.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "school-plus.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "por.swarm.test": {
+      "path": "/api/status",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "version",
+      "tls": true
+    },
+    "mongo-panel.swarm.test": {
+      "path": "/",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "Mongo Express",
+      "tls": true
+    },
+    "pip.swarm.test": {
+      "path": "/login",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "jenkins",
+      "tls": true
+    },
+    "admin.swarm.test": {
+      "path": "/",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "phpmyadmin",
+      "tls": true
+    },
+    "dev.swarm.test": {
+      "path": "/",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "phpmyadmin",
+      "tls": true
+    },
+    "bi.swarm.test": {
+      "path": "/login/",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "superset",
+      "tls": true
+    },
+    "passvault.swarm.test": {
+      "path": "/healthcheck/status.json",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "success",
+      "tls": true
+    },
+    "glpi.swarm.test": {
+      "path": "/",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "glpi",
+      "tls": true
+    }
+  },
+  "sites": {
+    "awka-wp": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "wpelysiumempyrean",
+        "wpinvoiceplus",
+        "wponlineresume",
+        "wprotaractcasaculture",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "elysium-empyrean": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpinvoiceplus",
+        "wponlineresume",
+        "wprotaractcasaculture",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "invoice-plus": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpelysiumempyrean",
+        "wponlineresume",
+        "wprotaractcasaculture",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "online-resume": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpelysiumempyrean",
+        "wpinvoiceplus",
+        "wprotaractcasaculture",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "rotaract-casa-culture": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpelysiumempyrean",
+        "wpinvoiceplus",
+        "wponlineresume",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "school-plus": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpelysiumempyrean",
+        "wpinvoiceplus",
+        "wponlineresume",
+        "wprotaractcasaculture"
+      ],
+      "mysql_error": 1044
+    }
+  },
+  "denied_before_allowlist_change": {
+    "por": 403,
+    "mongo-panel": 403
+  },
+  "image_ids": {
+    "edge": "sha256:c3e8027c0ec8dce568cd904d83cc38cec8e7a66f72f601d1f5269dc1c069a220",
+    "wordpress": "sha256:f50ff692b0feafd9aa0928a99691230335809b50c9085a9cb2ad51426b8a193c",
+    "superset": "sha256:c3cd2970f824e9f58d257315a0e4dc0e8f1d12ca5125af84a6d4a556f48b0e90"
+  },
+  "services": {
+    "awka-wp_wp": "1/1",
+    "elysium-empyrean_wp": "1/1",
+    "glpi_glpi": "1/1",
+    "invoice-plus_wp": "1/1",
+    "jenkins-stack_jenkins": "1/1",
+    "mongo_db": "1/1",
+    "mongo_mongo-express": "1/1",
+    "mysql-dev_db": "1/1",
+    "mysql-dev_phpmyadmin": "1/1",
+    "mysql-stack_db": "1/1",
+    "mysql-stack_phpmyadmin": "1/1",
+    "online-resume_wp": "1/1",
+    "passbolt_passbolt": "1/1",
+    "passbolt_passbolt-db": "1/1",
+    "portainer_agent": "1/1",
+    "portainer_portainer": "1/1",
+    "rotaract-casa-culture_wp": "1/1",
+    "school-plus_wp": "1/1",
+    "superset-stack_superset": "1/1",
+    "traefik_RP": "1/1",
+    "traefik_docker-api": "1/1"
+  },
+  "stacks": [
+    "awka-wp",
+    "elysium-empyrean",
+    "glpi",
+    "invoice-plus",
+    "jenkins-stack",
+    "mongo",
+    "mysql-dev",
+    "mysql-stack",
+    "online-resume",
+    "passbolt",
+    "portainer",
+    "rotaract-casa-culture",
+    "school-plus",
+    "superset-stack",
+    "traefik"
+  ],
+  "https_routers": [
+    "Host(`127.0.0.1`)",
+    "Host(`admin.swarm.test`)",
+    "Host(`awka-wp.swarm.test`)",
+    "Host(`bi.swarm.test`)",
+    "Host(`dev.swarm.test`)",
+    "Host(`elysium-empyrean.swarm.test`)",
+    "Host(`glpi.swarm.test`)",
+    "Host(`invoice-plus.swarm.test`)",
+    "Host(`mongo-panel.swarm.test`)",
+    "Host(`online-resume.swarm.test`)",
+    "Host(`passvault.swarm.test`)",
+    "Host(`pip.swarm.test`)",
+    "Host(`por.swarm.test`)",
+    "Host(`rotaract-casa-culture.swarm.test`)",
+    "Host(`school-plus.swarm.test`)"
+  ],
+  "utc": "2026-12-18T20:52:24.804595+00:00",
+  "commit": "fcbe128c2d40b078b565430dae131270e4c05663"
+}

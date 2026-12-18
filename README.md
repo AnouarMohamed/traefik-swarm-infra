@@ -4,45 +4,51 @@ This repository runs six WordPress sites, MySQL, MongoDB, Superset, Passbolt, GL
 
 [Evidence gallery](docs/evidence/README.md) · [Workflow runs](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/workflows/release.yml) · [Release downloads](https://github.com/AnouarMohamed/traefik-swarm-infra/releases) · [Verification guide](docs/RELEASE.md) · [Architecture](docs/ARCHITECTURE.md)
 
-## What ran
+## Live deployment
 
-[Run 50334276670](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50334276670) deployed **15 stacks and 21 services** on a disposable manager. Traefik served **15 HTTPS routes**. Each WordPress account queried its own database and received MySQL error 1044 on all five other schemas. The test required **30 denials**. Portainer and Mongo Express both returned 403 before the client entered the allowlist.
+The [v1.0.0 release job](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50385329516) deployed **15 stacks and 21 services** on a disposable Swarm. Traefik served **15 HTTPS routes**. The dashboard also counts the redirect, ping and metrics routers. Click any screenshot to view it at full resolution.
 
-A separate Swarm handled failure testing. Both labs use temporary credentials, loopback and a local certificate authority. The [catalog probes](scripts/applications.py) check actual application responses. They do not exercise public ACME, production data or multi-node availability.
+[![Traefik dashboard showing 18 healthy HTTP routers, 20 services and 9 middlewares](docs/evidence/v1.0.0/catalog-dashboard.png)](docs/evidence/v1.0.0/catalog-dashboard.png?raw=1)
 
-### Recovery after a failed deployment
+[View all running services](docs/evidence/v1.0.0/services.png?raw=1) · [Read the router table](docs/evidence/v1.0.0/catalog-routers.png?raw=1) · [Inspect the report and image IDs](docs/evidence/v1.0.0/applications.json)
 
-In [v0.5.0](docs/evidence/v0.5.0/recovery.json) a killed Traefik task began serving authenticated requests again in 15.845 seconds on a replacement container. A bad application update paused and a rollback restored HTTP in 3.543 seconds. The same run rotated a dashboard secret and restored 500 rows to a fresh MySQL volume.
+### Site isolation and access control
 
-[![Live services, rollback state, old and new credential responses, and MySQL row comparison](docs/evidence/v0.5.0/recovery.png)](docs/evidence/v0.5.0/recovery.png)
+All six WordPress accounts queried their own schema. MySQL denied all **30 cross-site schema selections**. Portainer and Mongo Express both returned 403 before the client entered the allowlist. The Docker API proxy permitted service discovery and denied secret reads, container listing and writes.
 
-[Read the transcript](docs/evidence/v0.5.0/recovery.txt) · [See how timings are measured](docs/RECOVERY.md) · [Inspect the MongoDB policy rejection](docs/evidence/v0.5.0/policy.png) · [Verify the image signature](docs/evidence/v0.5.0/signature.png)
+[![Terminal showing the six WordPress schema checks, denied admin requests and HTTPS responses](docs/evidence/v1.0.0/applications.png)](docs/evidence/v1.0.0/applications.png?raw=1)
 
-### Metrics, logs and alerting
+[Read the application probes](docs/evidence/v1.0.0/applications.txt) · [Check TLS and Docker API results](docs/evidence/v1.0.0/smoke.log) · [See Conftest block a public MongoDB port](docs/evidence/v1.0.0/policy.png?raw=1) · [Check tamper detection](docs/evidence/v1.0.0/integrity.txt)
 
-In [v0.3.0](docs/evidence/v0.3.0/monitoring.json) the test generated a burst of authentication challenges. Prometheus counted 100 HTTPS requests and 28 challenges. Loki returned the same 28 HTTP 401 records. The 4.7 ms p95 describes this loopback run only.
+### Monitoring and alerting
 
-[![Grafana charts for request rate, p95 latency, CPU and memory during the test](docs/evidence/v0.3.0/grafana.png)](docs/evidence/v0.3.0/grafana.png)
+The test triggered an alert with a burst of anonymous requests. The Prometheus API counted 95 HTTPS requests. By the time Grafana refreshed, the counter had reached 99. Both showed **28 authentication challenges**, matching the 28 HTTP 401 records in Loki. The estimated p95 latency was 4.7 ms on loopback.
 
-[Open the Loki logs](docs/evidence/v0.3.0/loki.png) · [See the firing alert](docs/evidence/v0.3.0/alertmanager.png) · [Reproduce the lab](docs/OBSERVABILITY.md)
+[![Live Grafana charts showing traffic, p95 latency, HTTP 401 responses and the firing alert](docs/evidence/v1.0.0/grafana.png)](docs/evidence/v1.0.0/grafana.png?raw=1)
 
-### Protected dashboard
+[Open the Loki logs](docs/evidence/v1.0.0/loki.png?raw=1) · [See the active alert](docs/evidence/v1.0.0/alertmanager.png?raw=1) · [Read the query results](docs/evidence/v1.0.0/monitoring.json) · [Reproduce monitoring](docs/OBSERVABILITY.md)
 
-The [HTTPS probes](docs/evidence/v0.5.0/smoke.log) cover a redirect, anonymous and invalid credentials, authenticated access, a missing host and an invalid TLS hostname. The Docker discovery proxy permits service listing and rejects secret reads, container listing and writes.
+### Recovery drills
 
-[![Traefik dashboard from the v0.2.0 edge test](docs/evidence/v0.2.0/dashboard.png)](docs/evidence/v0.2.0/dashboard.png)
+Swarm restored authenticated HTTPS **15.827 seconds** after the test killed the Traefik container. In a separate drill, a bad deployment paused. The original backend responded **3.551 seconds** after rollback began. The same runner rotated the dashboard secret and restored 500 MySQL rows to an empty volume. Every row matched.
+
+[![Swarm replacement and rollback status, old and new credential responses and restored MySQL hash](docs/evidence/v1.0.0/recovery.png)](docs/evidence/v1.0.0/recovery.png?raw=1)
+
+[Inspect timing and hashes](docs/evidence/v1.0.0/recovery.json) · [Read the drill procedure](docs/RECOVERY.md) · [See the Cosign check](docs/evidence/v1.0.0/signature.png?raw=1) · [Browse every screenshot](docs/evidence/README.md)
+
+Two disposable single-manager Swarms ran these tests using temporary credentials, loopback and a per-run certificate authority. Both used the released edge image. The lab checks startup and selected application paths. Public ACME, production backups and multi-node failover remain operator checks.
 
 ## Signed packages
 
-| Linux amd64 image | GitHub Container Registry | Source |
+| Linux amd64 image | GitHub Container Registry | Verified v1.0.0 reference |
 | --- | --- | --- |
-| [Edge](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fedge) | `ghcr.io/anouarmohamed/traefik-swarm-infra/edge` | [Traefik Dockerfile](traefik/Dockerfile) |
-| [WordPress](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fwordpress) | `ghcr.io/anouarmohamed/traefik-swarm-infra/wordpress` | [WordPress Dockerfile](wordpress-apps/Dockerfile) |
-| [Superset](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fsuperset) | `ghcr.io/anouarmohamed/traefik-swarm-infra/superset` | [Superset Dockerfile](superset/Dockerfile) |
+| [Edge](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fedge) | `ghcr.io/anouarmohamed/traefik-swarm-infra/edge` | [Digest](docs/evidence/v1.0.0/edge.digest.txt) · [Dockerfile](traefik/Dockerfile) |
+| [WordPress](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fwordpress) | `ghcr.io/anouarmohamed/traefik-swarm-infra/wordpress` | [Digest](docs/evidence/v1.0.0/wordpress.digest.txt) · [Dockerfile](wordpress-apps/Dockerfile) |
+| [Superset](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fsuperset) | `ghcr.io/anouarmohamed/traefik-swarm-infra/superset` | [Digest](docs/evidence/v1.0.0/superset.digest.txt) · [Dockerfile](superset/Dockerfile) |
 
-[Download the release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/latest) for the source, Docker archives, registry digests, Syft SPDX inventories, Trivy reports, signatures and original captures. [Verify the release](docs/RELEASE.md) before loading any image. Deploy by digest.
+[Download v1.0.0](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v1.0.0) for the source, Docker archives, registry digests, Syft SPDX inventories, Trivy reports, signatures and original captures. [Verify the release](docs/RELEASE.md) before loading any image. Deploy by digest.
 
-**Security review** · The WordPress scan flagged [CVE-2026-6653 in libxml2](https://security-tracker.debian.org/tracker/CVE-2026-6653) without a fixed Debian version. Superset uses one documented [Pillow compatibility override](docs/SECURITY.md#superset-dependency-review). Review the remaining high findings and upstream constraints before deployment.
+**Security review** · Trivy reported no high or critical findings in the edge. WordPress had 110 high findings and one critical finding in [Debian libxml2](https://security-tracker.debian.org/tracker/CVE-2026-6653), with no fix listed in the scan. Superset had 55 high findings, including six with fixes outside its dependency ranges. Review the [scan results](docs/evidence/README.md#image-signatures) and [Pillow compatibility override](docs/SECURITY.md#superset-dependency-review) before deployment.
 
 ## Run the checks
 

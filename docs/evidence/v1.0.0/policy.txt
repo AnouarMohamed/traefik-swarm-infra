@@ -1,0 +1,23 @@
+Checking glpi/glpi.stack.yml
+Checking mongo/mongo.stack.yml
+Checking passbolt/passbolt.stack.yml
+Checking traefik/traefik.stack.yml
+Checking jenkins/jenkins-stack.yml
+Checking mysql-dev/mysql-dev-stack.yml
+Checking mysql-stack/mysql-stack.yml
+Checking portainer/portainer-agent-stack.yml
+Checking superset/superset-stack.yml
+Checking wordpress-apps/awka-wp/awka-wp.stack.yml
+Checking wordpress-apps/elysium-empyrean/elysium-empyrean.stack.yml
+Checking wordpress-apps/invoice-plus/invoice-plus.stack.yml
+Checking wordpress-apps/online-resume/online-resume.stack.yml
+Checking wordpress-apps/rotaract-casa-culture/rotaract-casa-culture.stack.yml
+Checking wordpress-apps/school-plus/school-plus.stack.yml
+
+[32m12 tests, 12 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped[0m
+
+[32m180 tests, 180 passed, 0 warnings, 0 failures, 0 exceptions[0m
+[31mFAIL[0m - /checks/exposed.yml - main - db: publishing port 27017 outside the edge is forbidden
+
+[31m12 tests, 11 passed, 0 warnings, 1 failure, 0 exceptions[0m
+PASS  Deliberately exposed MongoDB was rejected before deployment

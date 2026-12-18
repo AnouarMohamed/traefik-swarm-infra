@@ -1,0 +1,1 @@
+ghcr.io/anouarmohamed/traefik-swarm-infra/superset@sha256:9e5563946ebd8d2f500611e21426e25d2524bc37954e6ba6591627f87790fecd
