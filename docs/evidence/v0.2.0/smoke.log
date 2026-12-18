@@ -1,0 +1,23 @@
+u6ityfqtsjqyp0ziepzrrbaeb
+letsencrypt
+traefik-logs
+Edge user 65532:65532, image sha256:2fbf848759bc0b5eaa00ce44078370d41489949290fb184b228afbf95efa294b
+Creating network traefik_discovery
+Creating config traefik_discovery-v1
+Creating service traefik_RP
+Creating service traefik_docker-api
+ID             NAME                 MODE         REPLICAS   IMAGE                   PORTS
+57w739ykz89n   traefik_RP           replicated   1/1        ito/edge:ci             *:80->8080/tcp, *:443->8443/tcp
+jd4y03jnlr75   traefik_docker-api   replicated   1/1        haproxy:3.2.29-alpine   
+HTTP 301  redirect  http://127.0.0.1/dashboard/  (expected 301)
+HTTP 401  anonymous  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 401  wrong-password  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 200  authenticated  https://127.0.0.1/dashboard/  (expected 200)
+HTTP 404  unknown-host  https://127.0.0.1/dashboard/  (expected 404)
+Discovery proxy GET /services returned 200 (expected 200)
+Discovery proxy GET /secrets returned 403 (expected 403)
+Discovery proxy GET /containers/json returned 403 (expected 403)
+Discovery proxy POST /_ping returned 403 (expected 403)
+ID                          NAME                   IMAGE                                                                                           NODE            DESIRED STATE   CURRENT STATE            ERROR     PORTS
+vokke4if144no26xaggl414be   traefik_RP.1           ito/edge:ci                                                                                     runnervmdxvd2   Running         Running 28 seconds ago             
+tvb9ghgzs3saow9mpq3wgkeou   traefik_docker-api.1   haproxy:3.2.29-alpine@sha256:eb3d4d5e5fa85cdcd6411e6408c059503c4cdfb51482845cd50c4e38a54b69cc   runnervmdxvd2   Running         Running 23 seconds ago             

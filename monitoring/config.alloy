@@ -1,0 +1,13 @@
+loki.source.file "edge" {
+  targets = [{
+    __path__ = "/edge/access.log",
+    job      = "traefik",
+  }]
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

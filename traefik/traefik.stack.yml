@@ -36,6 +36,11 @@ services:
       - --entrypoints.websecure.address=:8443
       - --entrypoints.health.address=127.0.0.1:8082
       - --ping.entrypoint=health
+      - --entrypoints.metrics.address=:9101
+      - --metrics.prometheus=true
+      - --metrics.prometheus.manualrouting=true
+      - --metrics.prometheus.addentrypointslabels=true
+      - --metrics.prometheus.buckets=0.001,0.005,0.01,0.025,0.05,0.1,0.25,0.5,1,2.5
       - --providers.swarm.endpoint=tcp://docker-api:2375
       - --providers.swarm.exposedbydefault=false
       - --providers.swarm.refreshseconds=5s
@@ -49,7 +54,7 @@ services:
     ports:
       - "80:8080"
       - "443:8443"
-    networks: [traefik-net, discovery]
+    networks: [traefik-net, discovery, telemetry]
     volumes:
       - letsencrypt:/letsencrypt
       - traefik-logs:/var/log/traefik
@@ -75,6 +80,11 @@ services:
         - "traefik.http.routers.traefik.tls.certresolver=leresolver"
         - "traefik.http.routers.traefik.entrypoints=websecure"
         - "traefik.http.routers.traefik.middlewares=infra-ratelimit,authinfra,infra-compress"
+        - "traefik.http.routers.metrics.rule=Path(`/metrics`)"
+        - "traefik.http.routers.metrics.entrypoints=metrics"
+        - "traefik.http.routers.metrics.service=prometheus@internal"
+        - "traefik.http.routers.metrics.middlewares=scrapers"
+        - "traefik.http.middlewares.scrapers.ipallowlist.sourcerange=172.30.254.0/24"
         - "traefik.http.routers.http-catchall.rule=PathPrefix(`/`)"
         - "traefik.http.routers.http-catchall.priority=1"
         - "traefik.http.routers.http-catchall.entrypoints=web"
@@ -102,6 +112,13 @@ secrets:
     external: true
     name: ${TRAEFIK_USERS_SECRET:-traefik-users-v1}
 networks:
+  telemetry:
+    driver: overlay
+    internal: true
+    attachable: true
+    ipam:
+      config:
+        - subnet: 172.30.254.0/24
   discovery:
     driver: overlay
     internal: true

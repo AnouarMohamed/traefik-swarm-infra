@@ -79,6 +79,14 @@ valid_router(labels, prefix) if {
     labels["traefik.http.middlewares.redirect-to-https.redirectscheme.scheme"] == "https"
 }
 
+valid_router(labels, prefix) if {
+    prefix == "traefik.http.routers.metrics"
+    labels["traefik.http.routers.metrics.entrypoints"] == "metrics"
+    labels["traefik.http.routers.metrics.service"] == "prometheus@internal"
+    labels["traefik.http.routers.metrics.middlewares"] == "scrapers"
+    labels["traefik.http.middlewares.scrapers.ipallowlist.sourcerange"] == "172.30.254.0/24"
+}
+
 deny contains sprintf("%s: %s requires websecure and TLS", [name, prefix]) if {
     some name, service in input.services
     labels := service.deploy.labels

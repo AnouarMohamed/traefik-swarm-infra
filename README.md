@@ -10,7 +10,9 @@ The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node S
 
 [View the screenshots and raw evidence](docs/evidence/README.md)
 
-[![Traefik HTTP routers on the v0.1.0 runner](docs/evidence/v0.1.0/routers.png)](docs/evidence/v0.1.0/routers.png)
+[![Traefik 3 HTTP dashboard](docs/evidence/v0.2.0/dashboard.png)](docs/evidence/v0.2.0/dashboard.png)
+
+[![Traefik HTTP routers on the v0.2.0 runner](docs/evidence/v0.2.0/routers.png)](docs/evidence/v0.2.0/routers.png)
 
 ## Contents
 

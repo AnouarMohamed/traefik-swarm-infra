@@ -1,0 +1,31 @@
+groups:
+  - name: edge
+    rules:
+      - alert: EdgeUnavailable
+        expr: up{job="traefik"} == 0 or probe_success{job=~"blackbox|public_https"} == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Edge scrape or probe failed on {{ $labels.instance }}"
+      - alert: TraefikAuthFailures
+        expr: sum(increase(traefik_entrypoint_requests_total{entrypoint="websecure",code="401"}[1m])) > 15
+        for: 5s
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 15 HTTPS authentication challenges in one minute"
+      - alert: CertificateExpiring
+        expr: probe_ssl_earliest_cert_expiry{job="public_https"} - time() < 14 * 86400
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "TLS certificate has less than 14 days remaining on {{ $labels.instance }}"
+      - alert: ExporterDown
+        expr: up{job=~"node|cadvisor|blackbox|public_https"} == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Exporter scrape failed on {{ $labels.instance }}"

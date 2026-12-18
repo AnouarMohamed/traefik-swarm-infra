@@ -1,0 +1,2 @@
+# Set to a list of HTTPS endpoints that you own, e.g. - targets: ["https://app.example.com/"]
+[]

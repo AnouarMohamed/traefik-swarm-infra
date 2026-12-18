@@ -1,0 +1,18 @@
+modules:
+  http_redirect:
+    prober: http
+    timeout: 3s
+    http:
+      preferred_ip_protocol: ip4
+      follow_redirects: false
+      valid_status_codes: [301]
+      fail_if_header_not_matches:
+        - header: Location
+          regexp: "^https://"
+  https_valid:
+    prober: http
+    timeout: 3s
+    http:
+      fail_if_not_ssl: true
+      valid_status_codes: [200, 204, 401]
+      preferred_ip_protocol: ip4

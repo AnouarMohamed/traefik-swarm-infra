@@ -60,6 +60,8 @@ jobs:
         run: |
           mkdir -p dist
           scripts/smoke.sh | tee dist/smoke.log
+      - name: Check Prometheus samples, Loki ingestion and a firing alert
+        run: scripts/monitoring.sh | tee dist/monitoring.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

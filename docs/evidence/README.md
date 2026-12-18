@@ -2,6 +2,16 @@
 
 Each screenshot opens at full size. The linked workflow shows which commit and runner produced it.
 
+## v0.2.0 · Non-root edge and Docker API isolation
+
+[Run 50284536698](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50284536698) · [Checksums](v0.2.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v0.2.0)
+
+The [probe log](v0.2.0/smoke.log) shows a non-root edge with one replica, a successful service listing and three denied API calls. The [policy run](v0.2.0/policy.txt) deliberately exposes a database in a temporary file. Its rejection is a required assertion. The [Trivy result](v0.2.0/edge-scan.txt) covers the minimal edge.
+
+[![Traefik 3 HTTP dashboard](v0.2.0/dashboard.png)](v0.2.0/dashboard.png)
+
+[![Redirect, local ping and protected API routes](v0.2.0/routers.png)](v0.2.0/routers.png)
+
 ## v0.1.0 · Traefik 2 baseline
 
 [Run 50278707247](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50278707247) · [Raw output](v0.1.0/smoke.log) · [Checksums](v0.1.0/SHA256SUMS) · [Release](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v0.1.0)
