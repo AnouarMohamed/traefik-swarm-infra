@@ -76,6 +76,7 @@ def alert():
 def exercise():
     # Requests stay on the loopback interface of this fresh runner.
     ctx = ssl._create_unverified_context()
+    generated = 0
     for i in range(40):
         signed_in = i % 3 == 0
         request = Request("https://127.0.0.1/dashboard/", headers=auth("probe", PROBE) if signed_in else {})
@@ -86,7 +87,9 @@ def exercise():
             status = error.code
         if status != (200 if signed_in else 401):
             raise RuntimeError(f"unexpected dashboard response {status}")
+        generated += int(status == 401)
         time.sleep(0.5)
+    return generated
 
 
 def screenshots():
@@ -120,13 +123,16 @@ def main():
     wait_for("Prometheus discovered Alertmanager", lambda: get(PROM + "/api/v1/alertmanagers")["data"]["activeAlertmanagers"])
     # A counter needs a pre-traffic sample for increase() to measure the entire burst.
     failures = 'traefik_entrypoint_requests_total{entrypoint="websecure",code="401"}'
-    wait_for("baseline 401 series", lambda: query("sum(" + failures + ")"))
-    exercise()
+    baseline = wait_for("baseline 401 series", lambda: query("sum(" + failures + ")"))
+    generated = exercise()
+    evidence["generated_challenges"] = generated
+    wait_for("Prometheus scraped every generated 401",
+             lambda: (query("sum(" + failures + ")") or 0) >= baseline + generated, seconds=30)
     print("401 counter after traffic", query("sum(" + failures + ")"), flush=True)
     print("401 increase over one minute", query("sum(increase(" + failures + "[1m]))"), flush=True)
     wait_for("Prometheus is firing the auth alert", lambda: query('ALERTS{alertname="TraefikAuthFailures",alertstate="firing"}'))
     evidence["alert"] = wait_for("Alertmanager received the authentication alert", alert)
-    evidence["loki_401_records"] = wait_for("Loki contains 401 responses", challenges)
+    evidence["loki_401_records"] = wait_for("Loki contains the generated challenges", lambda: n if (n := challenges()) >= generated else None)
     expressions = {
         "requests": 'sum(traefik_entrypoint_requests_total{entrypoint="websecure"})',
         "challenges": 'sum(traefik_entrypoint_requests_total{entrypoint="websecure",code="401"})',
@@ -140,7 +146,7 @@ def main():
     evidence["utc"] = datetime.now(timezone.utc).isoformat()
     evidence["commit"] = os.environ["GITHUB_SHA"]
     print(json.dumps(evidence, indent=2))
-    if not all(v is not None and v > 0 for v in samples.values()) or samples["challenges"] < 26:
+    if not all(v is not None and v > 0 for v in samples.values()) or samples["challenges"] < baseline + generated:
         raise RuntimeError("Missing samples or fewer challenges than generated")
     Path("dist/monitoring.json").write_text(json.dumps(evidence, indent=2, allow_nan=False) + "\n")
     screenshots()
