@@ -31,7 +31,7 @@ def capture_edge(browser):
     page.get_by_text("http-catchall").first.wait_for()
     page.get_by_text("api@internal").first.wait_for()
     page.screenshot(path="dist/routers.png", animations="disabled",
-                    clip={"x": 0, "y": 0, "width": 1160, "height": 460})
+                    clip={"x": 0, "y": 0, "width": 1440, "height": 420})
     page.close()
 
 
