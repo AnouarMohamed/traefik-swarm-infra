@@ -13,7 +13,9 @@ umask 077
 openssl rand -hex 24 > "$RUNNER_TEMP/dashboard-pass"
 htpasswd -niB probe < "$RUNNER_TEMP/dashboard-pass" | docker secret create traefik-users-v1 - >/dev/null
 export TRAEFIK_HOST=127.0.0.1 TRAEFIK_IMAGE=ito/edge:ci
-docker build -t "$TRAEFIK_IMAGE" traefik
+if [[ ${1:-} != catalog || $GITHUB_REF_TYPE != tag ]]; then
+    docker build -t "$TRAEFIK_IMAGE" traefik
+fi
 docker image inspect "$TRAEFIK_IMAGE" --format 'Edge user {{.Config.User}}, image {{.Id}}'
 
 sed -e '/certificatesresolvers\./d' -e '/tls.certresolver=/d' \
@@ -58,4 +60,4 @@ for test in GET:/services:200 GET:/secrets:403 GET:/containers/json:403 POST:/_p
     echo "Discovery proxy $method $path returned $status (expected $expected)"
     [[ $status == "$expected" ]]
 done
-python3 scripts/capture.py
+if [[ ${1:-} != catalog ]]; then python3 scripts/capture.py; fi

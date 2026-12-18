@@ -7,7 +7,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def capture_edge(browser):
+def capture_edge(browser, catalog=False):
+    prefix = "catalog-" if catalog else ""
     password = (Path(os.environ["RUNNER_TEMP"]) / "dashboard-pass").read_text().strip()
     token = b64encode(f"probe:{password}".encode()).decode()
     page = browser.new_page(viewport={"width": 1600, "height": 900},
@@ -25,13 +26,18 @@ def capture_edge(browser):
     page.evaluate("document.fonts.ready")
     # Wait until the browser has finished drawing the animated Traefik charts.
     page.wait_for_timeout(1800)
-    page.screenshot(path="dist/dashboard.png", animations="disabled",
+    page.screenshot(path=f"dist/{prefix}dashboard.png", animations="disabled",
                     clip={"x": 0, "y": 0, "width": 1600, "height": 695})
     page.goto("https://127.0.0.1/dashboard/#/http/routers")
-    page.get_by_text("http-catchall").first.wait_for()
-    page.get_by_text("api@internal").first.wait_for()
-    page.screenshot(path="dist/routers.png", animations="disabled",
-                    clip={"x": 0, "y": 0, "width": 1600, "height": 480})
+    if catalog:
+        page.get_by_text("awka-wp", exact=False).first.wait_for()
+        page.wait_for_timeout(750)
+        page.screenshot(path="dist/catalog-routers.png", animations="disabled", full_page=True)
+    else:
+        page.get_by_text("http-catchall").first.wait_for()
+        page.get_by_text("api@internal").first.wait_for()
+        page.screenshot(path="dist/routers.png", animations="disabled",
+                        clip={"x": 0, "y": 0, "width": 1600, "height": 480})
     page.close()
 
 

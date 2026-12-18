@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Record the actual terminal window on a private X display, including the command lines.
 set -euo pipefail
-mode=${1:?policy, recovery or signature}
+mode=${1:?policy, recovery, services or signature}
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && ${GITHUB_ACTIONS:-} == true ]]
 if [[ -z ${WINDOWID:-} ]]; then
     sudo apt-get update -qq
@@ -37,6 +37,12 @@ case $mode in
         jq -r '.tests | to_entries[] | "\(.key)   \(.value.elapsed_seconds)s"' dist/recovery.json
         jq -r '.tests.edge_replacement | "\(.previous) -> \(.replacement) HTTP \(.final_http)"' dist/recovery.json
         jq '.tests.secret_rotation, .tests.mysql_restore' dist/recovery.json
+        ;;
+    services)
+        set -x
+        docker service ls --format 'table {{.Name}}\t{{.Replicas}}\t{{.Image}}' | cut -c1-103
+        jq '.stacks | length' dist/applications.json
+        jq '.https_routers | length' dist/applications.json
         ;;
     signature)
         set -x

@@ -1,0 +1,201 @@
+"""Deploy the catalog only on the fresh manager initialized in this GitHub job."""
+
+import base64
+import json
+import os
+import re
+import secrets
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+from capture import capture_edge, launch_chrome
+from lab import TEMP, docker, require_job_swarm, service_container, wait
+
+OUTPUT = Path("dist")
+SITES = sorted(Path("wordpress-apps").glob("*/*.stack.yml"))
+SERVICES = {
+    "mysql-stack": "mysql-stack/mysql-stack.yml",
+    "mysql-dev": "mysql-dev/mysql-dev-stack.yml",
+    "superset-stack": "superset/superset-stack.yml",
+    "portainer": "portainer/portainer-agent-stack.yml",
+    "mongo": "mongo/mongo.stack.yml",
+    "passbolt": "passbolt/passbolt.stack.yml",
+    "jenkins-stack": "jenkins/jenkins-stack.yml",
+    "glpi": "glpi/glpi.stack.yml",
+}
+REPORT = {"routes": {}, "sites": {}}
+
+
+def secret(name, value=None):
+    value = value or secrets.token_hex(32)
+    docker("secret", "create", name, "-", data=value.encode())
+    return value
+
+
+def deploy(name, source, env=None):
+    # Preserve services, volumes, secrets, middleware and ports. Only change the
+    # public domain and remove ACME from temporary copies for this lab.
+    folder = TEMP / "stacks" / name
+    folder.mkdir(parents=True, exist_ok=True)
+    content = Path(source).read_text().replace(".itorchestra.com", ".swarm.test")
+    content = re.sub(r"^.*\.tls\.certresolver=.*$", "", content, flags=re.M)
+    if ".swarm.test" not in content or "itorchestra.com" in content:
+        raise RuntimeError(f"Unexpected domain in {source}")
+    stack = folder / "stack.yml"
+    stack.write_text(content)
+    if env:
+        (folder / ".env").write_text(env)
+    docker("stack", "deploy", "--resolve-image", "never", "--detach=true", "-c", str(stack), name)
+
+
+def probe(host, path="/", auth=None):
+    # curl verifies the DNS subject on the ephemeral certificate and connects
+    # only to the local edge. No redirect is followed and no password is logged.
+    fqdn = f"{host}.swarm.test" if host else "127.0.0.1"
+    headers = b""
+    if auth:
+        headers = b"Authorization: Basic " + base64.b64encode(auth.encode()) + b"\n"
+    result = subprocess.run(
+        ["curl", "--silent", "--max-time", "5", "--noproxy", "*", "--header", "@-",
+         "--write-out", "\n%{http_code}", "--cacert", str(TEMP / "lab-ca.crt"),
+         "--resolve", f"{fqdn}:443:127.0.0.1", f"https://{fqdn}{path}"],
+        input=headers, capture_output=True, timeout=8)
+    if result.returncode:
+        return 0, b""
+    body, _, code = result.stdout.rpartition(b"\n")
+    return int(code), body
+
+
+def check(host, path, marker, auth=None, timeout=180):
+    last = 0
+
+    def available():
+        nonlocal last
+        last, body = probe(host, path, auth)
+        return last == 200 and marker.lower() in body.lower()
+
+    try:
+        wait(f"Backend {host}{path}", available, timeout)
+    except TimeoutError as error:
+        raise RuntimeError(f"{host} last returned HTTP {last}, expected 200 and {marker!r}") from error
+    public = probe(host, path)[0] if auth else last
+    if auth and public != 401:
+        raise RuntimeError(f"{host} allowed an unauthenticated request ({public})")
+    REPORT["routes"][f"{host}.swarm.test"] = {
+        "path": path, "anonymous": public, "verified": last,
+        "body_contains": marker.decode(), "tls": True,
+    }
+    print(f"PASS  {host}.swarm.test{path}  anonymous={public}  verified={last}", flush=True)
+
+
+def mysql_ready():
+    cid = service_container("mysql-stack_db")
+    if cid and docker("inspect", "--format", "{{.State.Health.Status}}", cid) == "healthy":
+        return cid
+    return None
+
+
+def sites(admin):
+    cid = wait("MySQL health", mysql_ready, 240)
+    for index, site in enumerate(SITES):
+        name = site.parent.name
+        user = f"tenant{index}"
+        password = secret(f"{name}-db-password")
+        docker("volume", "create", name)
+        sql = (f"CREATE DATABASE {user}; CREATE USER '{user}'@'%' IDENTIFIED BY '{password}'; "
+               f"GRANT ALL ON {user}.* TO '{user}'@'%';")
+        docker("exec", "-i", cid, "sh", "-ec",
+               'MYSQL_PWD="$(cat /run/secrets/MYSQL_PRIME_ROOT_PASSWORD)" exec mysql -uroot',
+               data=sql.encode())
+        deploy(name, site, f"WORDPRESS_DB_HOST=mysql-stack_db\nWORDPRESS_DB_USER={user}\nWORDPRESS_DB_NAME={user}\n")
+
+    for index, site in enumerate(SITES):
+        name = site.parent.name
+        protected = "middlewares=authinfra" in site.read_text()
+        check(name, "/wp-admin/install.php?step=1", b"weblog_title", admin if protected else None)
+        wp = wait("WordPress task", lambda: service_container(name + "_wp"))
+        other = f"tenant{(index + 1) % len(SITES)}"
+        test = """mysqli_report(MYSQLI_REPORT_OFF);
+$db = new mysqli(getenv("WORDPRESS_DB_HOST"), getenv("WORDPRESS_DB_USER"),
+    trim(file_get_contents(getenv("WORDPRESS_DB_PASSWORD_FILE"))), getenv("WORDPRESS_DB_NAME"));
+if ($db->connect_error || !$db->query("SELECT 1")) exit(1);
+if ($db->select_db($argv[1]) || $db->errno !== 1044) exit(2);"""
+        docker("exec", wp, "php", "-r", test, other)
+        REPORT["sites"][name] = {"own_database": "ok", "other_database": "denied", "mysql_error": 1044}
+        print(f"PASS  {name} can query its own database and is denied on {other}", flush=True)
+
+def verify_catalog(admin):
+    status, body = probe("", "/api/http/routers", admin)
+    if status != 200:
+        raise RuntimeError(f"Traefik API returned {status}")
+    routes = [r for r in json.loads(body) if r["provider"] == "swarm"]
+    enabled = {r["rule"] for r in routes if r["status"] == "enabled" and "websecure" in r["entryPoints"]}
+    expected = {"Host(`" + host + "`)" for host in REPORT["routes"]} | {"Host(`127.0.0.1`)"}
+    if enabled != expected:
+        raise RuntimeError(f"Unexpected HTTPS router set: {enabled ^ expected}")
+    rows = docker("service", "ls", "--format", "{{.Name}} {{.Replicas}}").splitlines()
+    services = dict(row.split() for row in rows)
+    stacks = docker("stack", "ls", "--format", "{{.Name}}").splitlines()
+    templates = set(Path().glob("*/*stack.yml")) | set(SITES)
+    tested = {Path(path) for path in SERVICES.values()} | set(SITES) | {Path("traefik/traefik.stack.yml")}
+    if templates != tested or len(stacks) != len(templates) or any(n != "1/1" for n in services.values()):
+        raise RuntimeError(f"Catalog coverage failed: {templates ^ tested} / {stacks} / {services}")
+    REPORT.update(services=services, stacks=sorted(stacks), https_routers=sorted(enabled),
+                  utc=datetime.now(timezone.utc).isoformat(), commit=os.environ["GITHUB_SHA"])
+    print(f"PASS  {len(stacks)} stacks, {len(services)} services, {len(enabled)} HTTPS routers", flush=True)
+    (OUTPUT / "applications.json").write_text(json.dumps(REPORT, indent=2) + "\n")
+    with sync_playwright() as tool:
+        browser = launch_chrome(tool)
+        capture_edge(browser, catalog=True)
+        browser.close()
+
+
+def main():
+    require_job_swarm()
+    admin = "probe:" + (TEMP / "dashboard-pass").read_text().strip()
+    os.environ.update(WORDPRESS_IMAGE="ito/wordpress:ci", SUPERSET_IMAGE="ito/superset:ci",
+                      MONGO_ADMIN_CIDRS="192.0.2.1/32", PORTAINER_ADMIN_CIDRS="192.0.2.1/32")
+    docker("node", "update", "--label-add", "portainer_agent=true", "self")
+    for name in ["mysql-net", "mysql-dev", "mongo-db"]:
+        docker("network", "create", "--driver", "overlay", "--internal", name)
+    for name in ["mysql-vol", "mysql-dev", "mongo-db", "mongo-config", "jenkins-home", "superset-vol"]:
+        docker("volume", "create", name)
+    for name in ["MYSQL_PRIME_ROOT_PASSWORD", "MYSQL_DEV_ROOT_PASSWORD", "superset-key-v1",
+                 "PASSBOLT_ROOT_PASSWORD", "PASSBOLT_DB_PASSWORD", "MOONGO_ROOT_PASSWORD",
+                 "MONGO_EXPRESS_SESSION", "MONGO_EXPRESS_COOKIE"]:
+        secret(name)
+    secret("PASSBOLT_DB_USER", "passlab")
+    secret("PASSBOLT_DB_DATABASE", "passlab")
+    mongo = "admin:" + secret("MONGO_EXPRESS_PASSWORD")
+    for name, path in SERVICES.items():
+        deploy(name, path)
+
+    sites(admin)
+    for host in ["por", "mongo-panel"]:
+        wait(f"{host} denies out-of-range clients", lambda: probe(host)[0] == 403, 180)
+        print(f"PASS  {host}.swarm.test  403 outside administrator CIDR", flush=True)
+
+    # Only for a disposable lab. The ingress mesh may rewrite the source IP.
+    subnet = docker("network", "inspect", "ingress", "--format", "{{(index .IPAM.Config 0).Subnet}}")
+    allowed = f"127.0.0.1/32,{subnet}"
+    os.environ.update(MONGO_ADMIN_CIDRS=allowed, PORTAINER_ADMIN_CIDRS=allowed)
+    for name in ["portainer", "mongo"]:
+        deploy(name, SERVICES[name])
+
+    check("por", "/api/status", b"version")
+    check("mongo-panel", "/", b"Mongo Express", mongo)
+    check("pip", "/login", b"jenkins", admin)
+    check("admin", "/", b"phpmyadmin", admin)
+    check("dev", "/", b"phpmyadmin", admin)
+    check("bi", "/login/", b"superset")
+    check("passvault", "/healthcheck/status.json", b"success")
+    check("glpi", "/", b"glpi")
+    REPORT["denied_before_allowlist_change"] = {"por": 403, "mongo-panel": 403}
+    verify_catalog(admin)
+
+
+if __name__ == "__main__":
+    main()

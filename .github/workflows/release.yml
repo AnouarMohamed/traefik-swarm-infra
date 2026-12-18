@@ -102,8 +102,71 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  applications:
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare a second disposable manager
+        run: |
+          if ! command -v htpasswd >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y apache2-utils
+          fi
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.56.0
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          pattern: '*-archive'
+          path: images
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          pattern: '*-build-evidence'
+          path: images
+          merge-multiple: true
+      - name: Load the release candidates or build local development images
+        run: |
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            for kind in edge wordpress superset; do
+              docker load -i "images/$kind.tar.gz"
+              test "$(docker image inspect "ito/$kind:ci" --format '{{.Id}}')" = "$(cat "images/$kind.image-id.txt")"
+            done
+          else
+            docker build -t ito/wordpress:ci wordpress-apps
+            docker build -t ito/superset:ci superset
+          fi
+      - name: Verify the complete catalog and per-site database grants
+        run: |
+          mkdir -p dist
+          scripts/smoke.sh catalog | tee dist/integration-smoke.log
+          python3 scripts/applications.py | tee dist/applications.txt
+          scripts/capture-terminal.sh services
+      - name: Show task and image problems without application secrets
+        if: failure()
+        run: |
+          df -h /
+          docker service ls
+          docker node ps self --no-trunc --format '{{.Name}} {{.CurrentState}} {{.Error}}'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: catalog-evidence
+          path: |
+            dist/integration-smoke.log
+            dist/catalog-*.png
+            dist/applications.*
+            dist/services.png
+          if-no-files-found: error
+
   publish:
-    needs: [security, verify, images]
+    needs: [security, verify, images, applications]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
