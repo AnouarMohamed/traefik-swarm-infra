@@ -13,6 +13,7 @@ __pycache__/
 .DS_Store
 dist/
 !docs/evidence/*/smoke.log
+!docs/evidence/*/integration-smoke.log
 .venv/
 *.sql
 *.sql.gz

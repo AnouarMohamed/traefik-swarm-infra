@@ -11,7 +11,7 @@
 | Docker socket | HAProxy filters Swarm discovery requests | route discovery fails |
 | `letsencrypt` volume | stores Traefik ACME account and certificates | certificate loss or reissuance required |
 | `traefik-logs` volume | stores Traefik logs | weak incident investigation |
-| `.env` | non-secret runtime settings | deployment can fail or dashboard auth missing |
+| `.env` | non-secret runtime settings | WordPress database settings may be missing |
 
 ## Service Dependencies
 

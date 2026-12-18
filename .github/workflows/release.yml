@@ -29,7 +29,10 @@ jobs:
         with:
           cosign-release: v3.1.7
       - name: Validate evidence against the previous releases
-        run: python3 scripts/check_evidence.py --signatures
+        run: |
+          mkdir -p dist
+          python3 scripts/check_evidence.py --signatures
+          scripts/test-integrity.sh 2>&1 | tee dist/integrity.txt
       - name: Shell and stack policy
         run: |
           git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n

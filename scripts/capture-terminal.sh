@@ -11,6 +11,7 @@ if [[ -z ${WINDOWID:-} ]]; then
     export RECEIPT_DIR="$PWD/dist"
     if [[ $mode == signature ]]; then RECEIPT_DIR="$PWD/signed"; fi
     rows=32
+    if [[ $mode == signature ]]; then rows=25; fi
     if [[ $mode == policy ]]; then rows=30; fi
     if [[ $mode == recovery ]]; then rows=36; fi
     xvfb-run -a -s "-screen 0 1800x1200x24" xterm +sb -b 18 -geometry "106x$rows" \
@@ -58,7 +59,6 @@ case $mode in
         cosign verify --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com \
             "$(cat signed/edge.digest.txt)" >/dev/null
-        echo "cosign exit status $?"
         ;;
     *) exit 2 ;;
 esac

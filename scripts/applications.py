@@ -100,9 +100,17 @@ def mysql_ready():
 
 def sites(admin):
     cid = wait("MySQL health", mysql_ready, 240)
-    for index, site in enumerate(SITES):
+    schemas = []
+    for site in SITES:
         name = site.parent.name
-        user = f"tenant{index}"
+        sample = (site.parent / "sample.env").read_text()
+        settings = dict(line.split("=", 1) for line in sample.splitlines() if line)
+        user = settings["WORDPRESS_DB_USER"]
+        if (not re.fullmatch("[a-z][a-z0-9]{0,30}", user) or user in schemas
+                or settings != {"WORDPRESS_DB_HOST": "mysql-stack_db", "WORDPRESS_DB_USER": user,
+                                "WORDPRESS_DB_NAME": user}):
+            raise ValueError(f"Review the database sample for {name} before using it in the lab")
+        schemas.append(user)
         password = secret(f"{name}-db-password")
         docker("volume", "create", name)
         sql = (f"CREATE DATABASE {user}; CREATE USER '{user}'@'%' IDENTIFIED BY '{password}'; "
@@ -110,14 +118,14 @@ def sites(admin):
         docker("exec", "-i", cid, "sh", "-ec",
                'MYSQL_PWD="$(cat /run/secrets/MYSQL_PRIME_ROOT_PASSWORD)" exec mysql -uroot',
                data=sql.encode())
-        deploy(name, site, f"WORDPRESS_DB_HOST=mysql-stack_db\nWORDPRESS_DB_USER={user}\nWORDPRESS_DB_NAME={user}\n")
+        deploy(name, site, sample)
 
     for index, site in enumerate(SITES):
         name = site.parent.name
         protected = "middlewares=authinfra" in site.read_text()
         check(name, "/wp-admin/install.php?step=1", b"weblog_title", admin if protected else None)
         wp = wait("WordPress task", lambda: service_container(name + "_wp"))
-        others = [f"tenant{n}" for n in range(len(SITES)) if n != index]
+        others = [schema for schema in schemas if schema != schemas[index]]
         test = """mysqli_report(MYSQLI_REPORT_OFF);
 $db = new mysqli(getenv("WORDPRESS_DB_HOST"), getenv("WORDPRESS_DB_USER"),
     trim(file_get_contents(getenv("WORDPRESS_DB_PASSWORD_FILE"))), getenv("WORDPRESS_DB_NAME"));

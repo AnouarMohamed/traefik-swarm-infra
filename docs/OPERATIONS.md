@@ -32,7 +32,7 @@ docker build -f superset/Dockerfile -t registry.example.com/ito/superset:reviewe
 docker build -f wordpress-apps/Dockerfile -t registry.example.com/ito/wordpress:reviewed wordpress-apps
 ```
 
-After pushing to a registry reachable by each node, set `SUPERSET_IMAGE` and `WORDPRESS_IMAGE` to full references ending in `@sha256:…`. Keep registry credentials scoped to read access on worker nodes. For WordPress, copy each site's `sample.env` to its own `.env` and edit only the database host, user and name. Use the site's Docker secret for the password. An existing volume may already contain a wp-config.php with a legacy plaintext password. Review it before switching.
+After pushing to a registry reachable by each node, set `SUPERSET_IMAGE` and `WORDPRESS_IMAGE` to full references ending in `@sha256:…`. Keep registry credentials scoped to read access on worker nodes. For WordPress, copy each site's `sample.env` to its own `.env`. The examples use the Swarm DNS name `mysql-stack_db` and a unique account and database for each site. Provision each principal with privileges on only its own schema. Adapt the host, user and database if your naming differs. Use the site's Docker secret for the password. An existing volume may already contain a wp-config.php with a legacy plaintext password. Review it before switching.
 
 Deploy data stacks before their consumers. Use the same context argument with every service script, for example `./mysql-stack/deploy.sh "$CTX"`. For Superset, use one replica for SQLite and the startup migration, then run `docker --context "$CTX" exec -it CONTAINER superset fab create-admin` on the node running the task. The command prompts for account details. Use a separately managed metadata database and migration job for production scaling.
 

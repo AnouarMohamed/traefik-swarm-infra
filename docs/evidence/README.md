@@ -16,7 +16,7 @@ The [policy test](v0.5.0/policy.txt) first checks all real templates. The red li
 
 [![Conftest passes the stack catalog and blocks a published MongoDB port](v0.5.0/policy.png)](v0.5.0/policy.png)
 
-The publisher checked [the edge digest](v0.5.0/edge.digest.txt) against its workflow identity. [The build log](v0.5.0/edge.build.txt) records the runtime user and inventory count.
+The v0.5.0 recovery drill used a separate build of the same source. Starting with v1.0.0 both labs load the same images as the publisher. The publisher checked [the edge digest](v0.5.0/edge.digest.txt) against its workflow identity. [The build log](v0.5.0/edge.build.txt) records the runtime user and inventory count.
 
 [![Cosign validates the registry digest, signing certificate and transparency log](v0.5.0/signature.png)](v0.5.0/signature.png)
 

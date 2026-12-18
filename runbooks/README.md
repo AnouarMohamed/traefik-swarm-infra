@@ -1,146 +1,52 @@
-# Runbooks
+# Swarm incident runbooks
 
-## 1. Traefik Down
+Set `CTX` to the intended manager context. Set `TRAEFIK_HOST`, `STACK` and `SERVICE` to the deployment you operate. Use [the lab drills](../docs/RECOVERY.md) to understand the fault and recovery signals. Only the disposable CI cluster is a target for fault injection.
 
-```bash
-docker service ls
-docker service ps traefik_RP
-docker service logs traefik_RP --tail 200
-```
-
-Check:
-
-- Docker node is healthy.
-- ports 80 and 443 are available.
-- ACME storage is mounted.
-- `traefik-users-v1` exists.
-- `traefik-net` exists.
-
-## 2. Route Missing From Dashboard
+## 1. Edge unavailable
 
 ```bash
-docker service inspect <stack>_<service> --format '{{json .Spec.Labels}}'
-docker service inspect <stack>_<service> --format '{{json .Spec.TaskTemplate.Networks}}'
+docker --context "$CTX" node ls
+docker --context "$CTX" stack services traefik
+docker --context "$CTX" service ps --no-trunc traefik_RP
+docker --context "$CTX" service logs --tail 100 traefik_RP
+docker --context "$CTX" service logs --tail 50 traefik_docker-api
 ```
 
-Common causes:
+Check manager availability, port conflicts on 80 and 443, the selected htpasswd secret, and the ACME and log volumes. Verify the HAProxy configuration and the discovery network if the Swarm provider cannot list services. Keep the Docker socket off the edge. Confirm the restored edge returns 401 anonymously and 200 with a valid user.
 
-- `traefik.enable=true` missing.
-- service not attached to `traefik-net`.
-- router rule typo.
-- wrong service port label.
-- stack not redeployed after label edit.
-
-## 3. Certificate Issue
+## 2. Missing or unhealthy route
 
 ```bash
-docker service logs traefik_RP --tail 300 | rg -i "acme|certificate|challenge|error"
+docker --context "$CTX" stack ps "$STACK"
+docker --context "$CTX" service inspect "$SERVICE" --format '{{json .Spec.Labels}}'
+docker --context "$CTX" service inspect "$SERVICE" --format '{{json .Spec.TaskTemplate.Networks}}'
+docker --context "$CTX" service ps --no-trunc "$SERVICE"
 ```
 
-Check:
+Compare the service to the [route catalog](../docs/ROUTE_CATALOG.md). Check `traefik.enable`, hostname, router name, middleware, TLS, load balancer port and `traefik-net`. A 404 can indicate no matching router. A 502 or 503 can indicate a missing or unreachable backend. If the overlay is missing, recreate it with `docker --context "$CTX" network create --driver overlay traefik-net` after verifying there are no connected workloads. Reconcile the affected stacks.
 
-- DNS points to the Swarm edge.
-- port 80 reaches Traefik.
-- resolver name matches labels.
-- ACME storage is writable.
-- production Let's Encrypt is not rate-limited.
+## 3. Unexpected authentication or alert
 
-## 4. App Stack Failing
+Check the [monitoring profile](../docs/OBSERVABILITY.md). Compare request rate, 401 events and redirect probe health. Review Loki for the time window and confirm which route generated the challenges. Test one permitted and one denied client. Confirm the source address seen by Traefik before changing an allowlist. Use [versioned rotation](../docs/SECRETS_AND_VOLUMES.md#provisioning-and-rotation) for a compromised credential. Keep real addresses, passwords and account identifiers out of GitHub issues.
+
+## 4. Certificate failure
 
 ```bash
-docker stack ps <stack>
-docker service logs <stack>_<service> --tail 200
-docker service inspect <stack>_<service>
+docker --context "$CTX" service logs --tail 300 traefik_RP 2>&1 | grep -Ei 'acme|certificate|challenge|error'
+curl --head "https://$TRAEFIK_HOST/dashboard/"
 ```
 
-Check:
+Verify DNS and TCP 443 reach the right edge for the TLS challenge. Check `leresolver`, the contact email, the account's issuance limits and write access for UID 65532. Preserve the current ACME volume before restoring a trusted backup to a separate volume. Keep the private file at mode 0600, validate its ownership and ensure a single writer. Do not log its contents. Verify the served certificate chain, name and expiry without skipping TLS validation.
 
-- required Docker secrets.
-- required volumes.
-- image pull errors.
-- database availability.
-- environment variables.
-
-## 5. Emergency Move To Nginx Edge
-
-If the Nginx edge repo has already been validated:
+## 5. Broken update
 
 ```bash
-cd ../ito-nginx-swarm-edge
-./deploy.sh bootstrap
-./deploy.sh certs
-./deploy.sh rm-bootstrap
-./deploy.sh deploy
+docker --context "$CTX" service inspect "$SERVICE" --format '{{json .UpdateStatus}}'
+docker --context "$CTX" service ps --no-trunc "$SERVICE"
 ```
 
-Only one edge stack can bind ports 80 and 443. Stop Traefik before deploying the full Nginx edge.
+Compare the previous and current image digests, mounted secret names, configuration versions and storage requirements. If the previous version is compatible with the current data and still has its dependencies, run `docker --context "$CTX" service rollback "$SERVICE"`. Check for `rollback_completed` and test the actual route. Reconcile the stack template in Git before the next deployment. For an incompatible schema, follow the [restore procedure](../docs/BACKUP_AND_RESTORE.md) on a separate instance.
 
-## 6. Pre-Push Safety Check
+## 6. Disable a public route
 
-```bash
-find . -name '*.sh' -print0 | xargs -0 -n1 bash -n
-rg -n "BEGIN|PRIVATE KEY|password=|PASSWORD=|token=|TOKEN=|acme|htpasswd" .
-git status --short
-```
-
-Real secrets must not appear in tracked files.
-
-## 7. Validate All Traefik Labels
-
-```bash
-rg -n "traefik.http.routers|traefik.http.services|traefik.enable" .
-```
-
-For a deployed service:
-
-```bash
-docker service inspect <stack>_<service> --format '{{json .Spec.Labels}}'
-```
-
-Check router name, host rule, TLS resolver, middleware, and target port.
-
-## 8. Recreate Edge Network
-
-Only do this if the network is missing and no services are attached.
-
-```bash
-docker network create --driver overlay --attachable traefik-net
-```
-
-If services already exist, redeploy affected stacks so they attach to the recreated network.
-
-## 9. Restore Traefik ACME Volume
-
-```bash
-docker volume create letsencrypt || true
-docker run --rm \
-  -v letsencrypt:/data \
-  -v "$PWD:/backup" \
-  alpine sh -c "cd /data && tar xzf /backup/traefik-letsencrypt-backup.tgz"
-cd traefik
-./deploy.sh "$CTX"
-```
-
-Validate:
-
-```bash
-docker service logs traefik_RP --tail 100
-curl -I https://traefik.itorchestra.com/
-```
-
-## 10. Emergency Disable A Public Route
-
-Remove or set:
-
-```yaml
-- "traefik.enable=false"
-```
-
-Then redeploy the affected stack:
-
-```bash
-cd <stack-folder>
-./deploy.sh "$CTX"
-```
-
-Confirm the route disappeared from the dashboard.
+Change the affected service's deployment label to `traefik.enable=false`. Review and redeploy that stack with `./deploy.sh "$CTX"` from its own directory. Confirm the route disappears from the protected dashboard, the old hostname cannot access the backend, and unrelated routes remain healthy. Disabling discovery leaves the service running on its internal networks.

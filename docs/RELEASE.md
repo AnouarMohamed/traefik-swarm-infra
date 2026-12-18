@@ -7,7 +7,7 @@
 Use the trusted [verifier](../scripts/verify-release.sh) and [archive checker](../scripts/check_archives.py) from the same checkout, Python 3.10+ and Cosign 3. Run the following from a checkout, changing the version to the tag under review.
 
 ```bash
-version=v0.5.0
+version=v1.0.0
 repo=AnouarMohamed/traefik-swarm-infra
 mkdir -p "dist/$version"
 gh release download "$version" --repo "$repo" --dir "dist/$version"
@@ -63,7 +63,7 @@ The image ID identifies the image configuration, while the registry digest ident
 ## Local archive
 
 ```bash
-python3 scripts/package_release.py v0.4.0
+python3 scripts/package_release.py v1.0.0
 (cd dist && sha256sum --check SHA256SUMS)
 ```
 
