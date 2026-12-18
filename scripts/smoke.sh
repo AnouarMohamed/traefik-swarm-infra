@@ -20,24 +20,26 @@ check() {
     local expected=$1 actual
     shift
     actual=$(curl -4ksS -o /dev/null -w '%{http_code}' "$@")
-    echo "HTTP $actual  ${*: -1}  (expected $expected)"
+    echo "HTTP $actual  $probe  ${*: -1}  (expected $expected)"
     [[ $actual == "$expected" ]]
 }
-check 301 http://localhost/dashboard/
-check 401 "$url"
-check 401 -u probe:invalid "$url"
-check 200 -u probe:lab-only "$url"
-check 404 -H 'Host: unknown.invalid' "$url"
+probe=redirect check 301 http://localhost/dashboard/
+probe=anonymous check 401 "$url"
+probe=wrong-password check 401 -u probe:invalid "$url"
+probe=authenticated check 200 -u probe:lab-only "$url"
+probe=unknown-host check 404 -H 'Host: unknown.invalid' "$url"
 python3 - <<'PY'
 from playwright.sync_api import sync_playwright
 with sync_playwright() as tool:
     browser = tool.chromium.launch(channel="chrome")
     page = browser.new_page(ignore_https_errors=True, http_credentials={"username":"probe","password":"lab-only"}, viewport={"width":1440,"height":980})
-    page.goto("https://localhost/dashboard/", wait_until="networkidle")
-    page.get_by_text("websecure", exact=True).first.wait_for()
+    page.goto("https://localhost/dashboard/", wait_until="domcontentloaded")
+    page.get_by_text("websecure").first.wait_for()
+    page.wait_for_timeout(1000)
     page.screenshot(path="dist/dashboard.png", full_page=True)
     page.goto("https://localhost/dashboard/#/http/routers")
-    page.get_by_text("traefik@docker", exact=True).first.wait_for()
+    page.get_by_text("http-catchall").first.wait_for()
+    page.wait_for_timeout(1000)
     page.screenshot(path="dist/routers.png", full_page=True)
     browser.close()
 PY

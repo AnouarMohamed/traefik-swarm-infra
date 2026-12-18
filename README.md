@@ -4,6 +4,12 @@ This repository contains the first infrastructure phase for ITO: Docker Swarm ap
 
 It is intended as a presentation-ready and sanitized infrastructure reference. Secrets are not committed. Runtime credentials must be supplied through Docker secrets or local `.env` files.
 
+## Live Swarm verification
+
+[Workflow runs](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/workflows/release.yml) · [Release downloads and logs](https://github.com/AnouarMohamed/traefik-swarm-infra/releases)
+
+The [smoke test](scripts/smoke.sh) deploys Traefik on a disposable single-node Swarm. It checks HTTP redirect (301), missing and incorrect credentials (401), authenticated access (200), and an unknown host (404). Playwright captures the dashboard and router list from that service. The lab uses localhost, a temporary password and a default TLS certificate. Public DNS, ACME and the application stacks are outside this test.
+
 ## Contents
 
 - `traefik/` - Traefik reverse proxy stack, ACME TLS, dashboard route, middlewares.
