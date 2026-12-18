@@ -1,48 +1,47 @@
 #!/usr/bin/env bash
-# Disposable GitHub-hosted runner only. Use local TLS and synthetic credentials.
+# Disposable GitHub-hosted runner only. Never target an existing Swarm.
 set -euo pipefail
-[[ ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
+[[ ${RUNNER_ENVIRONMENT:-} == github-hosted && ${GITHUB_ACTIONS:-} == true ]]
+[[ $(docker info --format '{{.Swarm.LocalNodeState}}') == inactive ]]
+mkdir -p dist
 docker swarm init --advertise-addr "$(hostname -I | awk '{print $1}')" >/dev/null
 docker network create --driver overlay --attachable traefik-net
 docker volume create letsencrypt
 docker volume create traefik-logs
-export TRAEFIK_AUTH_USERS="probe:$(openssl passwd -apr1 lab-only)"
-sed -e '/certificatesresolvers\./d' \
-    -e 's/tls.certresolver=leresolver/tls=true/' \
-    -e 's/traefik.itorchestra.com/127.0.0.1/g' \
+umask 077
+openssl rand -hex 24 > "$RUNNER_TEMP/dashboard-pass"
+htpasswd -niB probe < "$RUNNER_TEMP/dashboard-pass" | docker secret create traefik-users-v1 - >/dev/null
+export TRAEFIK_HOST=127.0.0.1
+sed -e '/certificatesresolvers\./d' -e '/tls.certresolver=/d' \
     traefik/traefik.stack.yml > "$RUNNER_TEMP/edge.yml"
+cp traefik/docker-api.cfg "$RUNNER_TEMP/"
 docker stack deploy -c "$RUNNER_TEMP/edge.yml" traefik
-trap 'docker service ps traefik_RP --no-trunc' EXIT
+trap 'docker stack ps --no-trunc traefik; docker service logs --tail 20 traefik_RP >&2' EXIT
 url=https://127.0.0.1/dashboard/
-curl -4kfsS --retry 20 --retry-all-errors --retry-delay 3 -u probe:lab-only "$url" -o /dev/null
+auth="probe:$(<"$RUNNER_TEMP/dashboard-pass")"
+curl -4kfsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 3 -u "$auth" "$url" -o /dev/null
 docker stack services traefik
+
 check() {
-    local expected=$1 actual
-    shift
-    actual=$(curl -4ksS -o /dev/null -w '%{http_code}' "$@")
+    local probe=$1 expected=$2 actual
+    shift 2
+    actual=$(curl -4ksS --max-time 8 -o /dev/null -w '%{http_code}' "$@")
     echo "HTTP $actual  $probe  ${*: -1}  (expected $expected)"
     [[ $actual == "$expected" ]]
 }
-probe=redirect check 301 http://127.0.0.1/dashboard/
-probe=anonymous check 401 "$url"
-probe=wrong-password check 401 -u probe:invalid "$url"
-probe=authenticated check 200 -u probe:lab-only "$url"
-probe=unknown-host check 404 -H 'Host: unknown.invalid' "$url"
-python3 - <<'PY'
-from base64 import b64encode
-from playwright.sync_api import sync_playwright
-with sync_playwright() as tool:
-    browser = tool.chromium.launch(channel="chrome")
-    page = browser.new_page(ignore_https_errors=True, extra_http_headers={"Authorization":"Basic " + b64encode(b"probe:lab-only").decode()}, viewport={"width":1440,"height":980})
-    page.on("response", lambda r: print(r.status, r.url))
-    page.goto("https://127.0.0.1/dashboard/", wait_until="domcontentloaded")
-    print(page.locator("body").inner_text()[:250])
-    page.get_by_text("websecure").first.wait_for()
-    page.wait_for_timeout(1000)
-    page.screenshot(path="dist/dashboard.png", full_page=True)
-    page.goto("https://127.0.0.1/dashboard/#/http/routers")
-    page.get_by_text("http-catchall").first.wait_for()
-    page.wait_for_timeout(1000)
-    page.screenshot(path="dist/routers.png", full_page=True)
-    browser.close()
-PY
+check redirect 301 http://127.0.0.1/dashboard/
+check anonymous 401 "$url"
+check wrong-password 401 -u "probe:$(openssl rand -hex 12)" "$url"
+check authenticated 200 -u "$auth" "$url"
+check unknown-host 404 -H 'Host: unknown.invalid' "$url"
+
+# Exercise the same proxy used by Traefik from the edge network namespace.
+edge=$(docker ps -q --filter label=com.docker.swarm.service.name=traefik_RP)
+for test in GET:/services:200 GET:/secrets:403 GET:/containers/json:403 POST:/_ping:403; do
+    IFS=: read -r method path expected <<< "$test"
+    status=$(docker run --rm --network "container:$edge" curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40 \
+        -sS -o /dev/null -w '%{http_code}' -X "$method" "http://docker-api:2375$path")
+    echo "Discovery proxy $method $path returned $status (expected $expected)"
+    [[ $status == "$expected" ]]
+done
+python3 scripts/capture.py

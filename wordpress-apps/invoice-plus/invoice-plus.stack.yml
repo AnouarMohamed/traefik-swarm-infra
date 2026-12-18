@@ -2,7 +2,12 @@ version: '3.8'
 
 services:
   wp:
-    image: ito/wordpress:latest
+    image: ${WORDPRESS_IMAGE:?set WORDPRESS_IMAGE to the verified image digest}
+    environment:
+      WORDPRESS_DB_PASSWORD_FILE: /run/secrets/wp-password
+    secrets:
+      - source: invoice-plus-db-password
+        target: wp-password
     env_file:
       - .env
     deploy:
@@ -10,7 +15,7 @@ services:
       labels:
          - "traefik.enable=true"
          - "traefik.http.routers.invoice-plus-wp.rule=Host(`invoice-plus.itorchestra.com`)"
-         - "traefik.http.services.invoice-plus-wp.loadbalancer.server.port=80"
+         - "traefik.http.services.invoice-plus-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.invoice-plus-wp.tls=true"
          - "traefik.http.routers.invoice-plus-wp.tls.certresolver=leresolver"
          - "traefik.http.routers.invoice-plus-wp.entrypoints=websecure"
@@ -30,4 +35,8 @@ networks:
   traefik-net:
     external: true
   mysql-net:
+    external: true
+
+secrets:
+  invoice-plus-db-password:
     external: true

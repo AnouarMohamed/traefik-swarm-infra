@@ -1,11 +1,7 @@
-- Run this tunnel:
+Development MySQL is only on the mysql-dev overlay.
+Use the protected phpMyAdmin route or an interactive client on the database node.
 
-ssh -L 3307:127.0.0.1:3307 -N restricted@itorchestra.com
+    docker --context CONTEXT ps --filter label=com.docker.swarm.service.name=mysql-dev_db
+    docker --context CONTEXT exec -it CONTAINER mysql -uroot -p
 
-- To add new publice key to this user:
-
-nano /home/restricted/.ssh/authorized_keys
-
-- Restart SSH Service:
-
-Restart SSH Service
+There is no TCP listener on host port 3307. Remove old SSH forwards.

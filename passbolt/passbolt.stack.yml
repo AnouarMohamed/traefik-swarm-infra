@@ -2,9 +2,15 @@ version: "3.9"
 
 services:
   passbolt-db:
-    image: mariadb:10.11
+    image: mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 90s
     environment:
-      MYSQL_RANDOM_ROOT_PASSWORD: "true"
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/PASSBOLT_ROOT_PASSWORD
       MYSQL_DATABASE_FILE: /run/secrets/PASSBOLT_DB_DATABASE
       MYSQL_USER_FILE: /run/secrets/PASSBOLT_DB_USER
       MYSQL_PASSWORD_FILE: /run/secrets/PASSBOLT_DB_PASSWORD
@@ -13,12 +19,19 @@ services:
     networks:
       - stack-net
     secrets:
+      - PASSBOLT_ROOT_PASSWORD
       - PASSBOLT_DB_DATABASE
       - PASSBOLT_DB_USER
       - PASSBOLT_DB_PASSWORD
 
   passbolt:
-    image: passbolt/passbolt:4.9.0-1-ce-non-root
+    image: passbolt/passbolt:5.19.0-1-ce-non-root@sha256:9b64b8b4e6bfb9757432f684e077458398da8a916aadda022f2c20a5631eb0e1
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',8080) ? 0 : 1);"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 90s
     depends_on:
       - passbolt-db
     environment:
@@ -74,4 +87,6 @@ secrets:
   PASSBOLT_DB_USER:
     external: true
   PASSBOLT_DB_DATABASE:
+    external: true
+  PASSBOLT_ROOT_PASSWORD:
     external: true

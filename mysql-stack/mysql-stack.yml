@@ -2,7 +2,13 @@ version: '3.8'
 
 services:
   db:
-    image: mysql:8.3
+    image: mysql:8.4.13.1@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 90s
     deploy:
       replicas: 1
     environment:
@@ -15,7 +21,13 @@ services:
       - MYSQL_PRIME_ROOT_PASSWORD
 
   phpmyadmin:
-    image: phpmyadmin/phpmyadmin:5.2.1
+    image: phpmyadmin:5.2.3-apache@sha256:d83e1d3f616cee67a335bcf51010e3c2f62ada3d0afc9a9f6b765873c75e126a
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',80) ? 0 : 1);"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
     deploy:
       replicas: 1
       labels:
@@ -24,7 +36,7 @@ services:
         - "traefik.http.services.phpmyadmin.loadbalancer.server.port=80"
         - "traefik.http.routers.phpmyadmin.tls=true"
         - "traefik.http.routers.phpmyadmin.tls.certresolver=leresolver"
-        - "traefik.http.routers.phpmyadmin.middlewares=authinfra"
+        - "traefik.http.routers.phpmyadmin.middlewares=infra-ratelimit,authinfra"
         - "traefik.http.routers.phpmyadmin.entrypoints=websecure"
     environment:
       PMA_HOST: db

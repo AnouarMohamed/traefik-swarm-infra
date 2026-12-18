@@ -1,37 +1,57 @@
-version: '3.1'
+version: '3.8'
 
 services:
   db:
-    image: mongo:7.0.11
+    image: mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok ? 0 : 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 45s
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/MOONGO_ROOT_PASSWORD
     networks:
       - mongo-db
-    ports:
-      - 27017:27017
     secrets:
       - MOONGO_ROOT_PASSWORD
     volumes:
       - mongo-db:/data/db
       - mongo-config:/data/configdb
-    
+
   mongo-express:
-    image: mongo-express
+    image: mongo-express:1.0.2-20-alpine3.19@sha256:1aae0077525133249133d42980ba23998712a1077e02ac0ac295b50a7a79d550
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(8081,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
     environment:
       ME_CONFIG_MONGODB_ENABLE_ADMIN: 'true'
       ME_CONFIG_MONGODB_SERVER: 'db'
       ME_CONFIG_MONGODB_PORT: 27017
       ME_CONFIG_MONGODB_ADMINUSERNAME: root
       ME_CONFIG_MONGODB_ADMINPASSWORD_FILE: /run/secrets/MOONGO_ROOT_PASSWORD
+      ME_CONFIG_MONGODB_URL: mongodb://db:27017
+      ME_CONFIG_BASICAUTH: 'true'
       ME_CONFIG_BASICAUTH_USERNAME: admin
       ME_CONFIG_BASICAUTH_PASSWORD_FILE: /run/secrets/MONGO_EXPRESS_PASSWORD
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export ME_CONFIG_SITE_SESSIONSECRET="$$(cat /run/secrets/MONGO_EXPRESS_SESSION)"
+        export ME_CONFIG_SITE_COOKIESECRET="$$(cat /run/secrets/MONGO_EXPRESS_COOKIE)"
+        exec /docker-entrypoint.sh mongo-express
     networks:
       - traefik-net
       - mongo-db
     secrets:
       - MOONGO_ROOT_PASSWORD
       - MONGO_EXPRESS_PASSWORD
+      - MONGO_EXPRESS_SESSION
+      - MONGO_EXPRESS_COOKIE
     deploy:
       replicas: 1
       labels:
@@ -40,9 +60,10 @@ services:
         - "traefik.http.services.mongo-express.loadbalancer.server.port=8081"
         - "traefik.http.routers.mongo-express.tls=true"
         - "traefik.http.routers.mongo-express.tls.certresolver=leresolver"
-        - "traefik.http.routers.mongo-express.middlewares=infra-ratelimit"
+        - "traefik.http.routers.mongo-express.middlewares=mongo-admin,infra-ratelimit"
+        - "traefik.http.middlewares.mongo-admin.ipallowlist.sourcerange=${MONGO_ADMIN_CIDRS:?set trusted admin source CIDRs}"
         - "traefik.http.routers.mongo-express.entrypoints=websecure"
-   
+
 volumes:
   mongo-db:
     external: true
@@ -59,4 +80,8 @@ secrets:
   MOONGO_ROOT_PASSWORD:
     external: true
   MONGO_EXPRESS_PASSWORD:
+    external: true
+  MONGO_EXPRESS_SESSION:
+    external: true
+  MONGO_EXPRESS_COOKIE:
     external: true

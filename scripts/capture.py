@@ -1,0 +1,39 @@
+"""Capture the real Traefik dashboard and HTTP router table on a disposable runner."""
+
+import os
+from base64 import b64encode
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+def capture_edge(browser):
+    password = (Path(os.environ["RUNNER_TEMP"]) / "dashboard-pass").read_text().strip()
+    token = b64encode(f"probe:{password}".encode()).decode()
+    page = browser.new_page(ignore_https_errors=True, viewport={"width": 1160, "height": 780},
+                            device_scale_factor=1.5)
+
+    def local_only(route):
+        if route.request.url.startswith("https://127.0.0.1/"):
+            route.continue_(headers={**route.request.headers, "Authorization": f"Basic {token}"})
+        else:
+            route.abort()
+
+    page.route("**/*", local_only)
+    page.goto("https://127.0.0.1/dashboard/", wait_until="domcontentloaded")
+    page.get_by_text("websecure").first.wait_for()
+    page.evaluate("document.fonts.ready")
+    page.screenshot(path="dist/dashboard.png", animations="disabled")
+    page.goto("https://127.0.0.1/dashboard/#/http/routers")
+    page.get_by_text("http-catchall").first.wait_for()
+    page.get_by_text("api@internal").first.wait_for()
+    page.screenshot(path="dist/routers.png", animations="disabled",
+                    clip={"x": 0, "y": 0, "width": 1160, "height": 460})
+    page.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as tool:
+        browser = tool.chromium.launch(channel="chrome")
+        capture_edge(browser)
+        browser.close()

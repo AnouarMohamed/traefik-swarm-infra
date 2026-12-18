@@ -1,46 +1,34 @@
-version: '3.8'
+version: "3.8"
 
 services:
   superset:
-    image: ito/superset:latest
-    environment:
-      - TALISMAN_ENABLED=False
+    image: ${SUPERSET_IMAGE:?set SUPERSET_IMAGE to the verified image digest}
+    secrets:
+      - source: runtime-key
+        target: superset-key
     deploy:
       replicas: 1
       labels:
         - "traefik.enable=true"
         - "traefik.http.routers.superset.rule=Host(`bi.itorchestra.com`)"
-        - "traefik.http.middlewares.biHeader.headers.customrequestheaders.Cross-Origin-Resource-Policy=cross-origin"
-        - "traefik.http.middlewares.biHeader.headers.customresponseheaders.Cross-Origin-Resource-Policy=cross-origin"
-
-        - "traefik.http.middlewares.biHeader.headers.accesscontrolallowmethods=GET,OPTIONS,PUT,POST,PATCH,DELETE"
-        - "traefik.http.middlewares.biHeader.headers.accessControlAllowOriginList=*"
-        - "traefik.http.middlewares.biHeader.headers.accessControlAllowHeaders=*"
-        - "traefik.http.middlewares.biHeader.headers.accesscontrolmaxage=100"
-        - "traefik.http.middlewares.biHeader.headers.addvaryheader=true"
-        - "traefik.http.routers.superset.middlewares=biHeader"
-
+        - "traefik.http.routers.superset.middlewares=infra-ratelimit,infra-compress"
         - "traefik.http.services.superset.loadbalancer.server.port=8088"
         - "traefik.http.routers.superset.tls=true"
         - "traefik.http.routers.superset.tls.certresolver=leresolver"
         - "traefik.http.routers.superset.entrypoints=websecure"
-    networks:
-      - traefik-net
-      - mysql-net
-      - mysql-dev
+    networks: [traefik-net, mysql-net]
     volumes:
       - superset-vol:/app/superset_home
 
-
+secrets:
+  runtime-key:
+    external: true
+    name: ${SUPERSET_KEY_SECRET:-superset-key-v1}
 volumes:
   superset-vol:
     external: true
-
-
 networks:
   traefik-net:
     external: true
   mysql-net:
-    external: true
-  mysql-dev:
     external: true

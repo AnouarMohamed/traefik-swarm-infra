@@ -1,0 +1,110 @@
+package main
+
+import rego.v1
+
+# Input is normalized by docker stack config (long syntax, interpolated values).
+deny contains "expected a rendered Docker Swarm stack" if {
+    not is_object(input.services)
+}
+
+deny contains sprintf("%s: use an immutable image digest", [name]) if {
+    some name, service in input.services
+    not regex.match(`^[^@]+@sha256:[0-9a-f]{64}$`, object.get(service, "image", ""))
+}
+
+edge_port(name, service, port) if {
+    name == "RP"
+    startswith(service.image, "traefik:")
+    port.published in {80, 443}
+    port.target == port.published
+    port.protocol == "tcp"
+}
+
+deny contains sprintf("%s: publishing port %v outside the edge is forbidden", [name, port.target]) if {
+    some name, service in input.services
+    some port in service.ports
+    not edge_port(name, service, port)
+}
+
+socket_allowed(name, service, mount) if {
+    name == "docker-api"
+    startswith(service.image, "haproxy:")
+    mount.read_only
+    service.read_only
+    object.keys(service.networks) == {"discovery"}
+    input.networks.discovery.internal
+    "node.role == manager" in service.deploy.placement.constraints
+}
+
+socket_allowed(name, service, mount) if {
+    name == "agent"
+    startswith(service.image, "portainer/agent:")
+    mount.target == "/var/run/docker.sock"
+    object.keys(service.networks) == {"agent_network"}
+    input.networks.agent_network.internal
+    "node.labels.portainer_agent == true" in service.deploy.placement.constraints
+}
+
+deny contains sprintf("%s: unauthorized Docker socket mount", [name]) if {
+    some name, service in input.services
+    some mount in service.volumes
+    endswith(mount.source, "/docker.sock")
+    not socket_allowed(name, service, mount)
+}
+
+deny contains sprintf("%s: use a secret file for %s", [name, key]) if {
+    some name, service in input.services
+    some key, _ in service.environment
+    regex.match(`(?i)(PASSWORD|SECRET_KEY|TOKEN|PRIVATE_KEY)$`, key)
+}
+
+deny contains sprintf("%s: database cannot join the edge network", [name]) if {
+    some name, service in input.services
+    regex.match(`^(mysql|mongo|mariadb)[:@]`, service.image)
+    "traefik-net" in object.keys(service.networks)
+}
+
+valid_router(labels, prefix) if {
+    labels[concat("", [prefix, ".entrypoints"])] == "websecure"
+    labels[concat("", [prefix, ".tls"])] == "true"
+    labels[concat("", [prefix, ".tls.certresolver"])] == "leresolver"
+}
+
+valid_router(labels, prefix) if {
+    prefix == "traefik.http.routers.http-catchall"
+    labels["traefik.http.routers.http-catchall.entrypoints"] == "web"
+    labels["traefik.http.routers.http-catchall.middlewares"] == "redirect-to-https"
+    labels["traefik.http.routers.http-catchall.service"] == "noop@internal"
+    labels["traefik.http.middlewares.redirect-to-https.redirectscheme.scheme"] == "https"
+}
+
+deny contains sprintf("%s: %s requires websecure and TLS", [name, prefix]) if {
+    some name, service in input.services
+    labels := service.deploy.labels
+    some k, _ in labels
+    startswith(k, "traefik.http.routers.")
+    endswith(k, ".rule")
+    prefix := trim_suffix(k, ".rule")
+    not valid_router(labels, prefix)
+}
+
+required := {"traefik": "authinfra", "jenkins": "authinfra", "phpmyadmin": "authinfra",
+             "phpmyadmin-dev": "authinfra", "portainer": "portainer-admin", "mongo-express": "mongo-admin"}
+
+deny contains sprintf("%s: missing %s middleware", [router, control]) if {
+    some _, service in input.services
+    labels := service.deploy.labels
+    some router, control in required
+    prefix := sprintf("traefik.http.routers.%s", [router])
+    labels[concat("", [prefix, ".rule"])]
+    chain := split(object.get(labels, concat("", [prefix, ".middlewares"]), ""), ",")
+    not control in chain
+}
+
+deny contains sprintf("%s: refuse unrestricted administrator network", [name]) if {
+    some name, service in input.services
+    some label, ranges in service.deploy.labels
+    endswith(lower(label), ".ipallowlist.sourcerange")
+    some cidr in split(ranges, ",")
+    endswith(trim_space(cidr), "/0")
+}

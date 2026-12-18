@@ -2,7 +2,12 @@ version: '3.8'
 
 services:
   wp:
-    image: ito/wordpress:latest
+    image: ${WORDPRESS_IMAGE:?set WORDPRESS_IMAGE to the verified image digest}
+    environment:
+      WORDPRESS_DB_PASSWORD_FILE: /run/secrets/wp-password
+    secrets:
+      - source: awka-wp-db-password
+        target: wp-password
     env_file:
       - .env
     deploy:
@@ -10,7 +15,7 @@ services:
       labels:
          - "traefik.enable=true"
          - "traefik.http.routers.awka-wp.rule=Host(`awka-wp.itorchestra.com`)"
-         - "traefik.http.services.awka-wp.loadbalancer.server.port=80"
+         - "traefik.http.services.awka-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.awka-wp.tls=true"
          - "traefik.http.routers.awka-wp.tls.certresolver=leresolver"
          - "traefik.http.routers.awka-wp.entrypoints=websecure"
@@ -29,4 +34,8 @@ networks:
   traefik-net:
     external: true
   mysql-net:
+    external: true
+
+secrets:
+  awka-wp-db-password:
     external: true

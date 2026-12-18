@@ -2,14 +2,15 @@ version: "3.8"
 
 services:
   glpi:
-    image: elestio/glpi:latest
-    restart: always
-        # ports:
-        #     - "172.17.0.1:22571:80"
+    image: elestio/glpi:11.0.14@sha256:438253cc6ddde1fb67397fd9447716ee935e375356a0ea0ac0d2888534a0298f
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',80) ? 0 : 1);"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
     volumes:
       - glpi-vol:/var/www/html/glpi
-    # environment:
-    #   - TIMEZONE=Europe/Berlin
     deploy:
       replicas: 1
       labels:
@@ -32,5 +33,3 @@ networks:
     external: true
   mysql-net:
     external: true
-
-

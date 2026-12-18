@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build a reproducible source release from selected project files."""
 
-import gzip
 import hashlib
 import io
 import json
@@ -16,10 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIRS = {
     "cleanup", "docs", "glpi", "jenkins", "mongo", "mysql-dev",
     "mysql-stack", "passbolt", "portainer", "runbooks", "scripts",
-    "superset", "traefik", "wordpress-apps",
+    "superset", "traefik", "wordpress-apps", "policy", "monitoring",
 }
-SOURCE_NAMES = {"README", "README.md", "dockerfile", "Dockerfile", "sample.env"}
-SOURCE_SUFFIXES = {".md", ".yml", ".yaml", ".sh", ".py", ".ini", ".mmd"}
+SOURCE_NAMES = {"README", "README.md", "dockerfile", "Dockerfile", "sample.env", ".dockerignore", "SHA256SUMS"}
+SOURCE_SUFFIXES = {".md", ".yml", ".yaml", ".sh", ".py", ".ini", ".mmd", ".cfg", ".rego", ".alloy", ".json"}
 
 
 def git(*args):
@@ -32,13 +31,15 @@ def selected_files():
         if not raw:
             continue
         path = Path(raw.decode())
-        if path.name == ".env.example" or path == Path("README.md"):
+        if path.parts[:2] == ("docs", "evidence") and path.suffix in {".png", ".log", ".txt"}:
+            pass
+        elif path.name == ".env.example" or path == Path("README.md"):
             pass
         elif path.parts[0] not in SOURCE_DIRS:
             continue
         elif path.name not in SOURCE_NAMES and path.suffix not in SOURCE_SUFFIXES:
             continue
-        if any(part.startswith(".") for part in path.parts) and path.name != ".env.example":
+        if any(part.startswith(".") for part in path.parts) and path.name not in {".env.example", ".dockerignore"}:
             continue
         paths.append(path)
     return sorted(paths, key=str)
@@ -64,15 +65,17 @@ def main():
     archive_path = output / f"{prefix}.tar.gz"
     timestamp = int(git("show", "-s", "--format=%ct", "HEAD").strip())
     entries = []
-    with archive_path.open("wb") as target:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=target, mtime=0) as compressed:
-            with tarfile.open(fileobj=compressed, mode="w") as archive:
-                for path in selected_files():
-                    data = git("show", f"HEAD:{path.as_posix()}")
-                    add_bytes(archive, f"{prefix}/{path.as_posix()}", data, timestamp)
-                    entries.append({"path": path.as_posix(), "sha256": hashlib.sha256(data).hexdigest()})
-                manifest = {"version": version, "commit": git("rev-parse", "HEAD").decode().strip(), "files": entries}
-                add_bytes(archive, f"{prefix}/MANIFEST.json", (json.dumps(manifest, indent=2) + "\n").encode(), timestamp)
+    # GNU gzip -n omits the original name and time. Use a fixed compression
+    # level so Python's changing gzip defaults cannot change the archive.
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for path in selected_files():
+            data = git("show", f"HEAD:{path.as_posix()}")
+            add_bytes(archive, f"{prefix}/{path.as_posix()}", data, timestamp)
+            entries.append({"path": path.as_posix(), "sha256": hashlib.sha256(data).hexdigest()})
+        manifest = {"version": version, "commit": git("rev-parse", "HEAD").decode().strip(), "files": entries}
+        add_bytes(archive, f"{prefix}/MANIFEST.json", (json.dumps(manifest, indent=2) + "\n").encode(), timestamp)
+    archive_path.write_bytes(subprocess.check_output(["gzip", "-n", "-9"], input=stream.getvalue()))
     digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
     (output / "SHA256SUMS").write_text(f"{digest}  {archive_path.name}\n")
     print(f"Created {archive_path} ({len(entries)} source files)")
