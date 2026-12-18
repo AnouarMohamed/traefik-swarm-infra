@@ -77,18 +77,21 @@ def exercise():
     # Requests stay on the loopback interface of this fresh runner.
     ctx = ssl._create_unverified_context()
     generated = 0
-    for i in range(40):
-        signed_in = i % 3 == 0
-        request = Request("https://127.0.0.1/dashboard/", headers=auth("probe", PROBE) if signed_in else {})
-        try:
-            with urlopen(request, context=ctx, timeout=5) as response:
-                status = response.status
-        except HTTPError as error:
-            status = error.code
-        if status != (200 if signed_in else 401):
-            raise RuntimeError(f"unexpected dashboard response {status}")
-        generated += int(status == 401)
-        time.sleep(0.5)
+    # Establish normal activity, exercise the alert, then restore normal traffic.
+    for count, pause, challenge_every in [(16, 1.0, 0), (52, 0.5, 2), (16, 1.0, 0)]:
+        for i in range(count):
+            anonymous = challenge_every and i % challenge_every == 0
+            request = Request("https://127.0.0.1/dashboard/",
+                              headers={} if anonymous else auth("probe", PROBE))
+            try:
+                with urlopen(request, context=ctx, timeout=5) as response:
+                    status = response.status
+            except HTTPError as error:
+                status = error.code
+            if status != (401 if anonymous else 200):
+                raise RuntimeError(f"unexpected dashboard response {status}")
+            generated += int(status == 401)
+            time.sleep(pause)
     return generated
 
 
@@ -101,7 +104,7 @@ def screenshots():
             raise RuntimeError(f"Grafana login returned {login.status}")
         for uid, label, name in [("swarm-edge", "HTTPS throughput", "grafana"),
                                   ("swarm-access", "HTTP 401", "loki")]:
-            page.goto(f"{GRAFANA}/d/{uid}/swarm?from=now-2m&to=now&kiosk&theme=dark",
+            page.goto(f"{GRAFANA}/d/{uid}/swarm?from=now-1m&to=now&kiosk&theme=dark",
                       wait_until="domcontentloaded")
             page.get_by_text(label, exact=False).first.wait_for()
             page.wait_for_timeout(3000)
@@ -111,8 +114,10 @@ def screenshots():
             page.screenshot(path=f"dist/{name}.png", animations="disabled", full_page=True)
         page.goto(AM + "/#/alerts", wait_until="domcontentloaded")
         page.get_by_text("TraefikAuthFailures", exact=False).first.wait_for()
+        page.get_by_text("Info", exact=True).first.click()
+        page.get_by_text("More than 15 HTTPS", exact=False).first.wait_for()
         page.screenshot(path="dist/alertmanager.png", animations="disabled",
-                        clip={"x": 0, "y": 0, "width": 1200, "height": 560})
+                        clip={"x": 0, "y": 0, "width": 1200, "height": 700})
         browser.close()
 
 

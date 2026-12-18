@@ -46,6 +46,6 @@ Open [Grafana](http://127.0.0.1:3000/d/swarm-edge/swarm), [access logs](http://1
 
 The [rules](../monitoring/prometheus/alerts.yml) alert on edge or exporter loss, 401 bursts and certificate expiry within 14 days. The [local receiver](../monitoring/alertmanager.yml) records alerts without external delivery. Configure an operator-owned route before depending on it for paging.
 
-The [lab test](../scripts/monitoring.py) makes 40 requests against a temporary localhost dashboard. It verifies real response codes, queries the Prometheus and Loki APIs, requires an active alert and only then takes browser screenshots. [See the evidence](evidence/README.md).
+The [lab test](../scripts/monitoring.py) makes 84 requests in three phases (normal, mixed, normal) against a temporary localhost dashboard. It verifies real response codes, queries the Prometheus and Loki APIs, requires an active alert and only then takes browser screenshots. [See the evidence](evidence/README.md).
 
 Prometheus uses a seven-day or 2 GB limit. Loki uses seven days of retention on a local volume. Rotate the source access log separately and monitor volume usage. Preserve the data volumes when stopping the profile with `docker compose -f monitoring/compose.yml down`.
