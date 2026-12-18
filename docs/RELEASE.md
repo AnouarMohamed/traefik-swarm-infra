@@ -1,27 +1,51 @@
-# Releases
+# Release verification
 
-This infrastructure repository is distributed as a source archive. It does not build or publish the third-party container images referenced by the stacks.
+[GitHub Releases](https://github.com/AnouarMohamed/traefik-swarm-infra/releases) contains the template archive, logs, live captures and checksums. Releases from v0.4.0 also include SPDX inventories, Trivy JSON reports, immutable image references and Sigstore verification bundles.
 
-The archive contains selected templates, scripts, and documentation from the checkout. It excludes local `.env` files, runtime state, keys, and the `dist/` folder. Each archive contains a `MANIFEST.json` with per-file SHA-256 hashes; the release also includes `SHA256SUMS` for the archive.
+## Verify a download
 
-## Local package
-
-From a clean checkout, run:
+Use a trusted copy of [the verifier](../scripts/verify-release.sh) and Cosign 3. Run the following from a checkout, changing the version to the tag under review.
 
 ```bash
-python3 scripts/package_release.py v0.1.0
-cd dist && sha256sum -c SHA256SUMS
+version=v0.4.0
+repo=AnouarMohamed/traefik-swarm-infra
+mkdir -p "dist/$version"
+gh release download "$version" --repo "$repo" --dir "dist/$version"
+(
+  cd "dist/$version"
+  ../../scripts/verify-release.sh "$version"
+)
 ```
 
-The package reads files directly from the HEAD commit. Local edits and untracked files are excluded.
+The verifier validates the signed checksum list against GitHub's OIDC issuer and the exact workflow path and tag. It then checks every listed file with SHA-256. This binds the archive, image digests, SBOMs, screenshots, and logs to the same release. Earlier tags have checksums only.
 
-## GitHub release
-
-After merging the desired changes to `main`, create and push a semantic version tag. The release workflow checks shell syntax, builds the source archive, verifies its checksum, and attaches both files to a GitHub Release.
+To verify the registry signatures as well, pass `--images` to the verifier. Authenticate to GHCR with a read-only credential if required. Pull by the verified digest, never by a floating tag. For example, after verifying the release in the directory above:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+export TRAEFIK_IMAGE="$(cat "dist/$version/edge.digest.txt")"
+export WORDPRESS_IMAGE="$(cat "dist/$version/wordpress.digest.txt")"
+export SUPERSET_IMAGE="$(cat "dist/$version/superset.digest.txt")"
+docker pull "$TRAEFIK_IMAGE"
 ```
 
-Tag only a reviewed commit. The release archive is a reference template; deploying it still requires site-specific domains, Docker secrets, volumes, networks, and a security review.
+The images target Linux amd64. Each container was built from a restricted build context. The build job checks that each runtime is non-root and healthy, saves the image, generates a Syft SPDX inventory and scans it with Trivy. A fixable critical finding fails the job. High findings and critical vulnerabilities with no available fix still require review. To inspect the results:
+
+```bash
+jq -r '.Results[]?.Vulnerabilities[]? | [.Severity,.VulnerabilityID,.PkgName,.FixedVersion] | @tsv' dist/"$version"/*.trivy.json
+```
+
+## Publish a new version
+
+1. Choose a clean commit on `main` that passed the [workflow](../.github/workflows/release.yml). Review the stack changes and the security reports.
+2. Create a new `vMAJOR.MINOR.PATCH` Git tag on that commit and push the tag. Never move a published tag.
+3. Tag jobs build and test every image before granting a separate job package write and OIDC permissions. The publisher checks the loaded image ID, pushes to GHCR, pulls the registry digest, checks the ID again and signs the immutable reference. It immediately verifies the workflow identity on the signature.
+4. The release job packages the same commit, signs the checksums and publishes the assets after verification. Check the release using the procedure above. Copy the unmodified captures and matching results into [the evidence gallery](evidence/README.md) in a follow-up commit so the evidence points to the exact tested tag.
+
+## Local archive
+
+```bash
+python3 scripts/package_release.py v0.4.0
+(cd dist && sha256sum --check SHA256SUMS)
+```
+
+The packager uses Git, Python 3 and GNU gzip. It selects committed files from HEAD, normalizes the timestamp and file modes, and writes a per-file SHA-256 list into `MANIFEST.json`. Untracked files and local edits are excluded. Local archives are unsigned. The tarball includes the reference configuration and prior evidence. Actual deployments still need operator-provided domains, networks, volumes and runtime secrets.

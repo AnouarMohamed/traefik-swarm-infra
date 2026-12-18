@@ -7,6 +7,7 @@ RUN mkdir -p /out/etc/ssl/certs /out/letsencrypt /out/var/log/traefik \
     && chmod 0700 /out/letsencrypt
 
 FROM scratch
+COPY LICENSE.traefik.md /licenses/traefik.md
 COPY --from=upstream /out/ /
 USER 65532:65532
 HEALTHCHECK --interval=5s --timeout=3s --start-period=10s --retries=3 \
