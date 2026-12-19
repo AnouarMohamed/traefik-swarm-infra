@@ -19,6 +19,10 @@ services:
       timeout: 3s
       retries: 3
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       placement:
         constraints: [node.role == manager]
 
@@ -54,8 +58,14 @@ services:
     read_only: true
     cap_drop: [ALL]
     ports:
-      - "80:8080"
-      - "443:8443"
+      - target: 8080
+        published: 80
+        protocol: tcp
+        mode: host
+      - target: 8443
+        published: 443
+        protocol: tcp
+        mode: host
     networks: [traefik-net, discovery, telemetry]
     volumes:
       - letsencrypt:/letsencrypt
@@ -66,6 +76,10 @@ services:
         uid: "65532"
         mode: 0400
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       replicas: 1
       placement:
         constraints: [node.role == manager]
@@ -75,7 +89,7 @@ services:
         monitor: 30s
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.traefik.rule=Host(`${TRAEFIK_HOST:-traefik.itorchestra.com}`)"
+        - "traefik.http.routers.traefik.rule=Host(`${TRAEFIK_HOST:?set TRAEFIK_HOST}`)"
         - "traefik.http.routers.traefik.service=api@internal"
         - "traefik.http.services.traefik.loadbalancer.server.port=8080"
         - "traefik.http.routers.traefik.tls=true"

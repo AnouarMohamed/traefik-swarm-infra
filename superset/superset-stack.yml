@@ -7,10 +7,14 @@ services:
       - source: runtime-key
         target: superset-key
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2048M
       replicas: 1
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.superset.rule=Host(`bi.itorchestra.com`)"
+        - "traefik.http.routers.superset.rule=Host(`bi.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.routers.superset.middlewares=infra-ratelimit,infra-compress"
         - "traefik.http.services.superset.loadbalancer.server.port=8088"
         - "traefik.http.routers.superset.tls=true"

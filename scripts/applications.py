@@ -40,7 +40,7 @@ def deploy(name, source, env=None):
     # public domain and remove ACME from temporary copies for this lab.
     folder = TEMP / "stacks" / name
     folder.mkdir(parents=True, exist_ok=True)
-    content = Path(source).read_text().replace(".itorchestra.com", ".swarm.test")
+    content = Path(source).read_text().replace("${BASE_DOMAIN:?set BASE_DOMAIN}", "swarm.test")
     content = re.sub(r"^.*\.tls\.certresolver=.*$", "", content, flags=re.M)
     if ".swarm.test" not in content or "itorchestra.com" in content:
         raise RuntimeError(f"Unexpected domain in {source}")
@@ -180,7 +180,7 @@ def main():
     require_job_swarm()
     admin = "probe:" + (TEMP / "dashboard-pass").read_text().strip()
     os.environ.update(WORDPRESS_IMAGE="ito/wordpress:ci", SUPERSET_IMAGE="ito/superset:ci",
-                      MONGO_ADMIN_CIDRS="192.0.2.1/32", PORTAINER_ADMIN_CIDRS="192.0.2.1/32")
+                      MONGO_ROOT_SECRET="MONGO_ROOT_PASSWORD", MONGO_ADMIN_CIDRS="192.0.2.1/32", PORTAINER_ADMIN_CIDRS="192.0.2.1/32")
     node = docker("info", "--format", "{{.Swarm.NodeID}}")
     docker("node", "update", "--label-add", "portainer_agent=true", node)
     for name in ["mysql-net", "mysql-dev", "mongo-db"]:
@@ -188,7 +188,7 @@ def main():
     for name in ["mysql-vol", "mysql-dev", "mongo-db", "mongo-config", "jenkins-home", "superset-vol"]:
         docker("volume", "create", name)
     for name in ["MYSQL_PRIME_ROOT_PASSWORD", "MYSQL_DEV_ROOT_PASSWORD", "superset-key-v1",
-                 "PASSBOLT_ROOT_PASSWORD", "PASSBOLT_DB_PASSWORD", "MOONGO_ROOT_PASSWORD",
+                 "PASSBOLT_ROOT_PASSWORD", "PASSBOLT_DB_PASSWORD", "MONGO_ROOT_PASSWORD",
                  "MONGO_EXPRESS_SESSION", "MONGO_EXPRESS_COOKIE"]:
         secret(name)
     secret("PASSBOLT_DB_USER", "passlab")
@@ -202,9 +202,8 @@ def main():
         wait(f"{host} denies out-of-range clients", lambda: probe(host)[0] == 403, 180)
         print(f"PASS  {host}.swarm.test  403 outside administrator CIDR", flush=True)
 
-    # Only for a disposable lab. The ingress mesh may rewrite the source IP.
-    subnet = docker("network", "inspect", "ingress", "--format", "{{(index .IPAM.Config 0).Subnet}}")
-    allowed = f"127.0.0.1/32,{subnet}"
+    # Host publication preserves the loopback source without trusting the mesh.
+    allowed = "127.0.0.1/32"
     os.environ.update(MONGO_ADMIN_CIDRS=allowed, PORTAINER_ADMIN_CIDRS=allowed)
     for name in ["portainer", "mongo"]:
         deploy(name, SERVICES[name])

@@ -37,7 +37,7 @@ Tradeoff:
 - the dashboard becomes important for debugging.
 - audit is harder than a central Nginx route file.
 
-Status: accepted for phase one, later evolved to Nginx.
+Status: accepted for this Traefik reference. The separate Nginx project describes a historical migration and does not replace this implementation.
 
 ## ADR-003: Set `exposedByDefault=false`
 

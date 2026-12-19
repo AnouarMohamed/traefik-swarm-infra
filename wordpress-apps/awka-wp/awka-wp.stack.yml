@@ -11,14 +11,19 @@ services:
     env_file:
       - .env
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
       replicas: 1
       labels:
          - "traefik.enable=true"
-         - "traefik.http.routers.awka-wp.rule=Host(`awka-wp.itorchestra.com`)"
+         - "traefik.http.routers.awka-wp.rule=Host(`awka-wp.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.awka-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.awka-wp.tls=true"
          - "traefik.http.routers.awka-wp.tls.certresolver=leresolver"
          - "traefik.http.routers.awka-wp.entrypoints=websecure"
+         - "traefik.http.routers.awka-wp.middlewares=infra-ratelimit"
     volumes:
          - awka-wp:/var/www/html
     networks:

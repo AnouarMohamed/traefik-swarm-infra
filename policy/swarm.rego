@@ -61,7 +61,7 @@ deny contains sprintf("%s: unauthorized Docker socket mount", [name]) if {
 deny contains sprintf("%s: use a secret file for %s", [name, key]) if {
     some name, service in input.services
     some key, _ in service.environment
-    regex.match(`(?i)(PASSWORD|SECRET_KEY|TOKEN|PRIVATE_KEY)$`, key)
+    regex.match(`(?i)(PASSWORD|PASS|PWD|SECRET|SECRET_KEY|TOKEN|API_KEY|PRIVATE_KEY)$`, key)
 }
 
 deny contains sprintf("%s: database cannot join the edge network", [name]) if {
@@ -157,4 +157,45 @@ metrics_only(labels, key) if {
     labels["traefik.http.routers.metrics.entrypoints"] == "metrics"
     labels["traefik.http.routers.metrics.middlewares"] == "scrapers"
     labels["traefik.http.middlewares.scrapers.ipallowlist.sourcerange"] == "172.30.254.0/24"
+}
+
+# Apply controls to exposed services independently of the router's chosen name.
+deny contains sprintf("%s: exposed router %s requires rate limiting", [name, prefix]) if {
+    some name, service in input.services
+    labels := service.deploy.labels
+    some key, _ in labels
+    startswith(key, "traefik.http.routers.")
+    endswith(key, ".rule")
+    prefix := trim_suffix(key, ".rule")
+    labels[concat("", [prefix, ".entrypoints"])] == "websecure"
+    chain := split(object.get(labels, concat("", [prefix, ".middlewares"]), ""), ",")
+    not "infra-ratelimit" in chain
+}
+
+deny contains sprintf("%s: administrative route requires authinfra", [name]) if {
+    some name, service in input.services
+    regex.match(`(^|/)(jenkins|phpmyadmin)(/|:|@)`, service.image)
+    labels := service.deploy.labels
+    some key, _ in labels
+    startswith(key, "traefik.http.routers.")
+    endswith(key, ".rule")
+    prefix := trim_suffix(key, ".rule")
+    chain := split(object.get(labels, concat("", [prefix, ".middlewares"]), ""), ",")
+    not "authinfra" in chain
+}
+
+deny contains sprintf("%s: set positive CPU and memory limits", [name]) if {
+    some name, service in input.services
+    not bounded(service)
+}
+
+bounded(service) if {
+    to_number(service.deploy.resources.limits.cpus) > 0
+    value := service.deploy.resources.limits.memory
+    regex.match(`^[1-9][0-9]*([kKmMgG][bB]?)?$`, sprintf("%v", [value]))
+}
+
+deny contains "RP: publish edge ports in host mode" if {
+    some port in input.services.RP.ports
+    object.get(port, "mode", "ingress") != "host"
 }

@@ -4,7 +4,7 @@ This repository runs six WordPress sites, MySQL, MongoDB, Superset, Passbolt, GL
 
 [Evidence gallery](docs/evidence/README.md) · [Workflow runs](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/workflows/release.yml) · [Release downloads](https://github.com/AnouarMohamed/traefik-swarm-infra/releases) · [Verification guide](docs/RELEASE.md) · [Architecture](docs/ARCHITECTURE.md)
 
-## Live deployment
+## Verified CI deployment
 
 The [v1.0.0 release job](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50385329516) deployed **15 stacks and 21 services** on a disposable Swarm. Traefik served **15 HTTPS routes**. The dashboard also counts the redirect, ping and metrics routers. Click any screenshot to view it at full resolution.
 

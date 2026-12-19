@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+export BASE_DOMAIN=example.invalid
 export LETSENCRYPT_EMAIL=ci@example.invalid TRAEFIK_HOST=edge.example.invalid
 export PORTAINER_ADMIN_CIDRS=192.0.2.4/32 MONGO_ADMIN_CIDRS=192.0.2.4/32
 # Stand-ins for locally built images until a release digest is selected.

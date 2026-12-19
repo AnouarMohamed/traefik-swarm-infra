@@ -8,6 +8,10 @@ services:
     networks:
       - agent_network
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       mode: global
       placement:
         constraints: [node.platform.os == linux, node.labels.portainer_agent == true]
@@ -22,10 +26,14 @@ services:
       - agent_network
       - traefik-net
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       labels:
         - "traefik.enable=true"
 
-        - "traefik.http.routers.portainer.rule=Host(`por.itorchestra.com`)"
+        - "traefik.http.routers.portainer.rule=Host(`por.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.services.portainer.loadbalancer.server.port=9000"
         - "traefik.http.routers.portainer.tls=true"
         - "traefik.http.routers.portainer.tls.certresolver=leresolver"

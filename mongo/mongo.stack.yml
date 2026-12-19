@@ -11,14 +11,20 @@ services:
       start_period: 45s
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/MOONGO_ROOT_PASSWORD
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/MONGO_ROOT_PASSWORD
     networks:
       - mongo-db
     secrets:
-      - MOONGO_ROOT_PASSWORD
+      - MONGO_ROOT_PASSWORD
     volumes:
       - mongo-db:/data/db
       - mongo-config:/data/configdb
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
 
   mongo-express:
     image: mongo-express:1.0.2-20-alpine3.19@sha256:1aae0077525133249133d42980ba23998712a1077e02ac0ac295b50a7a79d550
@@ -33,7 +39,7 @@ services:
       ME_CONFIG_MONGODB_SERVER: 'db'
       ME_CONFIG_MONGODB_PORT: 27017
       ME_CONFIG_MONGODB_ADMINUSERNAME: root
-      ME_CONFIG_MONGODB_ADMINPASSWORD_FILE: /run/secrets/MOONGO_ROOT_PASSWORD
+      ME_CONFIG_MONGODB_ADMINPASSWORD_FILE: /run/secrets/MONGO_ROOT_PASSWORD
       ME_CONFIG_MONGODB_URL: mongodb://db:27017
       ME_CONFIG_BASICAUTH: 'true'
       ME_CONFIG_BASICAUTH_USERNAME: admin
@@ -48,15 +54,19 @@ services:
       - traefik-net
       - mongo-db
     secrets:
-      - MOONGO_ROOT_PASSWORD
+      - MONGO_ROOT_PASSWORD
       - MONGO_EXPRESS_PASSWORD
       - MONGO_EXPRESS_SESSION
       - MONGO_EXPRESS_COOKIE
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       replicas: 1
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.mongo-express.rule=Host(`mongo-panel.itorchestra.com`)"
+        - "traefik.http.routers.mongo-express.rule=Host(`mongo-panel.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.services.mongo-express.loadbalancer.server.port=8081"
         - "traefik.http.routers.mongo-express.tls=true"
         - "traefik.http.routers.mongo-express.tls.certresolver=leresolver"
@@ -77,8 +87,9 @@ networks:
     external: true
 
 secrets:
-  MOONGO_ROOT_PASSWORD:
+  MONGO_ROOT_PASSWORD:
     external: true
+    name: ${MONGO_ROOT_SECRET:-MOONGO_ROOT_PASSWORD}
   MONGO_EXPRESS_PASSWORD:
     external: true
   MONGO_EXPRESS_SESSION:

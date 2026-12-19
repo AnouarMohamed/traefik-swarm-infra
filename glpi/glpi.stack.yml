@@ -12,10 +12,14 @@ services:
     volumes:
       - glpi-vol:/var/www/html/glpi
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
       replicas: 1
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.glpi.rule=Host(`glpi.itorchestra.com`)"
+        - "traefik.http.routers.glpi.rule=Host(`glpi.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.routers.glpi.tls=true"
         - "traefik.http.routers.glpi.tls.certresolver=leresolver"
         - "traefik.http.routers.glpi.entrypoints=websecure"

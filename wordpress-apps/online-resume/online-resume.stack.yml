@@ -11,14 +11,19 @@ services:
     env_file:
       - .env
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
       replicas: 1
       labels:
          - "traefik.enable=true"
-         - "traefik.http.routers.online-resume-wp.rule=Host(`online-resume.itorchestra.com`)"
+         - "traefik.http.routers.online-resume-wp.rule=Host(`online-resume.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.online-resume-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.online-resume-wp.tls=true"
          - "traefik.http.routers.online-resume-wp.tls.certresolver=leresolver"
          - "traefik.http.routers.online-resume-wp.entrypoints=websecure"
+         - "traefik.http.routers.online-resume-wp.middlewares=infra-ratelimit"
     volumes:
          - online-resume:/var/www/html
     networks:

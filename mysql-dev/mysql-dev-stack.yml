@@ -10,6 +10,10 @@ services:
       retries: 4
       start_period: 90s
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
       replicas: 1
     environment:
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/MYSQL_DEV_ROOT_PASSWORD
@@ -29,10 +33,14 @@ services:
       retries: 4
       start_period: 30s
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       replicas: 1
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.phpmyadmin-dev.rule=Host(`dev.itorchestra.com`)"
+        - "traefik.http.routers.phpmyadmin-dev.rule=Host(`dev.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.services.phpmyadmin-dev.loadbalancer.server.port=80"
         - "traefik.http.routers.phpmyadmin-dev.tls=true"
         - "traefik.http.routers.phpmyadmin-dev.tls.certresolver=leresolver"

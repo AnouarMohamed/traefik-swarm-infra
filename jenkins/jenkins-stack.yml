@@ -10,10 +10,14 @@ services:
       retries: 4
       start_period: 120s
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2048M
       replicas: 1
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.jenkins.rule=Host(`pip.itorchestra.com`)"
+        - "traefik.http.routers.jenkins.rule=Host(`pip.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.routers.jenkins.tls=true"
         - "traefik.http.routers.jenkins.tls.certresolver=leresolver"
         - "traefik.http.routers.jenkins.middlewares=infra-ratelimit,authinfra"

@@ -24,6 +24,12 @@ services:
       - PASSBOLT_DB_USER
       - PASSBOLT_DB_PASSWORD
 
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+
   passbolt:
     image: passbolt/passbolt:5.19.0-1-ce-non-root@sha256:9b64b8b4e6bfb9757432f684e077458398da8a916aadda022f2c20a5631eb0e1
     healthcheck:
@@ -35,16 +41,20 @@ services:
     depends_on:
       - passbolt-db
     environment:
-      APP_FULL_BASE_URL: https://passvault.itorchestra.com
+      APP_FULL_BASE_URL: https://passvault.${BASE_DOMAIN:?set BASE_DOMAIN}
       DATASOURCES_DEFAULT_HOST: "passbolt-db"
       DATASOURCES_DEFAULT_DATABASE_FILE: /run/secrets/PASSBOLT_DB_DATABASE
       DATASOURCES_DEFAULT_USERNAME_FILE: /run/secrets/PASSBOLT_DB_USER
       DATASOURCES_DEFAULT_PASSWORD_FILE: /run/secrets/PASSBOLT_DB_PASSWORD
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
       replicas: 1
       labels:
          - "traefik.enable=true"
-         - "traefik.http.routers.passbolt.rule=Host(`passvault.itorchestra.com`)"
+         - "traefik.http.routers.passbolt.rule=Host(`passvault.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.routers.passbolt.tls=true"
          - "traefik.http.routers.passbolt.tls.certresolver=leresolver"
          - "traefik.http.routers.passbolt.entrypoints=websecure"
