@@ -137,6 +137,12 @@ def main():
     print("401 increase over one minute", query("sum(increase(" + failures + "[1m]))"), flush=True)
     wait_for("Prometheus is firing the auth alert", lambda: query('ALERTS{alertname="TraefikAuthFailures",alertstate="firing"}'))
     evidence["alert"] = wait_for("Alertmanager received the authentication alert", alert)
+    receipt = Path(os.environ["ALERT_PROOF_RECEIPT"])
+    def delivered():
+        if not receipt.exists():
+            return False
+        return any(a["name"] == "TraefikAuthFailures" and a["status"] == "firing" for a in json.loads(receipt.read_text()))
+    evidence["webhook_delivered"] = wait_for("Alertmanager delivered the firing webhook", delivered)
     evidence["loki_401_records"] = wait_for("Loki contains the generated challenges", lambda: n if (n := challenges()) >= generated else None)
     expressions = {
         "requests": 'sum(traefik_entrypoint_requests_total{entrypoint="websecure"})',
