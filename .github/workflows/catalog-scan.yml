@@ -1,0 +1,40 @@
+name: Full catalog vulnerability inventory
+on:
+  push:
+    branches: [main, 'verify/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.images.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: images
+        run: echo "matrix=$(python3 scripts/catalog-images.py)" >> "$GITHUB_OUTPUT"
+  scan:
+    needs: inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.inventory.outputs.matrix) }}
+    steps:
+      - name: Scan every package class
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          mkdir reports
+          docker run --rm -v "$PWD/reports:/reports" aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image             --scanners vuln --format json --output /reports/trivy.json "$IMAGE"
+          printf '%s\n' "$IMAGE" > reports/image.txt
+          jq -r '[.Results[]?.Vulnerabilities[]?] | group_by(.Severity)[] | "\(.[0].Severity) \(length)"' reports/trivy.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: catalog-${{ matrix.key }}
+          path: reports
+          if-no-files-found: error
