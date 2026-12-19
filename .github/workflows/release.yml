@@ -172,6 +172,11 @@ jobs:
           python3 scripts/applications.py | tee dist/applications.txt
           scripts/capture-terminal.sh services
           scripts/capture-terminal.sh applications
+      - name: Verify encrypted recovery of stopped catalog volumes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends restic
+          python3 scripts/test-volume-recovery.py | tee dist/volume-recovery.txt
       - name: Show task and image problems without application secrets
         if: failure()
         run: |
@@ -187,6 +192,7 @@ jobs:
             dist/catalog-*.png
             dist/applications.*
             dist/services.png
+            dist/volume-recovery.*
           if-no-files-found: error
 
   publish:

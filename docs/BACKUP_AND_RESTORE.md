@@ -48,3 +48,15 @@ Compare row counts and ordered content hashes against a snapshot taken at the sa
 | Monitoring | Grafana, Prometheus and Loki volumes, rules and access policy | Data sources work, queries return history and a test alert reaches its receiver. |
 
 Follow vendor-specific consistency and encryption procedures for each workload. Preserve old volumes until restore validation and rollback review are complete. Never commit dumps, private keys, real access logs, cookies or ACME storage.
+
+## Cold volume recovery bundles
+
+The scripts/volume-backup.sh tool accepts an explicit Docker node context, a new private output directory and a list of existing local volumes. It refuses volumes mounted by running containers. Stop or scale down every writer first and keep them stopped until the complete bundle is captured. Also prevent another operator or scheduler from restarting writers during capture. Passbolt requires its database, GPG and JWT volumes from the same stopped interval. Include Jenkins home, GLPI attachments and database, Mongo database and configuration, WordPress uploads and databases, Superset metadata and the matching secrets from your private credential store.
+
+Set BACKUP_HELPER_IMAGE to a verified digest with GNU tar. The capture preserves numeric ownership, permissions, ACLs and extended attributes. It checks that volumes exist before mounting, and never stops production workloads itself.
+
+Initialize an operator-owned restic repository once, then set RESTIC_REPOSITORY and RESTIC_PASSWORD_FILE. Run scripts/backup-store.sh BUNDLE to verify the bundle checksums, encrypt and transfer it, and check repository structure. Keep the password recovery material independently. A repository on the source host is useful for tests but does not survive loss of that host.
+
+Run scripts/backup-restore.sh FULL_SNAPSHOT_ID NEW_DIRECTORY to restore and verify into a fresh directory. Check SHA256SUMS inside the restored bundle. Import volume archives only into empty replacement volumes on a separate environment. Recreate the original volume mappings, accounts and private runtime secrets before starting the applications. Verify login, existing attachments and decryption of a test Passbolt item before cutover.
+
+The CI volume drill restores every captured archive and compares its SHA-256. It does not yet prove that each restored application can start, nor does it cover a separate backup host. Existing MySQL logical restoration continues to verify all 500 rows independently.
