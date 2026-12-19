@@ -1,5 +1,7 @@
 # Swarm evidence
 
+[New host-publication and source-isolation proof](host-publication/README.md) includes the successful hardening branch run. The signed v1.0.0 release below predates these changes.
+
 Open any screenshot at full resolution. The linked run identifies the exact commit, job and runner. Use `python3 scripts/check_evidence.py --signatures` with Cosign 3 from the repository root to verify the original files. Releases before v0.4.0 have checksums only.
 
 ## v1.0.0 · Complete stack deployment and release verification

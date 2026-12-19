@@ -4,6 +4,12 @@ This repository runs six WordPress sites, MySQL, MongoDB, Superset, Passbolt, GL
 
 [Evidence gallery](docs/evidence/README.md) · [Workflow runs](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/workflows/release.yml) · [Release downloads](https://github.com/AnouarMohamed/traefik-swarm-infra/releases) · [Verification guide](docs/RELEASE.md) · [Architecture](docs/ARCHITECTURE.md)
 
+## Hardening verification
+
+The [new source-isolation evidence](docs/evidence/host-publication/README.md) verifies host publication with separate allowed and denied clients. All services now have resource limits and all HTTPS routers have rate limiting. [Deployment migration notes](docs/HARDENING.md) describe the changed contracts.
+
+The [full upstream scan inventory](docs/evidence/catalog-review/findings.json) contains unresolved findings, including 16 critical findings with listed fixes. A successful inventory job means scans completed. It does not mean those images satisfy the release vulnerability gate.
+
 ## Verified CI deployment
 
 The [v1.0.0 release job](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50385329516) deployed **15 stacks and 21 services** on a disposable Swarm. Traefik served **15 HTTPS routes**. The dashboard also counts the redirect, ping and metrics routers. Click any screenshot to view it at full resolution.
