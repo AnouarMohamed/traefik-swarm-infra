@@ -27,6 +27,7 @@ SERVICES = {
     "glpi": "glpi/glpi.stack.yml",
 }
 REPORT = {"routes": {}, "sites": {}}
+CLIENT_NAMESPACE = False
 
 
 def secret(name, value=None):
@@ -59,9 +60,10 @@ def probe(host, path="/", auth=None, source=None):
     if auth:
         headers = b"Authorization: Basic " + base64.b64encode(auth.encode()) + b"\n"
     result = subprocess.run(
+        (["sudo", "ip", "netns", "exec", "proof-client"] if CLIENT_NAMESPACE else []) +
         ["curl", *(["--interface", source] if source else []), "--silent", "--max-time", "5", "--noproxy", "*", "--header", "@-",
          "--write-out", "\n%{http_code}", "--cacert", str(TEMP / "lab-ca.crt"),
-         "--resolve", f"{fqdn}:443:127.0.0.1", f"https://{fqdn}{path}"],
+         "--resolve", f"{fqdn}:443:{'198.18.0.1' if CLIENT_NAMESPACE else '127.0.0.1'}", f"https://{fqdn}{path}"],
         input=headers, capture_output=True, timeout=8)
     if result.returncode:
         return 0, b""
@@ -198,24 +200,40 @@ def main():
         deploy(name, path)
 
     sites(admin)
+    global CLIENT_NAMESPACE
+    commands = [
+        ["netns", "add", "proof-client"],
+        ["link", "add", "proof-host", "type", "veth", "peer", "name", "proof-peer"],
+        ["link", "set", "proof-peer", "netns", "proof-client"],
+        ["addr", "add", "198.18.0.1/24", "dev", "proof-host"],
+        ["link", "set", "proof-host", "up"],
+        ["-n", "proof-client", "addr", "add", "198.18.0.2/24", "dev", "proof-peer"],
+        ["-n", "proof-client", "addr", "add", "198.18.0.3/24", "dev", "proof-peer"],
+        ["-n", "proof-client", "link", "set", "proof-peer", "up"],
+        ["-n", "proof-client", "link", "set", "lo", "up"],
+    ]
+    for command in commands:
+        subprocess.run(["sudo", "ip", *command], check=True)
+    CLIENT_NAMESPACE = True
     for host in ["por", "mongo-panel"]:
         wait(f"{host} denies out-of-range clients", lambda: probe(host)[0] == 403, 180)
         print(f"PASS  {host}.swarm.test  403 outside administrator CIDR", flush=True)
 
     # Host publication preserves the loopback source without trusting the mesh.
-    allowed = "127.0.0.1/32"
+    allowed = "198.18.0.2/32"
     os.environ.update(MONGO_ADMIN_CIDRS=allowed, PORTAINER_ADMIN_CIDRS=allowed)
     for name in ["portainer", "mongo"]:
         deploy(name, SERVICES[name])
 
     check("por", "/api/status", b"version")
     for host in ["por", "mongo-panel"]:
-        denied = probe(host, source="127.0.0.2")[0]
+        denied = probe(host, source="198.18.0.3")[0]
         if denied != 403:
             raise RuntimeError(f"{host}: second source was accepted ({denied})")
-        print(f"PASS  {host} source 127.0.0.2 denied while 127.0.0.1 is allowed", flush=True)
-    REPORT["source_isolation"] = {"allowed": "127.0.0.1", "denied": "127.0.0.2", "denied_http": 403}
+        print(f"PASS  {host} source 198.18.0.3 denied while 198.18.0.2 is allowed", flush=True)
+    REPORT["source_isolation"] = {"allowed": "198.18.0.2", "denied": "198.18.0.3", "denied_http": 403}
     check("mongo-panel", "/", b"Mongo Express", mongo)
+    CLIENT_NAMESPACE = False
     check("pip", "/login", b"jenkins", admin)
     check("admin", "/", b"phpmyadmin", admin)
     check("dev", "/", b"phpmyadmin", admin)
