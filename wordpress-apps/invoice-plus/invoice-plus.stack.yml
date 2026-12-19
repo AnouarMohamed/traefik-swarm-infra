@@ -18,6 +18,7 @@ services:
       replicas: 1
       labels:
          - "traefik.enable=true"
+         - "traefik.swarm.network=edge-invoice-plus"
          - "traefik.http.routers.invoice-plus-wp.rule=Host(`invoice-plus.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.invoice-plus-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.invoice-plus-wp.tls=true"
@@ -27,7 +28,7 @@ services:
     volumes:
          - invoice-plus:/var/www/html
     networks:
-      - traefik-net
+      - edge-invoice-plus
       - db-invoice-plus
 
 
@@ -36,7 +37,7 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-invoice-plus:
     external: true
   db-invoice-plus:
     external: true

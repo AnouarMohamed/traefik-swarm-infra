@@ -18,6 +18,7 @@ services:
       replicas: 1
       labels:
          - "traefik.enable=true"
+         - "traefik.swarm.network=edge-awka-wp"
          - "traefik.http.routers.awka-wp.rule=Host(`awka-wp.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.awka-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.awka-wp.tls=true"
@@ -27,7 +28,7 @@ services:
     volumes:
          - awka-wp:/var/www/html
     networks:
-      - traefik-net
+      - edge-awka-wp
       - db-awka-wp
 
 
@@ -36,7 +37,7 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-awka-wp:
     external: true
   db-awka-wp:
     external: true

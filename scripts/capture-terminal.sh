@@ -11,6 +11,7 @@ if [[ -z ${WINDOWID:-} ]]; then
     export RECEIPT_DIR="$PWD/dist"
     if [[ $mode == signature ]]; then RECEIPT_DIR="$PWD/signed"; fi
     rows=32
+    if [[ $mode == applications ]]; then rows=38; fi
     if [[ $mode == signature ]]; then rows=25; fi
     if [[ $mode == policy ]]; then rows=30; fi
     if [[ $mode == recovery ]]; then rows=36; fi

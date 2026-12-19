@@ -122,6 +122,23 @@ def sites(admin):
                data=sql.encode())
         deploy(name, site, sample)
 
+    endpoints = {}
+    for site in SITES:
+        name = site.parent.name
+        task = wait("WordPress task", lambda: service_container(name + "_wp"))
+        info = json.loads(docker("inspect", task))[0]
+        endpoints[name] = info["NetworkSettings"]["Networks"]["edge-" + name]["IPAddress"]
+    denied_connections = 0
+    for site in SITES:
+        name = site.parent.name
+        task = service_container(name + "_wp")
+        peers = [ip for other, ip in endpoints.items() if other != name]
+        isolation = "foreach(array_slice($argv,1) as $ip) { $s=@fsockopen($ip,8080,$errno,$errstr,0.5); if($s) {fclose($s); exit(1);} }"
+        docker("exec", task, "php", "-r", isolation, *peers)
+        denied_connections += len(peers)
+    REPORT["network_denials"] = denied_connections
+    print(f"PASS  {denied_connections} direct cross-site backend connections blocked", flush=True)
+
     for index, site in enumerate(SITES):
         name = site.parent.name
         protected = bool(re.search(r"middlewares=[^\n]*\bauthinfra\b", site.read_text()))

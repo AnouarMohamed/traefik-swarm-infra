@@ -24,7 +24,7 @@ services:
       - portainer_data:/data
     networks:
       - agent_network
-      - traefik-net
+      - edge-portainer
     deploy:
       resources:
         limits:
@@ -32,6 +32,7 @@ services:
           memory: 512M
       labels:
         - "traefik.enable=true"
+        - "traefik.swarm.network=edge-portainer"
 
         - "traefik.http.routers.portainer.rule=Host(`por.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.services.portainer.loadbalancer.server.port=9000"
@@ -52,7 +53,7 @@ networks:
     internal: true
     driver_opts:
       encrypted: "true"
-  traefik-net:
+  edge-portainer:
     external: true
 
 volumes:

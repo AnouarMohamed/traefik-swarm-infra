@@ -14,13 +14,14 @@ services:
       replicas: 1
       labels:
         - "traefik.enable=true"
+        - "traefik.swarm.network=edge-superset"
         - "traefik.http.routers.superset.rule=Host(`bi.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.routers.superset.middlewares=infra-ratelimit,infra-compress"
         - "traefik.http.services.superset.loadbalancer.server.port=8088"
         - "traefik.http.routers.superset.tls=true"
         - "traefik.http.routers.superset.tls.certresolver=leresolver"
         - "traefik.http.routers.superset.entrypoints=websecure"
-    networks: [traefik-net, db-superset]
+    networks: [edge-superset, db-superset]
     volumes:
       - superset-vol:/app/superset_home
 
@@ -32,7 +33,7 @@ volumes:
   superset-vol:
     external: true
 networks:
-  traefik-net:
+  edge-superset:
     external: true
   db-superset:
     external: true

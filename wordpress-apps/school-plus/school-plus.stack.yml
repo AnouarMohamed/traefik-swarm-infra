@@ -18,6 +18,7 @@ services:
       replicas: 1
       labels:
          - "traefik.enable=true"
+         - "traefik.swarm.network=edge-school-plus"
          - "traefik.http.routers.school-plus-wp.rule=Host(`school-plus.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.school-plus-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.school-plus-wp.tls=true"
@@ -27,7 +28,7 @@ services:
     volumes:
          - school-plus:/var/www/html
     networks:
-      - traefik-net
+      - edge-school-plus
       - db-school-plus
 
 
@@ -36,7 +37,7 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-school-plus:
     external: true
   db-school-plus:
     external: true

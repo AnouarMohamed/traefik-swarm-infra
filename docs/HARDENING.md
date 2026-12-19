@@ -8,7 +8,7 @@ Set BASE_DOMAIN explicitly for all application stacks. Set TRAEFIK_HOST separate
 
 All services have CPU and memory ceilings. The initial budgets are 1 CPU per task, 2 GiB for Jenkins and Superset, 1 GiB for database and PHP applications, and 512 MiB for other services. These are reference budgets requiring representative load tests before adoption. WordPress uploads and POST bodies are capped at 32 MiB.
 
-Create an internal overlay for each of db-awka-wp, db-elysium-empyrean, db-invoice-plus, db-online-resume, db-rotaract-casa-culture, db-school-plus, db-glpi and db-superset. The MySQL service joins these networks. Its admin UI retains mysql-net. Remove previous client attachments during a maintenance window. The shared traefik-net still permits backend lateral traffic and needs further segmentation.
+Create an internal overlay for each of db-awka-wp, db-elysium-empyrean, db-invoice-plus, db-online-resume, db-rotaract-casa-culture, db-school-plus, db-glpi and db-superset. The MySQL service joins these networks. Its admin UI retains mysql-net. Remove previous client attachments during a maintenance window. Each routed application uses its own encrypted edge overlay. Traefik joins each overlay and selects it through traefik.swarm.network. Provision the networks listed in scripts/edge-networks.txt before deploying the edge. The application lab checks 30 direct cross-site TCP connections in addition to the database grants.
 
 Mongo templates use MONGO_ROOT_PASSWORD internally. MONGO_ROOT_SECRET selects the external secret and defaults to the legacy MOONGO_ROOT_PASSWORD for existing deployments. Renaming a reference never rotates an existing database password.
 

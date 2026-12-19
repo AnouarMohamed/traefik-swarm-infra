@@ -48,6 +48,7 @@ services:
       replicas: 1
       labels:
         - "traefik.enable=true"
+        - "traefik.swarm.network=edge-mysql-stack"
         - "traefik.http.routers.phpmyadmin.rule=Host(`admin.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.services.phpmyadmin.loadbalancer.server.port=80"
         - "traefik.http.routers.phpmyadmin.tls=true"
@@ -59,7 +60,7 @@ services:
       PMA_PORT: 3306
       UPLOAD_LIMIT: 300M
     networks:
-      - traefik-net
+      - edge-mysql-stack
       - mysql-net
 
 
@@ -84,7 +85,7 @@ networks:
     external: true
   db-superset:
     external: true
-  traefik-net:
+  edge-mysql-stack:
     external: true
   mysql-net:
     external: true

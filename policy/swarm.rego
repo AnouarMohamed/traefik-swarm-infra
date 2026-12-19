@@ -67,7 +67,8 @@ deny contains sprintf("%s: use a secret file for %s", [name, key]) if {
 deny contains sprintf("%s: database cannot join the edge network", [name]) if {
     some name, service in input.services
     regex.match(`(^|/)(mysql|mongo|mariadb)[:@]`, service.image)
-    "traefik-net" in object.keys(service.networks)
+    some network in object.keys(service.networks)
+    edge_network(network)
 }
 
 valid_router(labels, prefix) if {
@@ -199,3 +200,6 @@ deny contains "RP: publish edge ports in host mode" if {
     some port in input.services.RP.ports
     object.get(port, "mode", "ingress") != "host"
 }
+
+edge_network(name) if { name == "traefik-net" }
+edge_network(name) if { startswith(name, "edge-") }

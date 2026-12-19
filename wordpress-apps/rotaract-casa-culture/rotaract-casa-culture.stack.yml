@@ -18,6 +18,7 @@ services:
       replicas: 1
       labels:
          - "traefik.enable=true"
+         - "traefik.swarm.network=edge-rotaract-casa-culture"
          - "traefik.http.routers.rotaract-casa-culture-wp.rule=Host(`rotaract-casa-culture.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.rotaract-casa-culture-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.rotaract-casa-culture-wp.tls=true"
@@ -27,7 +28,7 @@ services:
     volumes:
          - rotaract-casa-culture:/var/www/html
     networks:
-      - traefik-net
+      - edge-rotaract-casa-culture
       - db-rotaract-casa-culture
 
 
@@ -36,7 +37,7 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-rotaract-casa-culture:
     external: true
   db-rotaract-casa-culture:
     external: true

@@ -17,6 +17,7 @@ services:
       replicas: 1
       labels:
         - "traefik.enable=true"
+        - "traefik.swarm.network=edge-jenkins"
         - "traefik.http.routers.jenkins.rule=Host(`pip.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.routers.jenkins.tls=true"
         - "traefik.http.routers.jenkins.tls.certresolver=leresolver"
@@ -26,12 +27,12 @@ services:
     volumes:
       - jenkins-home:/var/jenkins_home
     networks:
-      - traefik-net
+      - edge-jenkins
 
 volumes:
   jenkins-home:
     external: true
 
 networks:
-  traefik-net:
+  edge-jenkins:
     external: true

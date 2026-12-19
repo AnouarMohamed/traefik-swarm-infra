@@ -51,7 +51,7 @@ services:
         export ME_CONFIG_SITE_COOKIESECRET="$$(cat /run/secrets/MONGO_EXPRESS_COOKIE)"
         exec /docker-entrypoint.sh mongo-express
     networks:
-      - traefik-net
+      - edge-mongo
       - mongo-db
     secrets:
       - MONGO_ROOT_PASSWORD
@@ -66,6 +66,7 @@ services:
       replicas: 1
       labels:
         - "traefik.enable=true"
+        - "traefik.swarm.network=edge-mongo"
         - "traefik.http.routers.mongo-express.rule=Host(`mongo-panel.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.services.mongo-express.loadbalancer.server.port=8081"
         - "traefik.http.routers.mongo-express.tls=true"
@@ -81,7 +82,7 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-mongo:
     external: true
   mongo-db:
     external: true

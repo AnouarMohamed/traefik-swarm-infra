@@ -54,6 +54,7 @@ services:
       replicas: 1
       labels:
          - "traefik.enable=true"
+         - "traefik.swarm.network=edge-passbolt"
          - "traefik.http.routers.passbolt.rule=Host(`passvault.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.routers.passbolt.tls=true"
          - "traefik.http.routers.passbolt.tls.certresolver=leresolver"
@@ -73,7 +74,7 @@ services:
         "/docker-entrypoint.sh",
       ]
     networks:
-      - traefik-net
+      - edge-passbolt
       - stack-net
     secrets:
       - PASSBOLT_DB_DATABASE
@@ -86,7 +87,7 @@ volumes:
   jwt_vol:
 
 networks:
-  traefik-net:
+  edge-passbolt:
     external: true
   stack-net:
     external: false

@@ -18,6 +18,7 @@ services:
       replicas: 1
       labels:
          - "traefik.enable=true"
+         - "traefik.swarm.network=edge-elysium-empyrean"
          - "traefik.http.routers.elysium-empyrean-wp.rule=Host(`elysium-empyrean.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.elysium-empyrean-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.elysium-empyrean-wp.tls=true"
@@ -27,7 +28,7 @@ services:
     volumes:
          - elysium-empyrean:/var/www/html
     networks:
-      - traefik-net
+      - edge-elysium-empyrean
       - db-elysium-empyrean
 
 
@@ -36,7 +37,7 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-elysium-empyrean:
     external: true
   db-elysium-empyrean:
     external: true
