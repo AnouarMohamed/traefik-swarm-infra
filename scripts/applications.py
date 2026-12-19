@@ -136,6 +136,8 @@ def sites(admin):
         isolation = "foreach(array_slice($argv,1) as $ip) { $s=@fsockopen($ip,8080,$errno,$errstr,0.5); if($s) {fclose($s); exit(1);} }"
         docker("exec", task, "php", "-r", isolation, *peers)
         denied_connections += len(peers)
+    if denied_connections != 30:
+        raise RuntimeError("Unexpected number of isolation checks")
     REPORT["network_denials"] = denied_connections
     print(f"PASS  {denied_connections} direct cross-site backend connections blocked", flush=True)
 
@@ -168,6 +170,16 @@ def verify_catalog(admin):
     rows = docker("service", "ls", "--format", "{{.Name}} {{.Replicas}}").splitlines()
     services = dict(row.split() for row in rows)
     stacks = docker("stack", "ls", "--format", "{{.Name}}").splitlines()
+    specifications = json.loads(docker("service", "inspect", *services))
+    limits = {}
+    for service in specifications:
+        spec = service["Spec"]
+        configured = spec["TaskTemplate"].get("Resources", {}).get("Limits", {})
+        if configured.get("NanoCPUs", 0) <= 0 or configured.get("MemoryBytes", 0) <= 0:
+            raise RuntimeError("Running service lacks resource limits: " + spec["Name"])
+        limits[spec["Name"]] = configured
+    REPORT["resource_limits"] = limits
+    print(f"PASS  {len(limits)} running services enforce CPU and memory limits", flush=True)
     templates = set(Path().glob("*/*stack.yml")) | set(SITES)
     tested = {Path(path) for path in SERVICES.values()} | set(SITES) | {Path("traefik/traefik.stack.yml")}
     if templates != tested or len(stacks) != len(templates) or any(n != "1/1" for n in services.values()):
