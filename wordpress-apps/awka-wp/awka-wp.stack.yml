@@ -28,7 +28,7 @@ services:
          - awka-wp:/var/www/html
     networks:
       - traefik-net
-      - mysql-net
+      - db-awka-wp
 
 
 volumes:
@@ -38,7 +38,7 @@ volumes:
 networks:
   traefik-net:
     external: true
-  mysql-net:
+  db-awka-wp:
     external: true
 
 secrets:

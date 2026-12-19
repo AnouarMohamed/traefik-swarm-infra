@@ -122,7 +122,7 @@ def sites(admin):
 
     for index, site in enumerate(SITES):
         name = site.parent.name
-        protected = "middlewares=authinfra" in site.read_text()
+        protected = bool(re.search(r"middlewares=[^\n]*\bauthinfra\b", site.read_text()))
         check(name, "/wp-admin/install.php?step=1", b"weblog_title", admin if protected else None)
         wp = wait("WordPress task", lambda: service_container(name + "_wp"))
         others = [schema for schema in schemas if schema != schemas[index]]
@@ -183,7 +183,7 @@ def main():
                       MONGO_ROOT_SECRET="MONGO_ROOT_PASSWORD", MONGO_ADMIN_CIDRS="192.0.2.1/32", PORTAINER_ADMIN_CIDRS="192.0.2.1/32")
     node = docker("info", "--format", "{{.Swarm.NodeID}}")
     docker("node", "update", "--label-add", "portainer_agent=true", node)
-    for name in ["mysql-net", "mysql-dev", "mongo-db"]:
+    for name in ["mysql-net", "mysql-dev", "mongo-db", "db-glpi", "db-superset"] + ["db-" + p.parent.name for p in SITES]:
         docker("network", "create", "--driver", "overlay", "--internal", name)
     for name in ["mysql-vol", "mysql-dev", "mongo-db", "mongo-config", "jenkins-home", "superset-vol"]:
         docker("volume", "create", name)

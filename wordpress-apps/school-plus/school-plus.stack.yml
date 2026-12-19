@@ -28,7 +28,7 @@ services:
          - school-plus:/var/www/html
     networks:
       - traefik-net
-      - mysql-net
+      - db-school-plus
 
 
 volumes:
@@ -38,7 +38,7 @@ volumes:
 networks:
   traefik-net:
     external: true
-  mysql-net:
+  db-school-plus:
     external: true
 
 secrets:

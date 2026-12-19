@@ -27,7 +27,7 @@ services:
         - "traefik.http.services.glpi.loadbalancer.server.port=80"
     networks:
       - traefik-net
-      - mysql-net
+      - db-glpi
 
 volumes:
   glpi-vol:
@@ -35,5 +35,5 @@ volumes:
 networks:
   traefik-net:
     external: true
-  mysql-net:
+  db-glpi:
     external: true

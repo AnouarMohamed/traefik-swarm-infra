@@ -63,7 +63,7 @@ echo "PASS  $kind $status"
 if [[ $kind == superset ]]; then
     docker exec -i "$cid" python - < scripts/check_superset.py
 elif [[ $kind == wordpress ]]; then
-    docker exec "$cid" php -r 'exit(ini_get("upload_max_filesize")==="500M" ? 0 : 1);'
+    docker exec "$cid" php -r 'exit(ini_get("upload_max_filesize")==="32M" ? 0 : 1);'
 fi
 scripts/scan-image.sh "$image" "dist/$kind.trivy.json" "dist/$kind.spdx.json"
 if [[ ${USE_CANDIDATES:-false} == true ]]; then

@@ -28,7 +28,7 @@ services:
          - invoice-plus:/var/www/html
     networks:
       - traefik-net
-      - mysql-net
+      - db-invoice-plus
 
 
 volumes:
@@ -38,7 +38,7 @@ volumes:
 networks:
   traefik-net:
     external: true
-  mysql-net:
+  db-invoice-plus:
     external: true
 
 secrets:

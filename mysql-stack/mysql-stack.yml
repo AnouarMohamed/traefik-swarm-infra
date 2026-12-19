@@ -20,6 +20,14 @@ services:
     volumes:
       - mysql-vol:/var/lib/mysql
     networks:
+      - db-awka-wp
+      - db-elysium-empyrean
+      - db-invoice-plus
+      - db-online-resume
+      - db-rotaract-casa-culture
+      - db-school-plus
+      - db-glpi
+      - db-superset
       - mysql-net
     secrets:
       - MYSQL_PRIME_ROOT_PASSWORD
@@ -60,6 +68,22 @@ volumes:
     external: true
 
 networks:
+  db-awka-wp:
+    external: true
+  db-elysium-empyrean:
+    external: true
+  db-invoice-plus:
+    external: true
+  db-online-resume:
+    external: true
+  db-rotaract-casa-culture:
+    external: true
+  db-school-plus:
+    external: true
+  db-glpi:
+    external: true
+  db-superset:
+    external: true
   traefik-net:
     external: true
   mysql-net:
