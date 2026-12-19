@@ -51,7 +51,7 @@ def deploy(name, source, env=None):
     docker("stack", "deploy", "--resolve-image", "never", "--detach=true", "-c", str(stack), name)
 
 
-def probe(host, path="/", auth=None):
+def probe(host, path="/", auth=None, source=None):
     # curl verifies the DNS subject on the ephemeral certificate and connects
     # only to the local edge. No redirect is followed and no password is logged.
     fqdn = f"{host}.swarm.test" if host else "127.0.0.1"
@@ -59,7 +59,7 @@ def probe(host, path="/", auth=None):
     if auth:
         headers = b"Authorization: Basic " + base64.b64encode(auth.encode()) + b"\n"
     result = subprocess.run(
-        ["curl", "--silent", "--max-time", "5", "--noproxy", "*", "--header", "@-",
+        ["curl", *(["--interface", source] if source else []), "--silent", "--max-time", "5", "--noproxy", "*", "--header", "@-",
          "--write-out", "\n%{http_code}", "--cacert", str(TEMP / "lab-ca.crt"),
          "--resolve", f"{fqdn}:443:127.0.0.1", f"https://{fqdn}{path}"],
         input=headers, capture_output=True, timeout=8)
@@ -209,6 +209,12 @@ def main():
         deploy(name, SERVICES[name])
 
     check("por", "/api/status", b"version")
+    for host in ["por", "mongo-panel"]:
+        denied = probe(host, source="127.0.0.2")[0]
+        if denied != 403:
+            raise RuntimeError(f"{host}: second source was accepted ({denied})")
+        print(f"PASS  {host} source 127.0.0.2 denied while 127.0.0.1 is allowed", flush=True)
+    REPORT["source_isolation"] = {"allowed": "127.0.0.1", "denied": "127.0.0.2", "denied_http": 403}
     check("mongo-panel", "/", b"Mongo Express", mongo)
     check("pip", "/login", b"jenkins", admin)
     check("admin", "/", b"phpmyadmin", admin)
