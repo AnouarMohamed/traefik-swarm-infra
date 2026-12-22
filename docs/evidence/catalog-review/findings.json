@@ -1,10 +1,10 @@
 {
-  "run": 50474993944,
-  "commit": "e1c9fd22d5f2165c307608def697f120cb467e9a",
+  "run": 50530580377,
+  "commit": "9a594682a4c1825f173c1d8ae1b07f27b699cc67",
   "reports": [
     {
       "image": "elestio/glpi:11.0.14@sha256:438253cc6ddde1fb67397fd9447716ee935e375356a0ea0ac0d2888534a0298f",
-      "report_sha256": "18d6831f243bafd85bd8a39b56b7c1fca3e0b7a90c61f5a6c1cdd84e5b8c1e7b",
+      "report_sha256": "6cde5258907d0d5ad55a4418c7e405d3a577a610102d6e1d52bdd8e3f6a0558e",
       "counts": {
         "HIGH": 153,
         "CRITICAL": 3
@@ -1262,7 +1262,7 @@
     },
     {
       "image": "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
-      "report_sha256": "536b243f2d7e171fbd816b40b58cae3ab92f6d481695ee0fda66a76791358db0",
+      "report_sha256": "383fc0708b9593bda9815f5802bd17491fb7030524cc47cfe76d4373bab9ada7",
       "counts": {
         "HIGH": 32
       },
@@ -1527,7 +1527,7 @@
     },
     {
       "image": "grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74",
-      "report_sha256": "bd880bd015ec47ca9eb77e84f17a477c6c74df61f6ac3229e9668ce3e0b5f66b",
+      "report_sha256": "b6c4a1ccc7530ececc3d47232d4bc3dbe46a107e85f4beb2b5d60dccb3903960",
       "counts": {
         "HIGH": 4
       },
@@ -1568,7 +1568,7 @@
     },
     {
       "image": "grafana/grafana:13.3.3@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64",
-      "report_sha256": "2e5850cfcf5977d293a8259a30f60832237f368724b3952fd6e910b6f33ceb4b",
+      "report_sha256": "e77f95d8c9eb619fc6bf0ea5a48908ec8460b8a5a2e5db61db038ca281f4867a",
       "counts": {
         "HIGH": 136
       },
@@ -2665,7 +2665,7 @@
     },
     {
       "image": "grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
-      "report_sha256": "b3ce0a5aa60f116636f867180916aef1f4198df5d5b8463417a19c62e89a316c",
+      "report_sha256": "864f45210548b31f20af3bd7a771e6f1449c7e627e4eabd8d5cf95ea880e66e3",
       "counts": {
         "HIGH": 7
       },
@@ -2730,7 +2730,7 @@
     },
     {
       "image": "haproxy:3.2.29-alpine@sha256:eb3d4d5e5fa85cdcd6411e6408c059503c4cdfb51482845cd50c4e38a54b69cc",
-      "report_sha256": "6f2abe44bc86f30fbe75fb06352c496b0d3bb823ee1362cb15a2acac6355c535",
+      "report_sha256": "be40ae00520bab77909efbf02e56c1c5d88c0fe87f7f97cb62615bff34409da5",
       "counts": {
         "HIGH": 3
       },
@@ -2763,7 +2763,7 @@
     },
     {
       "image": "jenkins/jenkins:lts-jdk21@sha256:161ec15b027ea80911256552191034bf2aaede1aa39dd06ca1fef60d9b585be5",
-      "report_sha256": "34e7cba01ac42d0812d540c11cb3c594822e5a8b83becb1ca584da38e065b36f",
+      "report_sha256": "1508f06721075d9586357f72e99d7647bb1f32ff287eec841f210d8d7d6f69dc",
       "counts": {
         "HIGH": 105,
         "CRITICAL": 1
@@ -3621,7 +3621,7 @@
     },
     {
       "image": "mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71",
-      "report_sha256": "d8b62f57ecace2688c5d74566c1125fea716ba07477fce19078e7627f9e04f6c",
+      "report_sha256": "4dfcddcd7cccea00330e2bfca14d19fc99ef6bb9e347aebef10ed6d4d05efaa2",
       "counts": {
         "CRITICAL": 1,
         "HIGH": 30
@@ -3879,7 +3879,7 @@
     },
     {
       "image": "mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208",
-      "report_sha256": "a316e842747e8ac5b3a5099c62075757800ac67e2bb460f57b2554bb625a2b38",
+      "report_sha256": "d958b1e4e91526259bf719f0d01355767a9fdcbfdeb93390cd985808c6d8844f",
       "counts": {
         "HIGH": 105,
         "CRITICAL": 1
@@ -4737,7 +4737,7 @@
     },
     {
       "image": "mongo-express:1.0.2-20-alpine3.19@sha256:1aae0077525133249133d42980ba23998712a1077e02ac0ac295b50a7a79d550",
-      "report_sha256": "e3f9be59aeb56db7b4f40bf54673bb818c62ec57a5e8b3a6ac5df232ba9d8ae9",
+      "report_sha256": "e0ba3358ab86ff26baddce661f6c0bfcdcaaaa486cce60207ec217dc50c91ef1",
       "counts": {
         "HIGH": 66,
         "CRITICAL": 6
@@ -5323,7 +5323,7 @@
     },
     {
       "image": "mysql:8.4.13.1@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac",
-      "report_sha256": "4b33afe53c8b295b9d6ce845acef18ba4900c89665255e1c65d98d478ab24350",
+      "report_sha256": "677deb752356072b08287860f89f3ef8072cb9b4811841f5509a1dbf869d8369",
       "counts": {
         "HIGH": 46,
         "CRITICAL": 2
@@ -5717,7 +5717,7 @@
     },
     {
       "image": "passbolt/passbolt:5.19.0-1-ce-non-root@sha256:9b64b8b4e6bfb9757432f684e077458398da8a916aadda022f2c20a5631eb0e1",
-      "report_sha256": "dc7d2901f1204d9237879243c6bb639f0729c18d430cd67f20079ddd6689502c",
+      "report_sha256": "c7dccdaab913678e6a7eafb0584a67aa2ca1437a13555711e16490424cbc09d3",
       "counts": {
         "HIGH": 118,
         "CRITICAL": 1
@@ -6678,10 +6678,10 @@
       ]
     },
     {
-      "image": "phpmyadmin:5.2.3-apache@sha256:d83e1d3f616cee67a335bcf51010e3c2f62ada3d0afc9a9f6b765873c75e126a",
-      "report_sha256": "68a62eb101c03e359ad7239d85b3e0ed7b486532221fd6124687ee013c93738c",
+      "image": "phpmyadmin:5.2.3-apache@sha256:71ef851deb993e6afa458affe78990e7326cd5fdd5fae2d283121a0d5d26fc65",
+      "report_sha256": "ca4290fc4899b03b3fa688e5ea1ca84f561fef006a38186137befb930e75d31c",
       "counts": {
-        "HIGH": 122,
+        "HIGH": 120,
         "CRITICAL": 8
       },
       "findings": [
@@ -7526,14 +7526,6 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78410"
         },
         {
-          "VulnerabilityID": "CVE-2026-150246",
-          "PkgName": "login.defs",
-          "InstalledVersion": "1:4.17.4-2",
-          "FixedVersion": "1:4.17.5-0+deb13u1",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-150246"
-        },
-        {
           "VulnerabilityID": "CVE-2026-76642",
           "PkgName": "mount",
           "InstalledVersion": "2.41.5-0+deb13u1",
@@ -7580,14 +7572,6 @@
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-69720"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-150246",
-          "PkgName": "passwd",
-          "InstalledVersion": "1:4.17.4-2",
-          "FixedVersion": "1:4.17.5-0+deb13u1",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-150246"
         },
         {
           "VulnerabilityID": "CVE-2026-9538",
@@ -7649,7 +7633,7 @@
           "VulnerabilityID": "CVE-2026-45073",
           "PkgName": "symfony/cache",
           "InstalledVersion": "v5.4.46",
-          "FixedVersion": "4.0.0, 5.2.0, 6.1.0, 7.1.0, 7.3.0, 8.0.12, 5.3.0, 5.4.0, 5.4.52, 3.0.0, 5.0.0, 5.1.0, 6.3.0, 6.4.40, 7.2.0, 7.4.0, 6.2.0, 6.4.0, 7.4.12",
+          "FixedVersion": "6.3.0, 6.4.0, 5.1.0, 5.2.0, 5.4.0, 6.1.0, 6.2.0, 7.3.0, 3.0.0, 4.0.0, 6.4.40, 7.2.0, 8.0.12, 5.0.0, 5.3.0, 5.4.52, 7.4.12, 7.1.0, 7.4.0",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-45073"
         },
@@ -7681,7 +7665,7 @@
           "VulnerabilityID": "CVE-2026-48805",
           "PkgName": "twig/twig",
           "InstalledVersion": "v3.11.3",
-          "FixedVersion": "3.27.0, 2.0.0, 3.0.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.27.0",
           "Severity": "CRITICAL",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-48805"
         },
@@ -7689,7 +7673,7 @@
           "VulnerabilityID": "CVE-2026-48806",
           "PkgName": "twig/twig",
           "InstalledVersion": "v3.11.3",
-          "FixedVersion": "3.27.0, 2.0.0, 3.0.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.27.0",
           "Severity": "CRITICAL",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-48806"
         },
@@ -7705,7 +7689,7 @@
           "VulnerabilityID": "CVE-2026-46636",
           "PkgName": "twig/twig",
           "InstalledVersion": "v3.11.3",
-          "FixedVersion": "3.0.0, 3.27.0, 2.0.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.27.0",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46636"
         },
@@ -7713,7 +7697,7 @@
           "VulnerabilityID": "CVE-2026-46638",
           "PkgName": "twig/twig",
           "InstalledVersion": "v3.11.3",
-          "FixedVersion": "2.0.0, 3.0.0, 3.26.0",
+          "FixedVersion": "3.26.0, 2.0.0, 3.0.0",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46638"
         },
@@ -7729,7 +7713,7 @@
     },
     {
       "image": "portainer/agent:2.45.6@sha256:ad0da6eb9c15136cbb31b4da6fd4cf0a28e47cdb37e2ed191f2be41af561c30d",
-      "report_sha256": "847d18f0290f774a0b54a678f06d7200df44ecd4724fa0e9f9ba54f7027f5e5e",
+      "report_sha256": "505800ad921fdd521d76ba6229743399f833f3bb786019088479ce86a7635479",
       "counts": {
         "HIGH": 8
       },
@@ -7802,7 +7786,7 @@
     },
     {
       "image": "portainer/portainer-ce:2.45.6@sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f",
-      "report_sha256": "b8c21f108ec9da7f54a2364cd911b877ab9d71fd4932031f84e5e37d5540ee1b",
+      "report_sha256": "309cf1218f6cec26c99099d27dece3c28c8901c78220cff45f31f005268165bb",
       "counts": {
         "HIGH": 6
       },
@@ -7859,7 +7843,7 @@
     },
     {
       "image": "prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
-      "report_sha256": "169294aa4b28a228ab3f7722b6733cdf30ae3be396242de8124cf8a31c0d1b93",
+      "report_sha256": "798467c0e2c4d25329ccb542a1a6629dc8b0309e74443ca4ce479f230aa1dee1",
       "counts": {
         "HIGH": 18
       },
@@ -8012,7 +7996,7 @@
     },
     {
       "image": "prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e",
-      "report_sha256": "0944b43fa06c9f3ce24e4b76691cd2e37880db2da70b8e74bcc9863be561aa99",
+      "report_sha256": "614567154d76bd0e9e412113ed1f4c8263262729a3eea359910a08d0e00f5771",
       "counts": {
         "HIGH": 8
       },
@@ -8085,7 +8069,7 @@
     },
     {
       "image": "prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe",
-      "report_sha256": "6218d6596fd09525f51731a68c1dfcbde367e76e54accd84ed231355825e09ae",
+      "report_sha256": "1ac5fb8f2b9fc4e0bcd486f0ae74dd225c2b29e3fc821f5b53f8c8387da80ffd",
       "counts": {
         "HIGH": 8
       },
@@ -8158,7 +8142,7 @@
     },
     {
       "image": "prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c",
-      "report_sha256": "ddb348f0614a11c88bf3d8961a046e5a654352cf5877da6a51cc59d1ae5ec90a",
+      "report_sha256": "9607950bd1ec66684291f6850b0ca018c97dcd2d396dda0b0500bc7ee8501ff7",
       "counts": {
         "HIGH": 16
       },

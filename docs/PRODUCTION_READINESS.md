@@ -7,12 +7,12 @@ Treat this as a tested single-manager reference. A passing [workflow](VALIDATION
 | Routing | Swarm service labels, rendered policy checks, HTTPS probes | Own the DNS names, review public routes and test an actual transaction on each service. |
 | TLS | Local CA, name validation and negative hostname test | Check public ACME issuance, renewal, expiry alert delivery and a protected backup of `acme.json`. |
 | Manager access | Restricted discovery API with denied secrets, container listing and write probes | Restrict host access and monitor the socket holders. Keep Portainer off until its management boundary is verified. |
-| Authentication | Positive and negative password probes, versioned secret rotation | Require unique operator accounts, private access or SSO and MFA for sensitive applications. Confirm the trusted source addresses seen through ingress. |
+| Authentication | Positive and negative password probes, versioned secret rotation | Require unique operator accounts, private access or SSO and MFA for sensitive applications. Confirm trusted source addresses through the actual external load balancer and host-published edge. |
 | Supply chain | Image IDs, SPDX inventories, Trivy reports and signed release digests | Review the exact digest's remaining findings, upstream support and driver requirements. Mirror and rescan when necessary. |
-| Recovery | A replaced edge task, service rollback and a 500-row MySQL dump restored on the same runner | Rehearse a full restore on separate machines from encrypted off-node backups. Measure data loss and recovery time against agreed objectives. |
+| Recovery | Edge replacement, rollback, a 500-row MySQL restore and byte-matching recovery of 20 encrypted cold volume archives on the same runner | Rehearse a full restore on separate machines from encrypted off-node backups. Measure data loss and recovery time against agreed objectives. |
 | Capacity | Local traffic, latency and resource samples | Load-test representative operations and set resource budgets, log rotation and storage alerts. |
 | Availability | One running task per service in the lab | Plan for manager quorum, regional failure and data placement. Task restart alone does not cover loss of a node or disk. |
-| Observability | Local metrics, logs, active warnings and a redirect probe | Add owned HTTPS targets and route a test alert to the on-call team. The reference receiver does not send notifications. |
+| Observability | Local metrics, logs, firing webhook delivery and a redirect probe | Add owned HTTPS targets and route a test alert to the on-call team. The reference receiver does not send notifications. |
 
 ## Before changing an existing installation
 

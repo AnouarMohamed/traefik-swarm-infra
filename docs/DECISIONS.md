@@ -56,22 +56,13 @@ Tradeoff:
 
 Status: accepted.
 
-## ADR-004: Use A Shared Overlay Network
+## ADR-004: Isolate routed backends
 
-Decision: use `traefik-net` as the shared network between Traefik and routed services.
+Decision: attach each routed application to a dedicated encrypted `edge-*` overlay and connect Traefik to each overlay. Database clients use separate `db-*` overlays where a shared MySQL server serves multiple applications.
 
-Reasoning:
+This supersedes the v1.0.0 shared application edge. Compromise of Traefik or the shared MySQL server still crosses those boundaries. The lab verifies 30 denied direct connections between WordPress backends and 30 denied cross-site schema selections. The original `traefik-net` remains for the edge and disposable lab probes, not catalog application membership.
 
-- Traefik needs network reachability to backends.
-- a shared overlay network is simple and standard in Swarm.
-- app stacks can be deployed independently while still becoming routable.
-
-Tradeoff:
-
-- attaching too many services increases lateral exposure.
-- network membership must be reviewed.
-
-Status: accepted with review discipline.
+Status: accepted. Existing deployments require a planned network migration; see [hardening](HARDENING.md).
 
 ## ADR-005: Use Docker Secrets For Sensitive App Values
 

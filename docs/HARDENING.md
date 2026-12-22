@@ -1,4 +1,4 @@
-# Hardening changes under verification
+# Verified hardening changes
 
 The verification branch changes the network and resource contracts. Existing v1.0.0 screenshots describe the immutable prior release.
 
@@ -18,4 +18,4 @@ The policy rejects ingress edge publication, missing CPU or memory limits, missi
 
 The catalog vulnerability workflow inventories every pinned upstream image, including the monitoring stack. Its artifacts retain every severity. Inventory completion does not imply the images passed the custom-image release gate. Findings require review before broadening the gate.
 
-Production notification destinations, owned public certificate targets and off-site backup storage must be supplied by the operator. No live delivery or public certificate renewal has been verified by this branch.
+Production notification destinations, owned public certificate targets and off-site backup storage must be supplied by the operator. The CI test verifies actual delivery to a temporary HTTP webhook and matching recovery of 20 encrypted cold volume archives. Public certificate renewal, production paging, off-site recovery and application startup from those archives remain unverified. See the [original evidence](evidence/hardening/README.md).

@@ -1,0 +1,22 @@
+Capture complete. Keep writers stopped until every related volume has been captured.
+./7cc2092e3045df3cc4d15858546fc649680b133feacba23794c01743a13fbabf.tar: OK
+./awka-wp.tar: OK
+./elysium-empyrean.tar: OK
+./glpi_glpi-vol.tar: OK
+./invoice-plus.tar: OK
+./jenkins-home.tar: OK
+./letsencrypt.tar: OK
+./mongo-config.tar: OK
+./mongo-db.tar: OK
+./mysql-dev.tar: OK
+./mysql-vol.tar: OK
+./online-resume.tar: OK
+./passbolt_database_vol.tar: OK
+./passbolt_gpg_vol.tar: OK
+./passbolt_jwt_vol.tar: OK
+./portainer_portainer_data.tar: OK
+./rotaract-casa-culture.tar: OK
+./school-plus.tar: OK
+./superset-vol.tar: OK
+./traefik-logs.tar: OK
+PASS encrypted recovery of 20 catalog volumes with every archive matching

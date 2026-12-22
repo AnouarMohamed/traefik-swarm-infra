@@ -4,15 +4,17 @@ Use a Linux Swarm manager and an explicit Docker context. The scripts run Docker
 
 ## Edge bootstrap
 
-Choose the context, replace the hostnames and provide an ACME contact. The example domains in the application labels belong to the original infrastructure. Use domains you control. Point DNS at your edge before enabling ACME.
+Choose the context, replace the hostnames and provide an ACME contact. Application labels require `BASE_DOMAIN`; use a domain you control. Point DNS at your edge before enabling ACME.
 
 ```bash
 export CTX=my-manager
 export TRAEFIK_IMAGE=registry.example.com/ito/edge@sha256:REPLACE_WITH_VERIFIED_DIGEST
 export LETSENCRYPT_EMAIL=operator@example.com
 export TRAEFIK_HOST=edge.example.com
+export BASE_DOMAIN=example.com
 docker --context "$CTX" node ls
 docker --context "$CTX" network create --driver overlay traefik-net
+scripts/provision-edge-networks.sh "$CTX"
 docker --context "$CTX" volume create letsencrypt
 docker --context "$CTX" volume create traefik-logs
 htpasswd -nB admin | docker --context "$CTX" secret create traefik-users-v1 -

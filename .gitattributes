@@ -4,3 +4,5 @@ docs/evidence/v*/*.log whitespace=-blank-at-eol
 
 docs/evidence/host-publication/** -text
 docs/evidence/host-publication/*.log whitespace=-blank-at-eol
+
+docs/evidence/hardening/** -text

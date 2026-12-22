@@ -1,6 +1,6 @@
 # Upstream image review
 
-[Inventory run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50474993944) scanned all 19 upstream application and monitoring images. The custom edge, WordPress and Superset images have separate build scans.
+[Inventory run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50530580377) scanned all 19 upstream application and monitoring images. The custom edge, WordPress and Superset images have separate build scans.
 
 [Findings](findings.json) retain high and critical records, exact image digests and hashes of the complete original Trivy JSON artifacts. Download the original artifacts from the run to inspect lower severities and scanner metadata. The summaries are not signed release evidence.
 

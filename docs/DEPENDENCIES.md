@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Docker Swarm | schedules stacks and services | no stack deployment or service reconciliation |
 | manager node | runs stack commands and Traefik placement | deployment and edge control fail |
-| `traefik-net` | shared overlay for public routes | routers cannot reach services |
+| `edge-*` | separate encrypted overlays for public routes | routers cannot reach services |
 | ports 80 and 443 | public HTTP/S entrypoints | no public access or ACME challenge |
 | Docker socket | HAProxy filters Swarm discovery requests | route discovery fails |
 | `letsencrypt` volume | stores Traefik ACME account and certificates | certificate loss or reissuance required |
@@ -17,7 +17,7 @@
 
 | Service group | Depends on | Notes |
 | --- | --- | --- |
-| Traefik | discovery proxy, `traefik-net`, ACME volume, htpasswd secret | must start before public routes work |
+| Traefik | discovery proxy, per-backend overlays, ACME volume, htpasswd secret | must start before public routes work |
 | Portainer | agent, Docker/Swarm access, data volume | operational UI |
 | MySQL production/dev | secrets, persistent volumes | foundational data layer |
 | Mongo | secrets, persistent volumes | Mongo Express depends on MongoDB |

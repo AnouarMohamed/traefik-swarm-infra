@@ -6,7 +6,7 @@ This repository runs six WordPress sites, MySQL, MongoDB, Superset, Passbolt, GL
 
 ## Hardening verification
 
-The [new source-isolation evidence](docs/evidence/host-publication/README.md) verifies host publication with separate allowed and denied clients. All services now have resource limits and all HTTPS routers have rate limiting. [Deployment migration notes](docs/HARDENING.md) describe the changed contracts.
+The [hardening evidence](docs/evidence/hardening/README.md) verifies host publication with separate allowed and denied clients. All 21 catalog services now have resource limits and all HTTPS routers have rate limiting. The lab also blocks 30 direct cross-site backend connections, delivers an alert to a test webhook, and restores 20 encrypted cold volume archives with matching bytes. [Deployment migration notes](docs/HARDENING.md) describe the changed contracts.
 
 The [full upstream scan inventory](docs/evidence/catalog-review/findings.json) contains unresolved findings, including 16 critical findings with listed fixes. A successful inventory job means scans completed. It does not mean those images satisfy the release vulnerability gate.
 

@@ -4,8 +4,9 @@ on:
     branches: [main, 'verify/**']
   pull_request:
   workflow_dispatch:
+  workflow_call:
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-catalog-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -38,6 +39,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: catalog-${{ matrix.key }}
+          name: catalog-scan-${{ matrix.key }}
           path: reports
           if-no-files-found: error
