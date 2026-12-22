@@ -4,9 +4,13 @@ set -euo pipefail
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && ${GITHUB_ACTIONS:-} == true ]]
 [[ $(docker info --format '{{.Swarm.LocalNodeState}}') == inactive ]]
 mkdir -p dist
+sudo ss -ltnp "( sport = :80 or sport = :443 )"
 docker swarm init --advertise-addr "$(hostname -I | awk '{print $1}')" >/dev/null
 docker info --format '{{.Swarm.Cluster.ID}}' > "$RUNNER_TEMP/proof-swarm-id"
 docker network create --driver overlay traefik-net
+while IFS= read -r network; do
+    docker network create --driver overlay --opt encrypted "$network"
+done < scripts/edge-networks.txt
 docker volume create letsencrypt
 docker volume create traefik-logs
 umask 077

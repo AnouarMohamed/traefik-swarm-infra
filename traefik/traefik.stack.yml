@@ -19,6 +19,10 @@ services:
       timeout: 3s
       retries: 3
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       placement:
         constraints: [node.role == manager]
 
@@ -54,9 +58,15 @@ services:
     read_only: true
     cap_drop: [ALL]
     ports:
-      - "80:8080"
-      - "443:8443"
-    networks: [traefik-net, discovery, telemetry]
+      - target: 8080
+        published: 80
+        protocol: tcp
+        mode: host
+      - target: 8443
+        published: 443
+        protocol: tcp
+        mode: host
+    networks: [traefik-net, discovery, telemetry, edge-glpi, edge-jenkins, edge-mongo, edge-mysql-dev, edge-mysql-stack, edge-passbolt, edge-portainer, edge-superset, edge-awka-wp, edge-elysium-empyrean, edge-invoice-plus, edge-online-resume, edge-rotaract-casa-culture, edge-school-plus]
     volumes:
       - letsencrypt:/letsencrypt
       - traefik-logs:/var/log/traefik
@@ -66,6 +76,10 @@ services:
         uid: "65532"
         mode: 0400
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       replicas: 1
       placement:
         constraints: [node.role == manager]
@@ -75,7 +89,7 @@ services:
         monitor: 30s
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.traefik.rule=Host(`${TRAEFIK_HOST:-traefik.itorchestra.com}`)"
+        - "traefik.http.routers.traefik.rule=Host(`${TRAEFIK_HOST:?set TRAEFIK_HOST}`)"
         - "traefik.http.routers.traefik.service=api@internal"
         - "traefik.http.services.traefik.loadbalancer.server.port=8080"
         - "traefik.http.routers.traefik.tls=true"
@@ -114,6 +128,34 @@ secrets:
     external: true
     name: ${TRAEFIK_USERS_SECRET:-traefik-users-v1}
 networks:
+  edge-glpi:
+    external: true
+  edge-jenkins:
+    external: true
+  edge-mongo:
+    external: true
+  edge-mysql-dev:
+    external: true
+  edge-mysql-stack:
+    external: true
+  edge-passbolt:
+    external: true
+  edge-portainer:
+    external: true
+  edge-superset:
+    external: true
+  edge-awka-wp:
+    external: true
+  edge-elysium-empyrean:
+    external: true
+  edge-invoice-plus:
+    external: true
+  edge-online-resume:
+    external: true
+  edge-rotaract-casa-culture:
+    external: true
+  edge-school-plus:
+    external: true
   telemetry:
     driver: overlay
     internal: true

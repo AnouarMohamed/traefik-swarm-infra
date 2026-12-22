@@ -16,6 +16,7 @@ services:
     restart: unless-stopped
 
   alertmanager:
+    extra_hosts: ["host.docker.internal:host-gateway"]
     image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
@@ -23,7 +24,7 @@ services:
       - --cluster.listen-address=
     ports: ["127.0.0.1:9093:9093"]
     volumes:
-      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ${ALERTMANAGER_CONFIG:-./alertmanager.yml}:/etc/alertmanager/alertmanager.yml:ro
       - alerts:/alertmanager
     restart: unless-stopped
 

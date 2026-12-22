@@ -11,20 +11,25 @@ services:
     env_file:
       - .env
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
       replicas: 1
       labels:
          - "traefik.enable=true"
-         - "traefik.http.routers.school-plus-wp.rule=Host(`school-plus.itorchestra.com`)"
+         - "traefik.swarm.network=edge-school-plus"
+         - "traefik.http.routers.school-plus-wp.rule=Host(`school-plus.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.school-plus-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.school-plus-wp.tls=true"
          - "traefik.http.routers.school-plus-wp.tls.certresolver=leresolver"
          - "traefik.http.routers.school-plus-wp.entrypoints=websecure"
-         - "traefik.http.routers.school-plus-wp.middlewares=authinfra"
+         - "traefik.http.routers.school-plus-wp.middlewares=infra-ratelimit,authinfra"
     volumes:
          - school-plus:/var/www/html
     networks:
-      - traefik-net
-      - mysql-net
+      - edge-school-plus
+      - db-school-plus
 
 
 volumes:
@@ -32,9 +37,9 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-school-plus:
     external: true
-  mysql-net:
+  db-school-plus:
     external: true
 
 secrets:

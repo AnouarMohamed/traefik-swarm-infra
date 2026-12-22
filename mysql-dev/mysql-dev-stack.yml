@@ -10,6 +10,10 @@ services:
       retries: 4
       start_period: 90s
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
       replicas: 1
     environment:
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/MYSQL_DEV_ROOT_PASSWORD
@@ -21,7 +25,7 @@ services:
       - MYSQL_DEV_ROOT_PASSWORD
 
   phpmyadmin:
-    image: phpmyadmin:5.2.3-apache@sha256:d83e1d3f616cee67a335bcf51010e3c2f62ada3d0afc9a9f6b765873c75e126a
+    image: phpmyadmin:5.2.3-apache@sha256:71ef851deb993e6afa458affe78990e7326cd5fdd5fae2d283121a0d5d26fc65
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',80) ? 0 : 1);"]
       interval: 15s
@@ -29,10 +33,15 @@ services:
       retries: 4
       start_period: 30s
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
       replicas: 1
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.phpmyadmin-dev.rule=Host(`dev.itorchestra.com`)"
+        - "traefik.swarm.network=edge-mysql-dev"
+        - "traefik.http.routers.phpmyadmin-dev.rule=Host(`dev.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
         - "traefik.http.services.phpmyadmin-dev.loadbalancer.server.port=80"
         - "traefik.http.routers.phpmyadmin-dev.tls=true"
         - "traefik.http.routers.phpmyadmin-dev.tls.certresolver=leresolver"
@@ -43,7 +52,7 @@ services:
       PMA_PORT: 3306
       UPLOAD_LIMIT: 300M
     networks:
-      - traefik-net
+      - edge-mysql-dev
       - mysql-dev
 
 
@@ -52,7 +61,7 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-mysql-dev:
     external: true
   mysql-dev:
     external: true

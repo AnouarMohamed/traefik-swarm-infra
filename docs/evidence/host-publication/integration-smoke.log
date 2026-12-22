@@ -1,0 +1,35 @@
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+p4tfp5kvdy9h7zja8ds1rlo24
+letsencrypt
+traefik-logs
+Edge user 65532:65532, image sha256:1ace70f00d0d713d310e14afde58334849bf43f4369ae929ff63548d0795eff7
+edge.crt: OK
+edge.crt: OK
+issuer=CN = Disposable Swarm lab CA
+notBefore=Dec 19 10:23:46 2026 GMT
+notAfter=Dec 20 10:23:46 2026 GMT
+sha256 Fingerprint=C7:DA:49:30:BC:F2:38:7D:7D:3B:A1:9F:DA:23:56:E0:9A:C3:46:AD:65:26:F2:78:C6:CF:76:37:17:B9:0B:AB
+Creating network traefik_discovery
+Creating network traefik_telemetry
+Creating config traefik_discovery-v1
+Creating config traefik_tls-cert
+Creating config traefik_tls-file
+Creating service traefik_RP
+Creating service traefik_docker-api
+ID             NAME                 MODE         REPLICAS   IMAGE                   PORTS
+c9cp9yml7ldc   traefik_RP           replicated   1/1        ito/edge:ci             
+p3og2to6n50s   traefik_docker-api   replicated   1/1        haproxy:3.2.29-alpine   
+PASS  HTTPS verified the lab certificate chain and loopback identity
+PASS  HTTPS rejected a hostname outside the certificate SANs (curl 60)
+HTTP 301  redirect  http://127.0.0.1/dashboard/  (expected 301)
+HTTP 401  anonymous  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 401  wrong-password  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 200  authenticated  https://127.0.0.1/dashboard/  (expected 200)
+HTTP 404  unknown-host  https://127.0.0.1/dashboard/  (expected 404)
+Discovery proxy GET /services returned 200 (expected 200)
+Discovery proxy GET /secrets returned 403 (expected 403)
+Discovery proxy GET /containers/json returned 403 (expected 403)
+Discovery proxy POST /_ping returned 403 (expected 403)
+ID                          NAME                   IMAGE                                                                                           NODE              DESIRED STATE   CURRENT STATE            ERROR     PORTS
+gtb19orma0zldq7q7v52q5enm   traefik_RP.1           ito/edge:ci                                                                                     ip-10-0-131-133   Running         Running 12 seconds ago             *:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp
+fii1xr4mu6ovyv3a0hndkcaxq   traefik_docker-api.1   haproxy:3.2.29-alpine@sha256:eb3d4d5e5fa85cdcd6411e6408c059503c4cdfb51482845cd50c4e38a54b69cc   ip-10-0-131-133   Running         Running 7 seconds ago              

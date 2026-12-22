@@ -44,7 +44,7 @@ Open [Grafana](http://127.0.0.1:3000/d/swarm-edge/swarm), [access logs](http://1
 | Certificate expiry | Optional HTTPS targets | Add owned endpoints to [public-targets.yml](../monitoring/prometheus/public-targets.yml) for certificate checks. The shipped list is empty. |
 | Access records | Traefik → Alloy → Loki | Headers, usernames and request paths are dropped. Client addresses may still be present. |
 
-The [rules](../monitoring/prometheus/alerts.yml) alert on edge or exporter loss, 401 bursts and certificate expiry within 14 days. The [local receiver](../monitoring/alertmanager.yml) records alerts without external delivery. Configure an operator-owned route before depending on it for paging.
+The [rules](../monitoring/prometheus/alerts.yml) alert on edge or exporter loss, 401 bursts and certificate expiry within 14 days. The [local receiver](../monitoring/alertmanager.yml) records alerts without external delivery. Configure an operator-owned route before depending on it for paging. Set `ALERTMANAGER_CONFIG` to an absolute path to your private Alertmanager configuration before starting Compose; keep webhook credentials outside Git. The CI override proves a firing alert reaches a temporary webhook and records `webhook_delivered: true`. Confirm receipt at your own destination before relying on notifications.
 
 The [lab test](../scripts/monitoring.py) makes 84 requests in three phases (normal, mixed, normal) against a temporary localhost dashboard. It verifies real response codes, queries the Prometheus and Loki APIs, requires an active alert and only then takes browser screenshots. [See the evidence](evidence/README.md).
 

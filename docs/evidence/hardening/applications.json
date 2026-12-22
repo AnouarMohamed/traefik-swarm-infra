@@ -1,0 +1,330 @@
+{
+  "routes": {
+    "awka-wp.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "elysium-empyrean.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "invoice-plus.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "online-resume.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "rotaract-casa-culture.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "school-plus.swarm.test": {
+      "path": "/wp-admin/install.php?step=1",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "weblog_title",
+      "tls": true
+    },
+    "por.swarm.test": {
+      "path": "/api/status",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "version",
+      "tls": true
+    },
+    "mongo-panel.swarm.test": {
+      "path": "/",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "Mongo Express",
+      "tls": true
+    },
+    "pip.swarm.test": {
+      "path": "/login",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "jenkins",
+      "tls": true
+    },
+    "admin.swarm.test": {
+      "path": "/",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "phpmyadmin",
+      "tls": true
+    },
+    "dev.swarm.test": {
+      "path": "/",
+      "anonymous": 401,
+      "verified": 200,
+      "body_contains": "phpmyadmin",
+      "tls": true
+    },
+    "bi.swarm.test": {
+      "path": "/login/",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "superset",
+      "tls": true
+    },
+    "passvault.swarm.test": {
+      "path": "/healthcheck/status.json",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "success",
+      "tls": true
+    },
+    "glpi.swarm.test": {
+      "path": "/",
+      "anonymous": 200,
+      "verified": 200,
+      "body_contains": "glpi",
+      "tls": true
+    }
+  },
+  "sites": {
+    "awka-wp": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "wpelysiumempyrean",
+        "wpinvoiceplus",
+        "wponlineresume",
+        "wprotaractcasaculture",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "elysium-empyrean": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpinvoiceplus",
+        "wponlineresume",
+        "wprotaractcasaculture",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "invoice-plus": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpelysiumempyrean",
+        "wponlineresume",
+        "wprotaractcasaculture",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "online-resume": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpelysiumempyrean",
+        "wpinvoiceplus",
+        "wprotaractcasaculture",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "rotaract-casa-culture": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpelysiumempyrean",
+        "wpinvoiceplus",
+        "wponlineresume",
+        "wpschoolplus"
+      ],
+      "mysql_error": 1044
+    },
+    "school-plus": {
+      "own_database": "ok",
+      "denied_schemas": [
+        "awkawp",
+        "wpelysiumempyrean",
+        "wpinvoiceplus",
+        "wponlineresume",
+        "wprotaractcasaculture"
+      ],
+      "mysql_error": 1044
+    }
+  },
+  "network_denials": 30,
+  "source_isolation": {
+    "allowed": "198.18.0.2",
+    "denied": "198.18.0.3",
+    "denied_http": 403
+  },
+  "denied_before_allowlist_change": {
+    "por": 403,
+    "mongo-panel": 403
+  },
+  "resource_limits": {
+    "awka-wp_wp": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "elysium-empyrean_wp": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "glpi_glpi": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "invoice-plus_wp": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "jenkins-stack_jenkins": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 2147483648
+    },
+    "mongo_db": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "mongo_mongo-express": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 536870912
+    },
+    "mysql-dev_db": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "mysql-dev_phpmyadmin": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 536870912
+    },
+    "mysql-stack_db": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "mysql-stack_phpmyadmin": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 536870912
+    },
+    "online-resume_wp": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "passbolt_passbolt": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "passbolt_passbolt-db": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "portainer_agent": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 536870912
+    },
+    "portainer_portainer": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 536870912
+    },
+    "rotaract-casa-culture_wp": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "school-plus_wp": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 1073741824
+    },
+    "superset-stack_superset": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 2147483648
+    },
+    "traefik_RP": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 536870912
+    },
+    "traefik_docker-api": {
+      "NanoCPUs": 1000000000,
+      "MemoryBytes": 536870912
+    }
+  },
+  "image_ids": {
+    "edge": "sha256:c3766fdb831503b78fc9ee732d4a7df7aed4d0ef41bca48c6cb3ba4f8433ee06",
+    "wordpress": "sha256:c5c5d55cd2d40a01e599a5851b56e1756aca60358ef96189d56ca3584fc46640",
+    "superset": "sha256:10112f5adf05e777ace2d3570679db5365f51ed34dd4a87705f44b8901f3e0b5"
+  },
+  "services": {
+    "awka-wp_wp": "1/1",
+    "elysium-empyrean_wp": "1/1",
+    "glpi_glpi": "1/1",
+    "invoice-plus_wp": "1/1",
+    "jenkins-stack_jenkins": "1/1",
+    "mongo_db": "1/1",
+    "mongo_mongo-express": "1/1",
+    "mysql-dev_db": "1/1",
+    "mysql-dev_phpmyadmin": "1/1",
+    "mysql-stack_db": "1/1",
+    "mysql-stack_phpmyadmin": "1/1",
+    "online-resume_wp": "1/1",
+    "passbolt_passbolt": "1/1",
+    "passbolt_passbolt-db": "1/1",
+    "portainer_agent": "1/1",
+    "portainer_portainer": "1/1",
+    "rotaract-casa-culture_wp": "1/1",
+    "school-plus_wp": "1/1",
+    "superset-stack_superset": "1/1",
+    "traefik_RP": "1/1",
+    "traefik_docker-api": "1/1"
+  },
+  "stacks": [
+    "awka-wp",
+    "elysium-empyrean",
+    "glpi",
+    "invoice-plus",
+    "jenkins-stack",
+    "mongo",
+    "mysql-dev",
+    "mysql-stack",
+    "online-resume",
+    "passbolt",
+    "portainer",
+    "rotaract-casa-culture",
+    "school-plus",
+    "superset-stack",
+    "traefik"
+  ],
+  "https_routers": [
+    "Host(`127.0.0.1`)",
+    "Host(`admin.swarm.test`)",
+    "Host(`awka-wp.swarm.test`)",
+    "Host(`bi.swarm.test`)",
+    "Host(`dev.swarm.test`)",
+    "Host(`elysium-empyrean.swarm.test`)",
+    "Host(`glpi.swarm.test`)",
+    "Host(`invoice-plus.swarm.test`)",
+    "Host(`mongo-panel.swarm.test`)",
+    "Host(`online-resume.swarm.test`)",
+    "Host(`passvault.swarm.test`)",
+    "Host(`pip.swarm.test`)",
+    "Host(`por.swarm.test`)",
+    "Host(`rotaract-casa-culture.swarm.test`)",
+    "Host(`school-plus.swarm.test`)"
+  ],
+  "utc": "2026-12-19T19:41:11.194555+00:00",
+  "commit": "9a594682a4c1825f173c1d8ae1b07f27b699cc67"
+}

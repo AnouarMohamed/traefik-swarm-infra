@@ -1,3 +1,8 @@
 # Signed transcripts must keep their original bytes, including on Windows.
 docs/evidence/v*/** -text
 docs/evidence/v*/*.log whitespace=-blank-at-eol
+
+docs/evidence/host-publication/** -text
+docs/evidence/host-publication/*.log whitespace=-blank-at-eol
+
+docs/evidence/hardening/** -text

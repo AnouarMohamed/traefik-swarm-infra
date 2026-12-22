@@ -11,9 +11,11 @@ if [[ -z ${WINDOWID:-} ]]; then
     export RECEIPT_DIR="$PWD/dist"
     if [[ $mode == signature ]]; then RECEIPT_DIR="$PWD/signed"; fi
     rows=32
+    if [[ $mode == applications ]]; then rows=38; fi
     if [[ $mode == signature ]]; then rows=25; fi
     if [[ $mode == policy ]]; then rows=30; fi
     if [[ $mode == recovery ]]; then rows=36; fi
+    if [[ $mode == volume-recovery ]]; then rows=38; fi
     xvfb-run -a -s "-screen 0 1800x1200x24" xterm +sb -b 18 -geometry "106x$rows" \
         -xrm 'XTerm*color1: #ff9085' -xrm 'XTerm*color2: #8fe5a0' \
         -xrm 'XTerm*color4: #8dc9ff' -xrm 'XTerm*color12: #8dc9ff' \
@@ -44,6 +46,11 @@ case $mode in
     applications)
         set -x
         cat dist/applications.txt
+        ;;
+    volume-recovery)
+        set -x
+        cat dist/volume-recovery.txt
+        jq '{archives, elapsed_seconds, encrypted_restore_match, scope}' dist/volume-recovery.json
         ;;
     services)
         set -x

@@ -1,0 +1,30 @@
+{
+  "commit": "9a594682a4c1825f173c1d8ae1b07f27b699cc67",
+  "volumes": [
+    "7cc2092e3045df3cc4d15858546fc649680b133feacba23794c01743a13fbabf",
+    "awka-wp",
+    "elysium-empyrean",
+    "glpi_glpi-vol",
+    "invoice-plus",
+    "jenkins-home",
+    "letsencrypt",
+    "mongo-config",
+    "mongo-db",
+    "mysql-dev",
+    "mysql-vol",
+    "online-resume",
+    "passbolt_database_vol",
+    "passbolt_gpg_vol",
+    "passbolt_jwt_vol",
+    "portainer_portainer_data",
+    "rotaract-casa-culture",
+    "school-plus",
+    "superset-vol",
+    "traefik-logs"
+  ],
+  "archives": 20,
+  "elapsed_seconds": 97.136,
+  "snapshot": "47126650d8683fe968e0b74f334a7aa7ebf5579e8d26634ec1cad9cc5b72abd1",
+  "encrypted_restore_match": true,
+  "scope": "cold volume archives restored to a fresh directory on the CI host"
+}

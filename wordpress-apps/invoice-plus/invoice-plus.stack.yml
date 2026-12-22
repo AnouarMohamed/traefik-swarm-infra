@@ -11,20 +11,25 @@ services:
     env_file:
       - .env
     deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
       replicas: 1
       labels:
          - "traefik.enable=true"
-         - "traefik.http.routers.invoice-plus-wp.rule=Host(`invoice-plus.itorchestra.com`)"
+         - "traefik.swarm.network=edge-invoice-plus"
+         - "traefik.http.routers.invoice-plus-wp.rule=Host(`invoice-plus.${BASE_DOMAIN:?set BASE_DOMAIN}`)"
          - "traefik.http.services.invoice-plus-wp.loadbalancer.server.port=8080"
          - "traefik.http.routers.invoice-plus-wp.tls=true"
          - "traefik.http.routers.invoice-plus-wp.tls.certresolver=leresolver"
          - "traefik.http.routers.invoice-plus-wp.entrypoints=websecure"
-         - "traefik.http.routers.invoice-plus-wp.middlewares=authinfra"
+         - "traefik.http.routers.invoice-plus-wp.middlewares=infra-ratelimit,authinfra"
     volumes:
          - invoice-plus:/var/www/html
     networks:
-      - traefik-net
-      - mysql-net
+      - edge-invoice-plus
+      - db-invoice-plus
 
 
 volumes:
@@ -32,9 +37,9 @@ volumes:
     external: true
 
 networks:
-  traefik-net:
+  edge-invoice-plus:
     external: true
-  mysql-net:
+  db-invoice-plus:
     external: true
 
 secrets:

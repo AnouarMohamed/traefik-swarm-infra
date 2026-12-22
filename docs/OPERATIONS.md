@@ -4,15 +4,17 @@ Use a Linux Swarm manager and an explicit Docker context. The scripts run Docker
 
 ## Edge bootstrap
 
-Choose the context, replace the hostnames and provide an ACME contact. The example domains in the application labels belong to the original infrastructure. Use domains you control. Point DNS at your edge before enabling ACME.
+Choose the context, replace the hostnames and provide an ACME contact. Application labels require `BASE_DOMAIN`; use a domain you control. Point DNS at your edge before enabling ACME.
 
 ```bash
 export CTX=my-manager
 export TRAEFIK_IMAGE=registry.example.com/ito/edge@sha256:REPLACE_WITH_VERIFIED_DIGEST
 export LETSENCRYPT_EMAIL=operator@example.com
 export TRAEFIK_HOST=edge.example.com
+export BASE_DOMAIN=example.com
 docker --context "$CTX" node ls
 docker --context "$CTX" network create --driver overlay traefik-net
+scripts/provision-edge-networks.sh "$CTX"
 docker --context "$CTX" volume create letsencrypt
 docker --context "$CTX" volume create traefik-logs
 htpasswd -nB admin | docker --context "$CTX" secret create traefik-users-v1 -
@@ -38,10 +40,12 @@ Deploy data stacks before their consumers. Use the same context argument with ev
 
 ## Restricted management
 
-Mongo Express and Portainer require `MONGO_ADMIN_CIDRS` and `PORTAINER_ADMIN_CIDRS` respectively. Set each to trusted addresses. Swarm ingress may mask the client address. Verify permitted and denied clients end to end before enabling these routes. Do not allow the entire ingress subnet as a workaround. Prefer a private admin network. Portainer agents run only on Linux nodes explicitly labelled `portainer_agent=true`. The agent has administrative Docker access. Its internal overlay is encrypted and only the server joins the edge. The server uses the agent's self-signed transport with verification skipped, so keep the overlay private.
+Mongo Express and Portainer require `MONGO_ADMIN_CIDRS` and `PORTAINER_ADMIN_CIDRS` respectively. Set each to trusted addresses. The edge uses host publication to preserve the source address. Verify permitted and denied clients through the actual external load balancer before enabling these routes. Never trust the entire ingress subnet. Prefer a private admin network. Portainer agents run only on Linux nodes explicitly labelled `portainer_agent=true`. The agent has administrative Docker access. Its internal overlay is encrypted and only the server joins the edge. The server uses the agent's self-signed transport with verification skipped, so keep the overlay private.
 
 ## Maintenance
 
 `./cleanup/deploy.sh "$CTX"` previews dangling images labelled `io.itorchestra.disposable=true`. The optional `--apply` argument keeps Docker's confirmation prompt and prunes only labelled dangling images older than 72 hours. Retire any previously deployed cron container separately. Removing a file here will not stop a running job.
 
 Before updating stateful images, back up data and rehearse vendor migration steps on copies. Moving from the baseline changes major versions of Traefik, Superset and Passbolt. Validate plugin, database, authentication and storage compatibility before moving any existing volume. See [change management](CHANGE_MANAGEMENT.md).
+
+See [hardening migration details](HARDENING.md) for required domains, host publication, resource budgets and database overlays.

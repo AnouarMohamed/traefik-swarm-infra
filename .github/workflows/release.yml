@@ -5,6 +5,9 @@ on:
     tags: ['v*.*.*']
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 
@@ -17,6 +20,10 @@ defaults:
     shell: bash
 
 jobs:
+  catalog:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/catalog-scan.yml
+
   security:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -172,6 +179,12 @@ jobs:
           python3 scripts/applications.py | tee dist/applications.txt
           scripts/capture-terminal.sh services
           scripts/capture-terminal.sh applications
+      - name: Verify encrypted recovery of stopped catalog volumes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends restic
+          python3 scripts/test-volume-recovery.py | tee dist/volume-recovery.txt
+          scripts/capture-terminal.sh volume-recovery
       - name: Show task and image problems without application secrets
         if: failure()
         run: |
@@ -187,10 +200,11 @@ jobs:
             dist/catalog-*.png
             dist/applications.*
             dist/services.png
+            dist/volume-recovery.*
           if-no-files-found: error
 
   publish:
-    needs: [security, verify, images, applications]
+    needs: [security, verify, images, applications, catalog]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -254,13 +268,19 @@ jobs:
           pattern: '*-archive'
           merge-multiple: true
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'catalog-scan-*'
+          path: upstream-inventory
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: v3.1.7
       - name: Bind evidence to this tag and verify its signature
         run: |
           python3 scripts/package_release.py "$GITHUB_REF_NAME"
+          tar -czf dist/catalog-scans.tar.gz -C upstream-inventory .
           cd dist
+          sha256sum catalog-scans.tar.gz >> SHA256SUMS
           sha256sum --check SHA256SUMS
           for name in edge wordpress superset; do
             test -s "$name.tar.gz"
@@ -278,7 +298,8 @@ jobs:
         run: |
           cd dist
           {
-            echo "Verified 15 Swarm stacks, 21 services and 30 cross-site database denials on the tested Linux amd64 images."
+            echo "Verified 15 Swarm stacks, limits on 21 services, 30 cross-site database denials and 30 blocked direct backend connections on Linux amd64."
+            echo "Separate client addresses exercise host-published allowlists. Alertmanager delivers to a test webhook. Twenty cold volume archives are encrypted and restored with matching bytes on the CI host. Application recovery from those archives and off-site recovery remain operator checks."
             echo
             echo "[Verification run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Verification instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/RELEASE.md)"
             echo
@@ -287,8 +308,8 @@ jobs:
             echo '~~~'
             echo "The source archive, Docker archives, SPDX inventories, scan reports and original screenshots are covered by the signed checksums."
             echo
-            echo "Review unresolved findings before use. A passing build blocks fixable critical vulnerabilities and fixable high-severity OS vulnerabilities."
+            echo "Review unresolved findings before use. The three custom-image builds block fixable critical vulnerabilities and fixable high-severity OS vulnerabilities. The full upstream inventory in catalog-scans.tar.gz reports findings without applying that gate; it contains unresolved critical findings."
             echo
-            echo "The single-node test uses loopback, disposable credentials and local TLS. ACME is disabled in CI."
+            echo "The single-node tests use loopback and isolated client namespaces, disposable credentials and local TLS. ACME is disabled in CI. This is a verified reference release, not a production-readiness certification."
           } > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" ./* --verify-tag --notes-file "$RUNNER_TEMP/notes.md"

@@ -5,7 +5,7 @@ Traefik is the only service that publishes application traffic to the host. It r
 ```mermaid
 flowchart TB
   Users[HTTPS clients] -->|80 and 443| Edge[Traefik]
-  Edge -->|traefik-net| Apps[Application services]
+  Edge -->|per-backend encrypted overlays| Apps[Application services]
   Apps -->|Private overlays| DB[Databases]
   DB --> Data[(Data volumes)]
   Edge -.->|Discovery reads| Proxy[HAProxy]
@@ -24,7 +24,7 @@ flowchart TB
 
 1. Swarm maps the public ports to 8080 and 8443 on [the non-root edge](../traefik/Dockerfile). The runtime has a read-only root filesystem and drops all Linux capabilities.
 2. The [edge configuration](../traefik/traefik.stack.yml) defines shared middleware. Public DNS and the ACME resolver are operator concerns. In CI, a per-run CA issues a certificate for loopback and temporary test names.
-3. [Application labels](LABEL_MODEL.md) define the hostname, entry point, middleware and backend port. The shared `traefik-net` overlay carries traffic to the service. See the [route catalog](ROUTE_CATALOG.md) for hostnames and ports.
+3. [Application labels](LABEL_MODEL.md) define the hostname, entry point, middleware and backend port. A dedicated encrypted `edge-*` overlay carries traffic to each routed application; `traefik.swarm.network` selects it. See the [route catalog](ROUTE_CATALOG.md) for hostnames and ports.
 4. Database services stay off that overlay. They use networks shared with their clients. A separate account and schema per WordPress site limit database access even though the clients share the same MySQL overlay.
 
 ## Discovery and management

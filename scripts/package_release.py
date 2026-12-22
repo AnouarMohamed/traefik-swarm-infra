@@ -17,7 +17,7 @@ SOURCE_DIRS = {
     "mysql-stack", "passbolt", "portainer", "runbooks", "scripts",
     "superset", "traefik", "wordpress-apps", "policy", "monitoring",
 }
-SOURCE_NAMES = {"README", "README.md", "dockerfile", "Dockerfile", "sample.env", ".dockerignore", "SHA256SUMS", "requirements.txt", "requirements.in", "overrides.in"}
+SOURCE_NAMES = {"edge-networks.txt", "README", "README.md", "dockerfile", "Dockerfile", "sample.env", ".dockerignore", "SHA256SUMS", "requirements.txt", "requirements.in", "overrides.in"}
 SOURCE_SUFFIXES = {".md", ".yml", ".yaml", ".sh", ".py", ".ini", ".mmd", ".cfg", ".rego", ".alloy", ".json"}
 
 
@@ -31,7 +31,7 @@ def selected_files():
         if not raw:
             continue
         path = Path(raw.decode())
-        if path in {Path(".github/workflows/release.yml"), Path(".github/dependabot.yml"), Path(".gitleaksignore"), Path(".gitignore"), Path(".gitattributes")}:
+        if path in {Path(".github/workflows/release.yml"), Path(".github/workflows/catalog-scan.yml"), Path(".github/dependabot.yml"), Path(".gitleaksignore"), Path(".gitignore"), Path(".gitattributes")}:
             paths.append(path)
             continue
         if path.parts[:2] == ("docs", "evidence") and path.suffix in {".png", ".log", ".txt"}:

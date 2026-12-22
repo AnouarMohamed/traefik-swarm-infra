@@ -1,15 +1,1 @@
-
-// Crate context to connect to docker on vm
-
-docker context create remote --docker "host=ssh://root@itorchestra.com"
-
-// To use vm docker 
-
-docker context use remote
-
-// To use your local docker 
-docker context use default
-
-// TO see all context
-
-docker context ls
+Operator access targets belong in private inventory. Use a named operator account and an explicit Docker context.
