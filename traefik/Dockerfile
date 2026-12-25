@@ -1,4 +1,4 @@
-FROM traefik:v3.8.3@sha256:06107e29a84b949f5c194b49407c5d09370ebc7e43d4fb1ae2b4652231cf7fb7 AS upstream
+FROM traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09 AS upstream
 # Copy only the static binary, CA bundle and volume directories.
 RUN mkdir -p /out/etc/ssl/certs /out/letsencrypt /out/var/log/traefik \
     && cp "$(command -v traefik)" /out/traefik \
