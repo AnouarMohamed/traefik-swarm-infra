@@ -7,7 +7,7 @@
 Use the trusted [verifier](../scripts/verify-release.sh) and [archive checker](../scripts/check_archives.py) from the same checkout, Python 3.10+ and Cosign 3. Run the following from a checkout, changing the version to the tag under review.
 
 ```bash
-version=v1.0.0
+version=v1.1.0
 repo=AnouarMohamed/traefik-swarm-infra
 mkdir -p "dist/$version"
 gh release download "$version" --repo "$repo" --dir "dist/$version"
@@ -30,7 +30,9 @@ export SUPERSET_IMAGE="$(cat "dist/$version/superset.digest.txt")"
 docker pull "$TRAEFIK_IMAGE"
 ```
 
-The images target Linux amd64. Each container was built from a restricted build context. The build job checks that each runtime is non-root and healthy, saves the image, generates a Syft SPDX inventory and scans it with Trivy. A fixable critical finding fails the job. From v1.0.0 the gate also rejects fixable high-severity OS findings. Review [remaining findings](SECURITY.md#reading-the-image-reports) with the full scan results.
+The images target Linux amd64. Each container was built from a restricted build context. The build job checks that each runtime is non-root and healthy, saves the image, generates a Syft SPDX inventory and scans it with Trivy. A fixable critical finding fails the job. From v1.0.0 the gate also rejects fixable high-severity OS findings. The v1.1.0 release also includes `catalog-scans.tar.gz`, containing complete Trivy reports and image references for all 19 pinned upstream images. These scans do not apply the custom-image vulnerability gate and contain unresolved critical findings. The archive is covered by the signed checksum list.
+
+Review [remaining findings](SECURITY.md#reading-the-image-reports) with the full scan results.
 
 ```bash
 jq -r '.Results[]?.Vulnerabilities[]? | [.Severity,.VulnerabilityID,.PkgName,.FixedVersion] | @tsv' dist/"$version"/*.trivy.json
@@ -64,7 +66,7 @@ The image ID identifies the image configuration, while the registry digest ident
 ## Local archive
 
 ```bash
-python3 scripts/package_release.py v1.0.0
+python3 scripts/package_release.py v1.1.0
 (cd dist && sha256sum --check SHA256SUMS)
 ```
 

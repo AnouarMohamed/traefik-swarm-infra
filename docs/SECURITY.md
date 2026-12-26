@@ -7,7 +7,7 @@
 | External traffic | Only edge ports 80 and 443 may be published. HTTPS uses a resolver and HTTP redirects. | [Swarm policy](../policy/swarm.rego), [HTTP probes](../scripts/smoke.sh) |
 | Docker manager | Traefik contacts an internal HAProxy service over an encrypted overlay. Only discovery reads and health checks are accepted. | [Exact path and method rules](../traefik/docker-api.cfg), real service-list, secret, container and POST probes |
 | Credentials | Traefik reads htpasswd from a Swarm secret. Superset reads its key at process start. Each WordPress stack has a separate password file. | [Secret inventory](SECRETS_AND_VOLUMES.md) |
-| Images | Stack policy requires a digest. The gate rejects fixable critical findings and fixable high-severity OS findings. | [Scanner gate](../scripts/scan-image.sh) |
+| Images | Stack policy requires a digest. The three custom-image builds reject fixable critical findings and fixable high-severity OS findings; upstream catalog images are inventoried separately. | [Scanner gate](../scripts/scan-image.sh) |
 | Changes | Full history Gitleaks, ShellCheck, Checkov on Dockerfiles, Trivy config and Conftest run in CI. | [Workflow](../.github/workflows/release.yml) |
 
 Gitleaks has one fingerprint exception for the public disposable credential in commit `91cce1a`. CI now generates a random password per run. Report findings privately through the repository owner's security contact. Never attach raw secret values, backups or ACME storage.
@@ -15,7 +15,7 @@ Gitleaks has one fingerprint exception for the public disposable credential in c
 ## Remaining exposure
 
 - The Docker socket is equivalent to host administration. A read-only bind alone cannot prevent API writes. Only the filtered discovery proxy and optional Portainer agent receive the socket. Compromise of either socket holder remains serious. The proxy can read service metadata, so environment values and labels must be non-sensitive.
-- A shared edge overlay allows lateral access between backends. Enforce application authentication independently, reduce membership and separate tenants with distinct overlays where needed.
+- Per-backend encrypted overlays isolate routed applications. Traefik and the shared MySQL server connect to multiple application networks and remain trusted boundaries. Network isolation does not replace application authentication.
 - The demo certificate never proves public certificate issuance. Check an external endpoint with a trusted CA and confirm the anonymous challenge and authenticated response.
 - Superset uses same-origin defaults. Enable embedding only with a reviewed frame policy, guest token key and authorized origins. Never reuse a key from a published legacy image. For existing metadata, follow the [Superset re-encryption procedure](https://superset.apache.org/admin-docs/configuration/configuring-superset/).
 - Portainer remains optional and highly privileged. See [restricted management](OPERATIONS.md#restricted-management) for the node placement, transport and IP limitations.

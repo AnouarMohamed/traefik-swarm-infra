@@ -41,14 +41,14 @@ Before merging or deploying labels:
 - `entrypoints=websecure` is present.
 - TLS resolver is `leresolver`.
 - admin tools include `authinfra` or another protection.
-- high-risk tools include rate limiting.
+- all HTTPS routers include rate limiting.
 
 ## Common Label Mistakes
 
 | Mistake | Symptom |
 | --- | --- |
 | wrong target port | 502 or blank response |
-| missing `traefik-net` | route exists but backend is unreachable |
+| missing designated `edge-*` overlay | route exists but backend is unreachable |
 | duplicate router name | unpredictable route conflict |
 | missing TLS resolver | route may not receive certificate |
 | missing middleware | admin route exposed too broadly |

@@ -1,0 +1,35 @@
+{
+  "commit": "016df68246b63ffb594363565dfc817a32c340e7",
+  "utc": "2026-12-22T14:06:23.894989+00:00",
+  "tests": {
+    "edge_replacement": {
+      "elapsed_seconds": 16.571,
+      "previous": "024f92b38777",
+      "replacement": "4a3fed852093",
+      "first_probe": 0,
+      "final_http": 200
+    },
+    "secret_rotation": {
+      "elapsed_seconds": 18.137,
+      "old_http": 401,
+      "new_http": 200,
+      "version": "traefik-users-v2"
+    },
+    "app_rollback": {
+      "elapsed_seconds": 13.861,
+      "failure_http": 0,
+      "restored_http": 200,
+      "rollback_to_http_seconds": 3.542,
+      "state": "rollback_completed"
+    },
+    "mysql_restore": {
+      "elapsed_seconds": 0.145,
+      "source": "348ab05305fc",
+      "target": "1f452d2dcf6f",
+      "rows": 500,
+      "archive_bytes": 22084,
+      "sha256": "1a0a31d07e530f37fe4cc126862090a59b4e65a58c116e15ddbd68323c0d2a20",
+      "match": true
+    }
+  }
+}

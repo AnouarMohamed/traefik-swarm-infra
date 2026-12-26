@@ -1,0 +1,11 @@
+superset runtime user: superset
+PASS  Superset rejected missing runtime key
+PASS  superset running/healthy
+PASS  Pillow 13 security override is the only constraint exception. PNG and JPEG codecs loaded.
+PASS  Superset login and JavaScript returned 200
+SPDX packages: 251
+HIGH 59
+LOW 71
+MEDIUM 78
+UNKNOWN 19
+PASS  ito/superset:ci has no fixable critical findings or fixable high OS findings

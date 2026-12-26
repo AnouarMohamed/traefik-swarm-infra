@@ -1,10 +1,62 @@
 # Swarm evidence
 
-[Latest hardening proof: source isolation, backend isolation, resource limits, webhook delivery and encrypted archives](hardening/README.md)
+[Latest signed release evidence](#v110--backend-isolation-webhook-delivery-and-encrypted-recovery) · [Pre-release hardening checks](hardening/README.md)
 
-[New host-publication and source-isolation proof](host-publication/README.md) includes the successful hardening branch run. The signed v1.0.0 release below predates these changes.
+[Earlier host-publication checks](host-publication/README.md) document the intermediate branch. Historical release evidence below retains its original measurements.
 
 Open any screenshot at full resolution. The linked run identifies the exact commit, job and runner. Use `python3 scripts/check_evidence.py --signatures` with Cosign 3 from the repository root to verify the original files. Releases before v0.4.0 have checksums only.
+
+## v1.1.0 · Backend isolation, webhook delivery and encrypted recovery
+
+[Run 51076237373](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/51076237373) · [Signed checksums](v1.1.0/SHA256SUMS) · [Signature bundle](v1.1.0/SHA256SUMS.sigstore.json) · [Release downloads](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v1.1.0)
+
+These original captures and reports come from release commit `016df68246b63ffb594363565dfc817a32c340e7`. The release contains the exact tested Linux amd64 image archives, SBOMs, three custom-image scans and all 19 upstream scan reports in `catalog-scans.tar.gz`. All 51 assets are the signed checksum file, its signature bundle, and the 49 files covered by that checksum file. Review unresolved findings before deployment.
+
+| Check | Observed result |
+| --- | --- |
+| Catalog | 15 stacks, 21 services, 15 HTTPS routes |
+| Resource ceilings | CPU and memory limits on all 21 running catalog services |
+| Client IP controls | 198.18.0.2 allowed and 198.18.0.3 denied through the same host-published edge |
+| Backend isolation | 30 direct cross-site connections blocked |
+| Database grants | 30 cross-site schema selections denied |
+| Alert delivery | Firing TraefikAuthFailures alert received by the temporary HTTP webhook |
+| Monitoring | 100 HTTPS requests; 28 HTTP 401 responses matched in Prometheus and Loki |
+| Edge recovery | Authenticated HTTP 200 from a replacement container after 16.571 seconds |
+| Rollback | Original response restored 3.542 seconds after rollback began |
+| Logical MySQL recovery | 500 restored rows matched |
+| Encrypted cold recovery | 20 volume archives restored with matching bytes in 83.475 seconds |
+
+The two disposable single-manager labs use temporary credentials and local TLS. The cold recovery test restores archives to a fresh directory on the same host; it does not establish application startup from those archives, off-site recovery, scheduled backups or recovery of external secrets. Production paging, public certificate renewal, load capacity and multi-node failover remain operator checks. Portainer's public status endpoint does not establish administrative access.
+
+[Application report](v1.1.0/applications.json) · [Raw probes](v1.1.0/applications.txt) · [Monitoring report](v1.1.0/monitoring.json) · [Recovery timings](v1.1.0/recovery.json) · [Volume recovery scope](v1.1.0/volume-recovery.json) · [Policy output](v1.1.0/policy.txt)
+
+[![Application probes, separate client addresses and both isolation boundaries](v1.1.0/applications.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/applications.png)
+
+[![All 21 running Swarm services](v1.1.0/services.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/services.png)
+
+[![Encrypted recovery of 20 volume archives with matching hashes](v1.1.0/volume-recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/volume-recovery.png)
+
+[![Live Grafana traffic, latency and resource metrics](v1.1.0/grafana.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/grafana.png)
+
+[![Actual Loki HTTP 401 access records](v1.1.0/loki.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/loki.png)
+
+[![Firing alert in Alertmanager](v1.1.0/alertmanager.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/alertmanager.png)
+
+[![Edge replacement, credential rotation, rollback and MySQL restore](v1.1.0/recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/recovery.png)
+
+[![Policy checks and deliberate rejection of a published database port](v1.1.0/policy.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/policy.png)
+
+[![Cosign verifies the published edge digest](v1.1.0/signature.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/signature.png)
+
+[![Full application catalog in Traefik](v1.1.0/catalog-dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/catalog-dashboard.png)
+
+[![Full HTTPS router table](v1.1.0/catalog-routers.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/catalog-routers.png)
+
+[![Recovery runner dashboard before fault injection](v1.1.0/dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/dashboard.png)
+
+[![Recovery runner router rules](v1.1.0/routers.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/routers.png)
+
+The scans report 0 high/critical findings for the edge, 118 high and 1 critical for WordPress, and 59 high for Superset. Six Superset high-severity records have listed fixes outside the selected dependency ranges. The upstream inventory has 16 critical records with listed fixes. Only the custom-image builds enforce the release vulnerability gate. See [security scope](../SECURITY.md) and the complete signed release reports.
 
 ## v1.0.0 · Complete stack deployment and release verification
 

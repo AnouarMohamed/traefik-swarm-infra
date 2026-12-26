@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from playwright.sync_api import sync_playwright
+from lab import HTTPS_ORIGIN
 
 GRAFANA = "http://127.0.0.1:3000"
 PROM = "http://127.0.0.1:9090"
@@ -81,7 +82,7 @@ def exercise():
     for count, pause, challenge_every in [(16, 1.0, 0), (52, 0.5, 2), (16, 1.0, 0)]:
         for i in range(count):
             anonymous = challenge_every and i % challenge_every == 0
-            request = Request("https://127.0.0.1/dashboard/",
+            request = Request(HTTPS_ORIGIN + "/dashboard/",
                               headers={} if anonymous else auth("probe", PROBE))
             try:
                 with urlopen(request, context=ctx, timeout=5) as response:

@@ -1,12 +1,12 @@
 {
-  "run": 50530580377,
-  "commit": "9a594682a4c1825f173c1d8ae1b07f27b699cc67",
+  "run": 51076237373,
+  "commit": "016df68246b63ffb594363565dfc817a32c340e7",
   "reports": [
     {
       "image": "elestio/glpi:11.0.14@sha256:438253cc6ddde1fb67397fd9447716ee935e375356a0ea0ac0d2888534a0298f",
-      "report_sha256": "6cde5258907d0d5ad55a4418c7e405d3a577a610102d6e1d52bdd8e3f6a0558e",
+      "report_sha256": "379a893c3ddacdc2331c01183fbfd75063458ba244ab3c7375fb7cbecaa749e9",
       "counts": {
-        "HIGH": 153,
+        "HIGH": 161,
         "CRITICAL": 3
       },
       "findings": [
@@ -123,6 +123,38 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78410"
         },
         {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc-bin",
+          "InstalledVersion": "2.41-12+deb13u6",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc-dev-bin",
+          "InstalledVersion": "2.41-12+deb13u6",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.41-12+deb13u6",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc6-dev",
+          "InstalledVersion": "2.41-12+deb13u6",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
           "VulnerabilityID": "CVE-2026-12064",
           "PkgName": "libcurl4t64",
           "InstalledVersion": "8.14.1-2+deb13u7",
@@ -195,12 +227,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libgssapi-krb5-2",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-137717",
           "PkgName": "libk5crypto3",
           "InstalledVersion": "1.21.3-5+deb13u2",
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libk5crypto3",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-137717",
@@ -211,12 +259,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libkrb5-3",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-137717",
           "PkgName": "libkrb5support0",
           "InstalledVersion": "1.21.3-5+deb13u2",
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libkrb5support0",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-76642",
@@ -1262,9 +1326,9 @@
     },
     {
       "image": "ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
-      "report_sha256": "383fc0708b9593bda9815f5802bd17491fb7030524cc47cfe76d4373bab9ada7",
+      "report_sha256": "248462f73bcf32c2cbc8d4be44dbd81933fa6568b193441dec72f202a7d7b3c1",
       "counts": {
-        "HIGH": 32
+        "HIGH": 31
       },
       "findings": [
         {
@@ -1322,6 +1386,14 @@
           "FixedVersion": "1.22.4-r0",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "krb5-libs",
+          "InstalledVersion": "1.22.3-r0",
+          "FixedVersion": "1.22.4-r0",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-107494",
@@ -1428,14 +1500,6 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.57.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-56851",
           "PkgName": "golang.org/x/text",
           "InstalledVersion": "v0.40.0",
@@ -1492,14 +1556,6 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.25.14",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97048",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.25.14",
@@ -1527,9 +1583,9 @@
     },
     {
       "image": "grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74",
-      "report_sha256": "b6c4a1ccc7530ececc3d47232d4bc3dbe46a107e85f4beb2b5d60dccb3903960",
+      "report_sha256": "9c08b9c5e233aac2610ca8cd9475a10f100d4f2794337c3bae8e9eaa4baccb84",
       "counts": {
-        "HIGH": 4
+        "HIGH": 3
       },
       "findings": [
         {
@@ -1555,22 +1611,14 @@
           "FixedVersion": "0.64.0",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         }
       ]
     },
     {
       "image": "grafana/grafana:13.3.3@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64",
-      "report_sha256": "e77f95d8c9eb619fc6bf0ea5a48908ec8460b8a5a2e5db61db038ca281f4867a",
+      "report_sha256": "d748055612b11413187a1488726a5b06d5d7023cf8194453cf4dbf9c43bed3e9",
       "counts": {
-        "HIGH": 136
+        "HIGH": 106
       },
       "findings": [
         {
@@ -1694,28 +1742,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.4",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.4",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -1758,28 +1790,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -1822,156 +1838,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97048",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97049",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97050",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97053",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97048",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97049",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97050",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97053",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -2014,156 +1886,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97048",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97049",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97050",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97053",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97048",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97049",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97050",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97053",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -2206,156 +1934,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97048",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97049",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97050",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97053",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97048",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97049",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97050",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97053",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97044",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -2398,12 +1982,52 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97048",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97049",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97050",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97053",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "golang.org/x/net",
           "InstalledVersion": "v0.63.0",
           "FixedVersion": "0.64.0",
           "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
           "VulnerabilityID": "CVE-2026-97044",
@@ -2414,12 +2038,52 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
+          "VulnerabilityID": "CVE-2026-97048",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97049",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97050",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97053",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "golang.org/x/net",
+          "InstalledVersion": "v0.63.0",
+          "FixedVersion": "0.64.0",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -2462,12 +2126,52 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97048",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97049",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97050",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97053",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "golang.org/x/net",
           "InstalledVersion": "v0.62.0",
           "FixedVersion": "0.64.0",
           "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
           "VulnerabilityID": "CVE-2026-97044",
@@ -2478,12 +2182,148 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
+          "VulnerabilityID": "CVE-2026-97048",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97049",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97050",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97053",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "golang.org/x/net",
+          "InstalledVersion": "v0.62.0",
+          "FixedVersion": "0.64.0",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97048",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97049",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97050",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97053",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "golang.org/x/net",
+          "InstalledVersion": "v0.63.0",
+          "FixedVersion": "0.64.0",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97048",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97049",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97050",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97053",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "golang.org/x/net",
+          "InstalledVersion": "v0.62.0",
+          "FixedVersion": "0.64.0",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.27.3",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -2542,28 +2382,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -2606,28 +2430,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -2665,9 +2473,9 @@
     },
     {
       "image": "grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
-      "report_sha256": "864f45210548b31f20af3bd7a771e6f1449c7e627e4eabd8d5cf95ea880e66e3",
+      "report_sha256": "aeb9355d60120aa36e325d4579abe808d314860d645e21c50a479bc212e7e158",
       "counts": {
-        "HIGH": 7
+        "HIGH": 5
       },
       "findings": [
         {
@@ -2679,28 +2487,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.26.10",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.26.10",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -2730,7 +2522,7 @@
     },
     {
       "image": "haproxy:3.2.29-alpine@sha256:eb3d4d5e5fa85cdcd6411e6408c059503c4cdfb51482845cd50c4e38a54b69cc",
-      "report_sha256": "be40ae00520bab77909efbf02e56c1c5d88c0fe87f7f97cb62615bff34409da5",
+      "report_sha256": "ce6894dc14622704082daa36d4d53a83458900c98bfd78aff036cb734a0fae7f",
       "counts": {
         "HIGH": 3
       },
@@ -2763,9 +2555,9 @@
     },
     {
       "image": "jenkins/jenkins:lts-jdk21@sha256:161ec15b027ea80911256552191034bf2aaede1aa39dd06ca1fef60d9b585be5",
-      "report_sha256": "1508f06721075d9586357f72e99d7647bb1f32ff287eec841f210d8d7d6f69dc",
+      "report_sha256": "d1d79e3a7989c2d0a5a987a32aed79d686424bdc404c40fee106fbfdd5d64a28",
       "counts": {
-        "HIGH": 105,
+        "HIGH": 109,
         "CRITICAL": 1
       },
       "findings": [
@@ -2922,12 +2714,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-136270"
         },
         {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc-bin",
+          "InstalledVersion": "2.41-12+deb13u4",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
           "VulnerabilityID": "CVE-2026-136270",
           "PkgName": "libc6",
           "InstalledVersion": "2.41-12+deb13u4",
           "FixedVersion": "2.41-12+deb13u6",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-136270"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.41-12+deb13u4",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
         },
         {
           "VulnerabilityID": "CVE-2026-12064",
@@ -3010,12 +2818,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libgssapi-krb5-2",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-137717",
           "PkgName": "libk5crypto3",
           "InstalledVersion": "1.21.3-5+deb13u2",
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libk5crypto3",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-137717",
@@ -3026,12 +2850,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libkrb5-3",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-137717",
           "PkgName": "libkrb5support0",
           "InstalledVersion": "1.21.3-5+deb13u2",
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libkrb5support0",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-76642",
@@ -3554,14 +3394,6 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.57.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-56851",
           "PkgName": "golang.org/x/text",
           "InstalledVersion": "v0.40.0",
@@ -3576,14 +3408,6 @@
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -3621,10 +3445,10 @@
     },
     {
       "image": "mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71",
-      "report_sha256": "4dfcddcd7cccea00330e2bfca14d19fc99ef6bb9e347aebef10ed6d4d05efaa2",
+      "report_sha256": "e69fb23ed6fb7e3d177ad9bdd3985a266c92ccd286654f033ddac8ddcb4c1763",
       "counts": {
         "CRITICAL": 1,
-        "HIGH": 30
+        "HIGH": 29
       },
       "findings": [
         {
@@ -3844,14 +3668,6 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.24.6",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97048",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.24.6",
@@ -3879,9 +3695,9 @@
     },
     {
       "image": "mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208",
-      "report_sha256": "d958b1e4e91526259bf719f0d01355767a9fdcbfdeb93390cd985808c6d8844f",
+      "report_sha256": "d4cf5a01ddfa77e15ba988db557aa344c3a842eab879d9123fc2bdf8d4c9ec9c",
       "counts": {
-        "HIGH": 105,
+        "HIGH": 88,
         "CRITICAL": 1
       },
       "findings": [
@@ -3926,28 +3742,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -3998,28 +3798,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -4070,28 +3854,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -4142,28 +3910,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -4214,28 +3966,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -4286,28 +4022,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -4358,28 +4078,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -4430,28 +4134,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -4702,14 +4390,6 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.24.6",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97048",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.24.6",
@@ -4737,9 +4417,9 @@
     },
     {
       "image": "mongo-express:1.0.2-20-alpine3.19@sha256:1aae0077525133249133d42980ba23998712a1077e02ac0ac295b50a7a79d550",
-      "report_sha256": "e0ba3358ab86ff26baddce661f6c0bfcdcaaaa486cce60207ec217dc50c91ef1",
+      "report_sha256": "ee707b3af224f25c5a95b019b6ead83c3802c7895d8fbec3495164fa1b1b1c39",
       "counts": {
-        "HIGH": 66,
+        "HIGH": 68,
         "CRITICAL": 6
       },
       "findings": [
@@ -4968,6 +4648,14 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-64756"
         },
         {
+          "VulnerabilityID": "CVE-2026-93750",
+          "PkgName": "http-cache-semantics",
+          "InstalledVersion": "4.1.1",
+          "FixedVersion": "4.3.0",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-93750"
+        },
+        {
           "VulnerabilityID": "CVE-2024-29415",
           "PkgName": "ip",
           "InstalledVersion": "2.0.0",
@@ -5118,6 +4806,14 @@
           "FixedVersion": "0.1.13",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-4867"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-127109",
+          "PkgName": "promzard",
+          "InstalledVersion": "1.0.2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-127109"
         },
         {
           "VulnerabilityID": "CVE-2026-90711",
@@ -5323,9 +5019,9 @@
     },
     {
       "image": "mysql:8.4.13.1@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac",
-      "report_sha256": "677deb752356072b08287860f89f3ef8072cb9b4811841f5509a1dbf869d8369",
+      "report_sha256": "e988ed93f30e6cfd8db9192d90eedd792eaf5dab46a95157ccbc64fea3e925c1",
       "counts": {
-        "HIGH": 46,
+        "HIGH": 49,
         "CRITICAL": 2
       },
       "findings": [
@@ -5392,6 +5088,38 @@
           "FixedVersion": "2.9.13-18.el9_9.2",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137075"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-154739",
+          "PkgName": "sqlite-libs",
+          "InstalledVersion": "3.34.1-12.el9_9",
+          "FixedVersion": "3.34.1-13.el9_9",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-154739"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-154740",
+          "PkgName": "sqlite-libs",
+          "InstalledVersion": "3.34.1-12.el9_9",
+          "FixedVersion": "3.34.1-13.el9_9",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-154740"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-154741",
+          "PkgName": "sqlite-libs",
+          "InstalledVersion": "3.34.1-12.el9_9",
+          "FixedVersion": "3.34.1-13.el9_9",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-154741"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-154742",
+          "PkgName": "sqlite-libs",
+          "InstalledVersion": "3.34.1-12.el9_9",
+          "FixedVersion": "3.34.1-13.el9_9",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-154742"
         },
         {
           "VulnerabilityID": "CVE-2026-144304",
@@ -5682,14 +5410,6 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.24.6",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97048",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.24.6",
@@ -5717,9 +5437,9 @@
     },
     {
       "image": "passbolt/passbolt:5.19.0-1-ce-non-root@sha256:9b64b8b4e6bfb9757432f684e077458398da8a916aadda022f2c20a5631eb0e1",
-      "report_sha256": "c7dccdaab913678e6a7eafb0584a67aa2ca1437a13555711e16490424cbc09d3",
+      "report_sha256": "14dee04ad86f165a28e3ac414d69d2510c572787cffdcb777bdc23dcdce86ca4",
       "counts": {
-        "HIGH": 118,
+        "HIGH": 124,
         "CRITICAL": 1
       },
       "findings": [
@@ -5868,6 +5588,14 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "krb5-locales",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-54369",
           "PkgName": "libacl1",
           "InstalledVersion": "2.3.2-2+b1",
@@ -5916,12 +5644,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-136270"
         },
         {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc-bin",
+          "InstalledVersion": "2.41-12+deb13u5",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
           "VulnerabilityID": "CVE-2026-136270",
           "PkgName": "libc6",
           "InstalledVersion": "2.41-12+deb13u5",
           "FixedVersion": "2.41-12+deb13u6",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-136270"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.41-12+deb13u5",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
         },
         {
           "VulnerabilityID": "CVE-2026-12064",
@@ -5988,12 +5732,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libgssapi-krb5-2",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-137717",
           "PkgName": "libk5crypto3",
           "InstalledVersion": "1.21.3-5+deb13u2",
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libk5crypto3",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-137717",
@@ -6004,12 +5764,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libkrb5-3",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-137717",
           "PkgName": "libkrb5support0",
           "InstalledVersion": "1.21.3-5+deb13u2",
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libkrb5support0",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-76642",
@@ -6636,14 +6412,6 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.3",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97048",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.3",
@@ -6679,9 +6447,9 @@
     },
     {
       "image": "phpmyadmin:5.2.3-apache@sha256:71ef851deb993e6afa458affe78990e7326cd5fdd5fae2d283121a0d5d26fc65",
-      "report_sha256": "ca4290fc4899b03b3fa688e5ea1ca84f561fef006a38186137befb930e75d31c",
+      "report_sha256": "6586ffe70715b97d39ceb437eb02c245a2fe40fbb68066a2397d759d5ab45f03",
       "counts": {
-        "HIGH": 120,
+        "HIGH": 128,
         "CRITICAL": 8
       },
       "findings": [
@@ -6846,6 +6614,38 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-78410"
         },
         {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc-bin",
+          "InstalledVersion": "2.41-12+deb13u6",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc-dev-bin",
+          "InstalledVersion": "2.41-12+deb13u6",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.41-12+deb13u6",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-146838",
+          "PkgName": "libc6-dev",
+          "InstalledVersion": "2.41-12+deb13u6",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146838"
+        },
+        {
           "VulnerabilityID": "CVE-2026-12064",
           "PkgName": "libcurl4t64",
           "InstalledVersion": "8.14.1-2+deb13u7",
@@ -6918,12 +6718,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libgssapi-krb5-2",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-137717",
           "PkgName": "libk5crypto3",
           "InstalledVersion": "1.21.3-5+deb13u2",
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libk5crypto3",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-137717",
@@ -6934,12 +6750,28 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
         },
         {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libkrb5-3",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
+        },
+        {
           "VulnerabilityID": "CVE-2026-137717",
           "PkgName": "libkrb5support0",
           "InstalledVersion": "1.21.3-5+deb13u2",
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-137717"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-144713",
+          "PkgName": "libkrb5support0",
+          "InstalledVersion": "1.21.3-5+deb13u2",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-144713"
         },
         {
           "VulnerabilityID": "CVE-2026-76642",
@@ -7633,7 +7465,7 @@
           "VulnerabilityID": "CVE-2026-45073",
           "PkgName": "symfony/cache",
           "InstalledVersion": "v5.4.46",
-          "FixedVersion": "6.3.0, 6.4.0, 5.1.0, 5.2.0, 5.4.0, 6.1.0, 6.2.0, 7.3.0, 3.0.0, 4.0.0, 6.4.40, 7.2.0, 8.0.12, 5.0.0, 5.3.0, 5.4.52, 7.4.12, 7.1.0, 7.4.0",
+          "FixedVersion": "3.0.0, 4.0.0, 5.2.0, 5.4.0, 5.4.52, 6.4.40, 7.4.12, 8.0.12, 6.4.0, 5.0.0, 5.1.0, 6.1.0, 6.2.0, 6.3.0, 7.3.0, 7.4.0, 5.3.0, 7.1.0, 7.2.0",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-45073"
         },
@@ -7697,7 +7529,7 @@
           "VulnerabilityID": "CVE-2026-46638",
           "PkgName": "twig/twig",
           "InstalledVersion": "v3.11.3",
-          "FixedVersion": "3.26.0, 2.0.0, 3.0.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.26.0",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46638"
         },
@@ -7705,7 +7537,7 @@
           "VulnerabilityID": "CVE-2026-48808",
           "PkgName": "twig/twig",
           "InstalledVersion": "v3.11.3",
-          "FixedVersion": "2.0.0, 3.0.0, 3.27.0",
+          "FixedVersion": "3.0.0, 3.27.0, 2.0.0",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-48808"
         }
@@ -7713,9 +7545,9 @@
     },
     {
       "image": "portainer/agent:2.45.6@sha256:ad0da6eb9c15136cbb31b4da6fd4cf0a28e47cdb37e2ed191f2be41af561c30d",
-      "report_sha256": "505800ad921fdd521d76ba6229743399f833f3bb786019088479ce86a7635479",
+      "report_sha256": "477f2dbbcb52363da72d97061ace0ce0efa121cb36c6428de1892682905586d9",
       "counts": {
-        "HIGH": 8
+        "HIGH": 10
       },
       "findings": [
         {
@@ -7741,6 +7573,14 @@
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-42306"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-92543",
+          "PkgName": "github.com/docker/docker",
+          "InstalledVersion": "v28.5.2+incompatible",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-92543"
         },
         {
           "VulnerabilityID": "CVE-2026-33747",
@@ -7781,14 +7621,22 @@
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-42306"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-92543",
+          "PkgName": "github.com/docker/docker",
+          "InstalledVersion": "v28.5.2+incompatible",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-92543"
         }
       ]
     },
     {
       "image": "portainer/portainer-ce:2.45.6@sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f",
-      "report_sha256": "309cf1218f6cec26c99099d27dece3c28c8901c78220cff45f31f005268165bb",
+      "report_sha256": "4a858b6264be04d056078eec6f615c8e60679388a76b9d93b45e2247e4398553",
       "counts": {
-        "HIGH": 6
+        "HIGH": 7
       },
       "findings": [
         {
@@ -7814,6 +7662,14 @@
           "FixedVersion": null,
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-42306"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-92543",
+          "PkgName": "github.com/docker/docker",
+          "InstalledVersion": "v28.5.2+incompatible",
+          "FixedVersion": null,
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-92543"
         },
         {
           "VulnerabilityID": "CVE-2026-33747",
@@ -7843,9 +7699,9 @@
     },
     {
       "image": "prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
-      "report_sha256": "798467c0e2c4d25329ccb542a1a6629dc8b0309e74443ca4ce479f230aa1dee1",
+      "report_sha256": "a7a74dcce8adef0336a9f70a930c6c9ffe764a1a210c04c5acf1ed37e211cf15",
       "counts": {
-        "HIGH": 18
+        "HIGH": 14
       },
       "findings": [
         {
@@ -7865,28 +7721,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.4",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.4",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -7937,28 +7777,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.61.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.4",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.4",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -7996,9 +7820,9 @@
     },
     {
       "image": "prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e",
-      "report_sha256": "614567154d76bd0e9e412113ed1f4c8263262729a3eea359910a08d0e00f5771",
+      "report_sha256": "1f7bbc96581f936cb13cc001aa7a9520b630277206710c695223373ce788ce44",
       "counts": {
-        "HIGH": 8
+        "HIGH": 6
       },
       "findings": [
         {
@@ -8010,28 +7834,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.4",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.4",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -8069,9 +7877,9 @@
     },
     {
       "image": "prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe",
-      "report_sha256": "1ac5fb8f2b9fc4e0bcd486f0ae74dd225c2b29e3fc821f5b53f8c8387da80ffd",
+      "report_sha256": "c140ad07d6827dc280979d9f3f25b30678110c15c119d4220582f9660571f97c",
       "counts": {
-        "HIGH": 8
+        "HIGH": 6
       },
       "findings": [
         {
@@ -8083,28 +7891,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.62.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.4",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.4",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -8142,9 +7934,9 @@
     },
     {
       "image": "prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c",
-      "report_sha256": "9607950bd1ec66684291f6850b0ca018c97dcd2d396dda0b0500bc7ee8501ff7",
+      "report_sha256": "0558314e7efae2356b7dcd29cd95cd592d17f2c3f923854de6f118657b921ba8",
       "counts": {
-        "HIGH": 16
+        "HIGH": 12
       },
       "findings": [
         {
@@ -8156,28 +7948,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.4",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.4",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",
@@ -8220,28 +7996,12 @@
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
         },
         {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "golang.org/x/net",
-          "InstalledVersion": "v0.63.0",
-          "FixedVersion": "0.64.0",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
-        },
-        {
           "VulnerabilityID": "CVE-2026-97044",
           "PkgName": "stdlib",
           "InstalledVersion": "v1.27.4",
           "FixedVersion": "1.26.12, 1.27.5",
           "Severity": "HIGH",
           "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044"
-        },
-        {
-          "VulnerabilityID": "CVE-2026-97047",
-          "PkgName": "stdlib",
-          "InstalledVersion": "v1.27.4",
-          "FixedVersion": "1.26.12, 1.27.5",
-          "Severity": "HIGH",
-          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047"
         },
         {
           "VulnerabilityID": "CVE-2026-97048",

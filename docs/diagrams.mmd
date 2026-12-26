@@ -1,6 +1,6 @@
 flowchart TB
   Users[HTTPS clients] -->|80 and 443| Edge[Traefik]
-  Edge -->|traefik-net| Apps[Application services]
+  Edge -->|per-backend encrypted overlays| Apps[Application services]
   Apps -->|Private overlays| DB[Databases]
   DB --> Data[(Data volumes)]
   Edge -.->|Discovery reads| Proxy[HAProxy]

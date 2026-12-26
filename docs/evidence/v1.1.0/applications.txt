@@ -1,0 +1,28 @@
+PASS  30 direct cross-site backend connections blocked
+PASS  awka-wp.swarm.test/wp-admin/install.php?step=1  anonymous=200  verified=200
+PASS  awka-wp own database OK, denied on 5 other schemas (MySQL 1044)
+PASS  elysium-empyrean.swarm.test/wp-admin/install.php?step=1  anonymous=200  verified=200
+PASS  elysium-empyrean own database OK, denied on 5 other schemas (MySQL 1044)
+PASS  invoice-plus.swarm.test/wp-admin/install.php?step=1  anonymous=401  verified=200
+PASS  invoice-plus own database OK, denied on 5 other schemas (MySQL 1044)
+PASS  online-resume.swarm.test/wp-admin/install.php?step=1  anonymous=200  verified=200
+PASS  online-resume own database OK, denied on 5 other schemas (MySQL 1044)
+PASS  rotaract-casa-culture.swarm.test/wp-admin/install.php?step=1  anonymous=200  verified=200
+PASS  rotaract-casa-culture own database OK, denied on 5 other schemas (MySQL 1044)
+PASS  school-plus.swarm.test/wp-admin/install.php?step=1  anonymous=401  verified=200
+PASS  school-plus own database OK, denied on 5 other schemas (MySQL 1044)
+PASS  por.swarm.test  403 outside administrator CIDR
+PASS  mongo-panel.swarm.test  403 outside administrator CIDR
+PASS  por.swarm.test/api/status  anonymous=200  verified=200
+PASS  por source 198.18.0.3 denied while 198.18.0.2 is allowed
+PASS  mongo-panel source 198.18.0.3 denied while 198.18.0.2 is allowed
+PASS  mongo-panel.swarm.test/  anonymous=401  verified=200
+PASS  pip.swarm.test/login  anonymous=401  verified=200
+PASS  admin.swarm.test/  anonymous=401  verified=200
+PASS  dev.swarm.test/  anonymous=401  verified=200
+PASS  bi.swarm.test/login/  anonymous=200  verified=200
+PASS  passvault.swarm.test/healthcheck/status.json  anonymous=200  verified=200
+PASS  glpi.swarm.test/  anonymous=200  verified=200
+PASS  21 running services enforce CPU and memory limits
+PASS  30 cross-site schema selections denied
+PASS  15 stacks, 21 services, 15 HTTPS routers

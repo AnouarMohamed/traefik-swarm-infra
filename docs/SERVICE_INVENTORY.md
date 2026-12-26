@@ -4,7 +4,7 @@
 
 | Folder | Stack/service role | Main dependencies | Public exposure model |
 | --- | --- | --- | --- |
-| `traefik/` | edge proxy | `traefik-net`, ACME storage, htpasswd secret | dashboard and routers |
+| `traefik/` | edge proxy | per-backend `edge-*` overlays, ACME storage, htpasswd secret | dashboard and routers |
 | `portainer/` | Swarm management UI and agent | Docker socket/agent, volume | Traefik route |
 | `jenkins/` | CI/CD | persistent home volume | Traefik route |
 | `glpi/` | ITSM app | database, files | Traefik route |
