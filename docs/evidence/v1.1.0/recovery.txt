@@ -1,0 +1,6 @@
+PASS  edge_replacement  16.571s  {'previous': '024f92b38777', 'replacement': '4a3fed852093', 'first_probe': 0, 'final_http': 200}
+PASS  secret_rotation  18.137s  {'old_http': 401, 'new_http': 200, 'version': 'traefik-users-v2'}
+PASS  app_rollback  13.861s  {'failure_http': 0, 'restored_http': 200, 'rollback_to_http_seconds': 3.542, 'state': 'rollback_completed'}
+proof.sql.gz: OK
+proof.sql.gz: OK
+PASS  mysql_restore  0.145s  {'source': '348ab05305fc', 'target': '1f452d2dcf6f', 'rows': 500, 'archive_bytes': 22084, 'sha256': '1a0a31d07e530f37fe4cc126862090a59b4e65a58c116e15ddbd68323c0d2a20', 'match': True}

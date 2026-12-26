@@ -1,0 +1,49 @@
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+nl3kqq4e5d6shy60pvj8sok9p
+5naui8edawrh3chj3guljrocn
+omnc97mn9jwcfpjv1333iqph1
+j2zdxrko8jdm99wa2glybz1og
+2owru3y5uqz094va70rm0ga33
+52hjw5taeqa449d1hgkdd2bsx
+up7fat5rkp0f8yj06s5wxl6az
+kcb9tgc79kuwfsrux98t5zhe0
+i4r28dnl5trhlu04vvotgkqqs
+optfbk2lroge1qv36zw8gft23
+wtddtlbcswfwhrmuosxms5vcn
+lpw8st2rcsw4nitixzuasl7na
+s7slsdph06tz2164gl31apzjf
+bjlxhhkrnr7gfdm4b8kdr7a5c
+gw80efxugdnw6auoxjwsdhfto
+letsencrypt
+traefik-logs
+Edge user 65532:65532, image sha256:9376152aa1c45e71b11aaa19bad73e469ac1aae15f873358b03adc047b310ff6
+edge.crt: OK
+edge.crt: OK
+issuer=CN = Disposable Swarm lab CA
+notBefore=Dec 22 14:03:05 2026 GMT
+notAfter=Dec 23 14:03:05 2026 GMT
+sha256 Fingerprint=A9:7D:AA:BC:F2:BF:3D:80:ED:0C:0E:7D:53:94:EF:ED:84:1D:AF:AD:46:AE:43:17:0D:B8:1D:99:DC:E7:49:F4
+Creating network traefik_telemetry
+Creating network traefik_discovery
+Creating config traefik_discovery-v1
+Creating config traefik_tls-file
+Creating config traefik_tls-cert
+Creating service traefik_RP
+Creating service traefik_docker-api
+ID             NAME                 MODE         REPLICAS   IMAGE                   PORTS
+u5sk4i4oypof   traefik_RP           replicated   1/1        ito/edge:ci             
+3kg67w7wizqs   traefik_docker-api   replicated   1/1        haproxy:3.2.29-alpine   
+PASS  HTTPS verified the lab certificate chain and loopback identity
+PASS  HTTPS rejected a hostname outside the certificate SANs (curl 60)
+HTTP 301  redirect  http://127.0.0.1/dashboard/  (expected 301)
+HTTP 401  anonymous  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 401  wrong-password  https://127.0.0.1/dashboard/  (expected 401)
+HTTP 200  authenticated  https://127.0.0.1/dashboard/  (expected 200)
+HTTP 404  unknown-host  https://127.0.0.1/dashboard/  (expected 404)
+Discovery proxy GET /services returned 200 (expected 200)
+Discovery proxy GET /secrets returned 403 (expected 403)
+Discovery proxy GET /containers/json returned 403 (expected 403)
+Discovery proxy POST /_ping returned 403 (expected 403)
+ID                          NAME                   IMAGE                                                                                           NODE              DESIRED STATE   CURRENT STATE           ERROR     PORTS
+pxupac35qopynahbkjgxzt5cd   traefik_RP.1           ito/edge:ci                                                                                     ip-10-0-142-200   Running         Running 8 seconds ago             *:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:443->8443/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp,*:80->8080/tcp
+hgpwj3mx9jrw5bujg5lgkqgwr   traefik_docker-api.1   haproxy:3.2.29-alpine@sha256:eb3d4d5e5fa85cdcd6411e6408c059503c4cdfb51482845cd50c4e38a54b69cc   ip-10-0-142-200   Running         Running 4 seconds ago             

@@ -1,0 +1,5 @@
+Verified OK
+recovery.png: OK
+PASS  SHA-256 rejected a one-byte change to the recovery screenshot
+recovery.png: OK
+PASS  Cosign rejected the rewritten checksum list

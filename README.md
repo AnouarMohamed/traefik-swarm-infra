@@ -6,55 +6,63 @@ This repository runs six WordPress sites, MySQL, MongoDB, Superset, Passbolt, GL
 
 ## Hardening verification
 
-The [hardening evidence](docs/evidence/hardening/README.md) verifies host publication with separate allowed and denied clients. All 21 catalog services now have resource limits and all HTTPS routers have rate limiting. The lab also blocks 30 direct cross-site backend connections, delivers an alert to a test webhook, and restores 20 encrypted cold volume archives with matching bytes. [Deployment migration notes](docs/HARDENING.md) describe the changed contracts.
+The [hardening evidence](docs/evidence/README.md#v110--backend-isolation-webhook-delivery-and-encrypted-recovery) verifies host publication with separate allowed and denied clients. All 21 catalog services now have resource limits and all HTTPS routers have rate limiting. The lab also blocks 30 direct cross-site backend connections, delivers an alert to a test webhook, and restores 20 encrypted cold volume archives with matching bytes. [Deployment migration notes](docs/HARDENING.md) describe the changed contracts.
 
 The [full upstream scan inventory](docs/evidence/catalog-review/findings.json) contains unresolved findings, including 16 critical findings with listed fixes. A successful inventory job means scans completed. It does not mean those images satisfy the release vulnerability gate.
 
 ## Verified CI deployment
 
-The [v1.0.0 release job](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/50385329516) deployed **15 stacks and 21 services** on a disposable Swarm. Traefik served **15 HTTPS routes**. The dashboard also counts the redirect, ping and metrics routers. Click any screenshot to view it at full resolution.
+The [v1.1.0 release job](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/51076237373) deployed **15 stacks and 21 services** on a disposable Swarm. Traefik served **15 HTTPS routes**. The dashboard also counts the redirect, ping and metrics routers. Click any screenshot to view it at full resolution.
 
-[![Traefik dashboard showing 18 healthy HTTP routers, 20 services and 9 middlewares](docs/evidence/v1.0.0/catalog-dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/catalog-dashboard.png)
+[![Traefik dashboard showing 18 healthy HTTP routers, 20 services and 9 middlewares](docs/evidence/v1.1.0/catalog-dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/catalog-dashboard.png)
 
-[View all running services](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/services.png) · [Read the router table](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/catalog-routers.png) · [Inspect the report and image IDs](docs/evidence/v1.0.0/applications.json)
+[View all running services](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/services.png) · [Read the router table](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/catalog-routers.png) · [Inspect the report and image IDs](docs/evidence/v1.1.0/applications.json)
 
 ### Site isolation and access control
 
-All six WordPress accounts queried their own schema. MySQL denied all **30 cross-site schema selections**. Portainer and Mongo Express both returned 403 before the client entered the allowlist. The Docker API proxy permitted service discovery and denied secret reads, container listing and writes.
+All six WordPress accounts queried their own schema. MySQL denied all **30 cross-site schema selections**. Portainer and Mongo Express allowed source 198.18.0.2 while rejecting 198.18.0.3. Separate backend networks blocked all **30 direct cross-site connections**. The Docker API proxy permitted service discovery and denied secret reads, container listing and writes.
 
-[![Terminal showing the six WordPress schema checks, denied admin requests and HTTPS responses](docs/evidence/v1.0.0/applications.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/applications.png)
+[![Terminal showing the six WordPress schema checks, denied admin requests and HTTPS responses](docs/evidence/v1.1.0/applications.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/applications.png)
 
-[Read the application probes](docs/evidence/v1.0.0/applications.txt) · [Check TLS and Docker API results](docs/evidence/v1.0.0/smoke.log) · [See Conftest block a public MongoDB port](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/policy.png) · [Check tamper detection](docs/evidence/v1.0.0/integrity.txt)
+[Read the application probes](docs/evidence/v1.1.0/applications.txt) · [Check TLS and Docker API results](docs/evidence/v1.1.0/smoke.log) · [See Conftest block a public MongoDB port](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/policy.png) · [Check tamper detection](docs/evidence/v1.1.0/integrity.txt)
 
 ### Monitoring and alerting
 
-The test triggered an alert with a burst of anonymous requests. The Prometheus API counted 95 HTTPS requests. By the time Grafana refreshed, the counter had reached 99. Both showed **28 authentication challenges**, matching the 28 HTTP 401 records in Loki. The estimated p95 latency was 4.7 ms on loopback.
+The test triggered an alert with a burst of anonymous requests. Prometheus and Grafana counted 100 HTTPS requests and **28 authentication challenges**, matching the 28 HTTP 401 records in Loki. Alertmanager delivered the firing alert to the test webhook. The estimated p95 latency was 4.7 ms on loopback.
 
-[![Live Grafana charts showing traffic, p95 latency, HTTP 401 responses and the firing alert](docs/evidence/v1.0.0/grafana.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/grafana.png)
+[![Live Grafana charts showing traffic, p95 latency, HTTP 401 responses and the firing alert](docs/evidence/v1.1.0/grafana.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/grafana.png)
 
-[Open the Loki logs](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/loki.png) · [See the active alert](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/alertmanager.png) · [Read the query results](docs/evidence/v1.0.0/monitoring.json) · [Reproduce monitoring](docs/OBSERVABILITY.md)
+[Open the Loki logs](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/loki.png) · [See the active alert](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/alertmanager.png) · [Read the query results](docs/evidence/v1.1.0/monitoring.json) · [Reproduce monitoring](docs/OBSERVABILITY.md)
 
 ### Recovery drills
 
-Swarm restored authenticated HTTPS **15.827 seconds** after the test killed the Traefik container. In a separate drill, a bad deployment paused. The original backend responded **3.551 seconds** after rollback began. The same runner rotated the dashboard secret and restored 500 MySQL rows to an empty volume. Every row matched.
+Swarm restored authenticated HTTPS **16.571 seconds** after the test killed the Traefik container. In a separate drill, a bad deployment paused. The original backend responded **3.542 seconds** after rollback began. The same runner rotated the dashboard secret and restored 500 MySQL rows to an empty volume. Every row matched.
 
-[![Swarm replacement and rollback status, old and new credential responses and restored MySQL hash](docs/evidence/v1.0.0/recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/recovery.png)
+[![Swarm replacement and rollback status, old and new credential responses and restored MySQL hash](docs/evidence/v1.1.0/recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/recovery.png)
 
-[Inspect timing and hashes](docs/evidence/v1.0.0/recovery.json) · [Read the drill procedure](docs/RECOVERY.md) · [See the Cosign check](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/6e0c6cc29fbcb50c67144a4ab8022b71b7fccda7/docs/evidence/v1.0.0/signature.png) · [Browse every screenshot](docs/evidence/README.md)
+[Inspect timing and hashes](docs/evidence/v1.1.0/recovery.json) · [Read the drill procedure](docs/RECOVERY.md) · [See the Cosign check](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/signature.png) · [Browse every screenshot](docs/evidence/README.md)
 
-Two disposable single-manager Swarms ran these tests using temporary credentials, loopback and a per-run certificate authority. Both used the released edge image. The lab checks startup and selected application paths. Public ACME, production backups and multi-node failover remain operator checks.
+Two disposable single-manager Swarms ran these tests using temporary credentials, loopback, isolated client namespaces and a per-run certificate authority. Both used the released edge image. The lab checks startup and selected application paths. Public ACME, production backups and multi-node failover remain operator checks.
+
+### Encrypted volume recovery
+
+The cold backup drill stopped catalog writers, captured **20 volumes**, encrypted their archives with restic and restored matching bytes to a fresh directory in **83.475 seconds**. This covers application files, databases and Passbolt GPG/JWT keys. Application startup from these archives, external secret recovery and off-site recovery remain operator checks.
+
+[![Real terminal capture of all 20 matching restored archives](docs/evidence/v1.1.0/volume-recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/volume-recovery.png)
+
+[Archive recovery report](docs/evidence/v1.1.0/volume-recovery.json) · [Backup procedure](docs/BACKUP_AND_RESTORE.md) · [Review and portfolio assessment](docs/REVIEW.md)
 
 ## Signed packages
 
-| Linux amd64 image | GitHub Container Registry | Verified v1.0.0 reference |
+| Linux amd64 image | GitHub Container Registry | Verified v1.1.0 reference |
 | --- | --- | --- |
-| [Edge](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fedge) | `ghcr.io/anouarmohamed/traefik-swarm-infra/edge` | [Digest](docs/evidence/v1.0.0/edge.digest.txt) · [Dockerfile](traefik/Dockerfile) |
-| [WordPress](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fwordpress) | `ghcr.io/anouarmohamed/traefik-swarm-infra/wordpress` | [Digest](docs/evidence/v1.0.0/wordpress.digest.txt) · [Dockerfile](wordpress-apps/Dockerfile) |
-| [Superset](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fsuperset) | `ghcr.io/anouarmohamed/traefik-swarm-infra/superset` | [Digest](docs/evidence/v1.0.0/superset.digest.txt) · [Dockerfile](superset/Dockerfile) |
+| [Edge](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fedge) | `ghcr.io/anouarmohamed/traefik-swarm-infra/edge` | [Digest](docs/evidence/v1.1.0/edge.digest.txt) · [Dockerfile](traefik/Dockerfile) |
+| [WordPress](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fwordpress) | `ghcr.io/anouarmohamed/traefik-swarm-infra/wordpress` | [Digest](docs/evidence/v1.1.0/wordpress.digest.txt) · [Dockerfile](wordpress-apps/Dockerfile) |
+| [Superset](https://github.com/users/AnouarMohamed/packages/container/package/traefik-swarm-infra%2Fsuperset) | `ghcr.io/anouarmohamed/traefik-swarm-infra/superset` | [Digest](docs/evidence/v1.1.0/superset.digest.txt) · [Dockerfile](superset/Dockerfile) |
 
-[Download v1.0.0](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v1.0.0) for the source, Docker archives, registry digests, Syft SPDX inventories, Trivy reports, signatures and original captures. [Verify the release](docs/RELEASE.md) before loading any image. Deploy by digest.
+[Download v1.1.0](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v1.1.0) for the source, Docker archives, registry digests, Syft SPDX inventories, Trivy reports, the complete upstream scan archive, signatures and original captures. [Verify the release](docs/RELEASE.md) before loading any image. Deploy by digest.
 
-**Security review** · Trivy reported no high or critical findings in the edge. WordPress had 110 high findings and one critical finding in [Debian libxml2](https://security-tracker.debian.org/tracker/CVE-2026-6653), with no fix listed in the scan. Superset had 55 high findings, including six with fixes outside its dependency ranges. Review the [scan results](docs/evidence/README.md#image-signatures) and [Pillow compatibility override](docs/SECURITY.md#superset-dependency-review) before deployment.
+**Security review** · Trivy reported no high or critical findings in the edge. WordPress had 118 high findings and one critical finding in [Debian libxml2](https://security-tracker.debian.org/tracker/CVE-2026-6653), with no fix listed in the scan. Superset had 59 high findings, including six with fixes outside its dependency ranges. Review the [scan results](docs/evidence/README.md#image-signatures) and [Pillow compatibility override](docs/SECURITY.md#superset-dependency-review) before deployment.
 
 ## Run the checks
 

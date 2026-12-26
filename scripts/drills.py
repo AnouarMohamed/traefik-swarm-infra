@@ -79,7 +79,9 @@ def rotate(password):
 
 
 def update_state():
-    return docker("service", "inspect", APP, "--format", "{{.UpdateStatus.State}}")
+    # Swarm may not populate UpdateStatus immediately after a detached update.
+    # An empty state is pending; keep polling instead of failing the template.
+    return docker("service", "inspect", APP, "--format", "{{with .UpdateStatus}}{{.State}}{{end}}")
 
 
 def rollback():

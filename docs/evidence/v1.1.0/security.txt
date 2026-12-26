@@ -1,0 +1,117 @@
+Unable to find image 'zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f' locally
+docker.io/zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f: Pulling from zricethezav/gitleaks
+d49a2dee86fb: Pulling fs layer
+d92b655ae8e2: Pulling fs layer
+61fdfd7c0175: Pulling fs layer
+a43ab0c74cc4: Pulling fs layer
+a43ab0c74cc4: Waiting
+d49a2dee86fb: Verifying Checksum
+d49a2dee86fb: Download complete
+d92b655ae8e2: Verifying Checksum
+d92b655ae8e2: Download complete
+61fdfd7c0175: Verifying Checksum
+61fdfd7c0175: Download complete
+a43ab0c74cc4: Verifying Checksum
+a43ab0c74cc4: Download complete
+d49a2dee86fb: Pull complete
+d92b655ae8e2: Pull complete
+61fdfd7c0175: Pull complete
+a43ab0c74cc4: Pull complete
+Digest: sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+Status: Downloaded newer image for zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+[90m2:00PM[0m [32mINF[0m [1m46 commits scanned.[0m
+[90m2:00PM[0m [32mINF[0m [1mscanned ~1047209 bytes (1.05 MB) in 639ms[0m
+[90m2:00PM[0m [32mINF[0m [1mno leaks found[0m
+PASS  Gitleaks scanned Git history
+Unable to find image 'bridgecrew/checkov:3.4.15@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc' locally
+docker.io/bridgecrew/checkov@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc: Pulling from bridgecrew/checkov
+40748add9f4f: Pulling fs layer
+ac4f3e55c849: Pulling fs layer
+03bf319e97a9: Pulling fs layer
+7cb68d39cd28: Pulling fs layer
+38424ae9899e: Pulling fs layer
+d4ee2d7032e2: Pulling fs layer
+7bc4a7ece02f: Pulling fs layer
+a7c023c3c6d5: Pulling fs layer
+7415747d8d41: Pulling fs layer
+7cb68d39cd28: Waiting
+38424ae9899e: Waiting
+d4ee2d7032e2: Waiting
+7bc4a7ece02f: Waiting
+a7c023c3c6d5: Waiting
+7415747d8d41: Waiting
+ac4f3e55c849: Verifying Checksum
+ac4f3e55c849: Download complete
+7cb68d39cd28: Verifying Checksum
+7cb68d39cd28: Download complete
+03bf319e97a9: Verifying Checksum
+03bf319e97a9: Download complete
+40748add9f4f: Verifying Checksum
+40748add9f4f: Download complete
+7bc4a7ece02f: Download complete
+a7c023c3c6d5: Verifying Checksum
+a7c023c3c6d5: Download complete
+7415747d8d41: Verifying Checksum
+7415747d8d41: Download complete
+d4ee2d7032e2: Verifying Checksum
+d4ee2d7032e2: Download complete
+38424ae9899e: Verifying Checksum
+38424ae9899e: Download complete
+40748add9f4f: Pull complete
+ac4f3e55c849: Pull complete
+03bf319e97a9: Pull complete
+7cb68d39cd28: Pull complete
+38424ae9899e: Pull complete
+d4ee2d7032e2: Pull complete
+7bc4a7ece02f: Pull complete
+a7c023c3c6d5: Pull complete
+7415747d8d41: Pull complete
+Digest: sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc
+Status: Downloaded newer image for bridgecrew/checkov@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc
+dockerfile scan results:
+
+Passed checks: 100, Failed checks: 0, Skipped checks: 0
+
+
+PASS  Checkov Dockerfiles
+Unable to find image 'aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36' locally
+docker.io/aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36: Pulling from aquasec/trivy
+7b229517ed22: Pulling fs layer
+82ef52dae778: Pulling fs layer
+7bf7b88f0919: Pulling fs layer
+80797454ceb7: Pulling fs layer
+80797454ceb7: Waiting
+7b229517ed22: Verifying Checksum
+7b229517ed22: Download complete
+80797454ceb7: Verifying Checksum
+80797454ceb7: Download complete
+82ef52dae778: Verifying Checksum
+82ef52dae778: Download complete
+7b229517ed22: Pull complete
+7bf7b88f0919: Verifying Checksum
+82ef52dae778: Pull complete
+7bf7b88f0919: Pull complete
+80797454ceb7: Pull complete
+Digest: sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+Status: Downloaded newer image for aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-22T14:01:12Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-22T14:01:12Z	INFO	[checks-client] Need to update the checks bundle
+2026-12-22T14:01:12Z	INFO	[checks-client] Downloading the checks bundle...
+234.57 KiB / 234.57 KiB [------------------------------------------------------] 100.00% ? p/s 100ms2026-12-22T14:01:14Z	INFO	Detected config files	num=3
+
+Report Summary
+
+┌───────────────────────────┬────────────┬───────────────────┐
+│          Target           │    Type    │ Misconfigurations │
+├───────────────────────────┼────────────┼───────────────────┤
+│ superset/Dockerfile       │ dockerfile │         0         │
+├───────────────────────────┼────────────┼───────────────────┤
+│ traefik/Dockerfile        │ dockerfile │         0         │
+├───────────────────────────┼────────────┼───────────────────┤
+│ wordpress-apps/Dockerfile │ dockerfile │         0         │
+└───────────────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+PASS  Trivy configuration scan

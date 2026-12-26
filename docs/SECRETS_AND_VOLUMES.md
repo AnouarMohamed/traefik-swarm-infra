@@ -4,16 +4,16 @@ Supply external resources on the target Swarm. Use a password manager for the so
 
 | Stack | External Swarm secrets | Persistent state and networks |
 | --- | --- | --- |
-| Traefik | `traefik-users-v1`, selected by `TRAEFIK_USERS_SECRET` | `letsencrypt`, `traefik-logs`, `traefik-net` |
-| MySQL | `MYSQL_PRIME_ROOT_PASSWORD` | `mysql-vol`, `mysql-net` |
+| Traefik | `traefik-users-v1`, selected by `TRAEFIK_USERS_SECRET` | `letsencrypt`, `traefik-logs`, per-backend `edge-*` overlays |
+| MySQL | `MYSQL_PRIME_ROOT_PASSWORD` | `mysql-vol`, `mysql-net` for its admin UI, per-client `db-*` overlays |
 | MySQL development | `MYSQL_DEV_ROOT_PASSWORD` | `mysql-dev` volume and network |
-| Mongo | `MOONGO_ROOT_PASSWORD` (original spelling), `MONGO_EXPRESS_PASSWORD`, `MONGO_EXPRESS_SESSION`, `MONGO_EXPRESS_COOKIE` | `mongo-db` and `mongo-config` volumes, `mongo-db` network |
+| Mongo | `MONGO_ROOT_SECRET` selects the external name (legacy default `MOONGO_ROOT_PASSWORD`); mounted internally as `MONGO_ROOT_PASSWORD`, `MONGO_EXPRESS_PASSWORD`, `MONGO_EXPRESS_SESSION`, `MONGO_EXPRESS_COOKIE` | `mongo-db` and `mongo-config` volumes, `mongo-db` network |
 | Passbolt | `PASSBOLT_DB_DATABASE`, `PASSBOLT_DB_USER`, `PASSBOLT_DB_PASSWORD`, `PASSBOLT_ROOT_PASSWORD` | Stack-managed database, GPG and JWT volumes on a separate database network |
-| Superset | `superset-key-v1`, selected by `SUPERSET_KEY_SECRET` | `superset-vol`, `mysql-net` |
-| WordPress | `<site>-db-password` per site | External site volume, `mysql-net` and non-secret site settings in `.env` |
+| Superset | `superset-key-v1`, selected by `SUPERSET_KEY_SECRET` | `superset-vol`, `db-superset` |
+| WordPress | `<site>-db-password` per site | External site volume, `db-<site>` and non-secret site settings in `.env` |
 | Jenkins / GLPI / Portainer | Provision application credentials through their setup flows | External `jenkins-home`, stack-managed GLPI and Portainer data |
 
-All routed services also use `traefik-net`. Create external networks as overlays and ensure each volume exists on the intended node. An empty same-named volume on another node is a different dataset.
+Each routed service uses a dedicated encrypted `edge-*` overlay. Provision these with `scripts/provision-edge-networks.sh CONTEXT`; see [migration notes](HARDENING.md). Create database networks as internal overlays and ensure each volume exists on the intended node. An empty same-named volume on another node is a different dataset.
 
 ## Provisioning and rotation
 
