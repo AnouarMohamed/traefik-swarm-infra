@@ -30,31 +30,31 @@ The two disposable single-manager labs use temporary credentials and local TLS. 
 
 [Application report](v1.1.0/applications.json) · [Raw probes](v1.1.0/applications.txt) · [Monitoring report](v1.1.0/monitoring.json) · [Recovery timings](v1.1.0/recovery.json) · [Volume recovery scope](v1.1.0/volume-recovery.json) · [Policy output](v1.1.0/policy.txt)
 
-[![Application probes, separate client addresses and both isolation boundaries](v1.1.0/applications.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/applications.png)
+[![Application probes, separate client addresses and both isolation boundaries](v1.1.0/applications.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/applications.png)
 
-[![All 21 running Swarm services](v1.1.0/services.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/services.png)
+[![All 21 running Swarm services](v1.1.0/services.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/services.png)
 
-[![Encrypted recovery of 20 volume archives with matching hashes](v1.1.0/volume-recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/volume-recovery.png)
+[![Encrypted recovery of 20 volume archives with matching hashes](v1.1.0/volume-recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/volume-recovery.png)
 
-[![Live Grafana traffic, latency and resource metrics](v1.1.0/grafana.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/grafana.png)
+[![Live Grafana traffic, latency and resource metrics](v1.1.0/grafana.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/grafana.png)
 
-[![Actual Loki HTTP 401 access records](v1.1.0/loki.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/loki.png)
+[![Actual Loki HTTP 401 access records](v1.1.0/loki.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/loki.png)
 
-[![Firing alert in Alertmanager](v1.1.0/alertmanager.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/alertmanager.png)
+[![Firing alert in Alertmanager](v1.1.0/alertmanager.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/alertmanager.png)
 
-[![Edge replacement, credential rotation, rollback and MySQL restore](v1.1.0/recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/recovery.png)
+[![Edge replacement, credential rotation, rollback and MySQL restore](v1.1.0/recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/recovery.png)
 
-[![Policy checks and deliberate rejection of a published database port](v1.1.0/policy.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/policy.png)
+[![Policy checks and deliberate rejection of a published database port](v1.1.0/policy.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/policy.png)
 
-[![Cosign verifies the published edge digest](v1.1.0/signature.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/signature.png)
+[![Cosign verifies the published edge digest](v1.1.0/signature.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/signature.png)
 
-[![Full application catalog in Traefik](v1.1.0/catalog-dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/catalog-dashboard.png)
+[![Full application catalog in Traefik](v1.1.0/catalog-dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/catalog-dashboard.png)
 
-[![Full HTTPS router table](v1.1.0/catalog-routers.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/catalog-routers.png)
+[![Full HTTPS router table](v1.1.0/catalog-routers.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/catalog-routers.png)
 
-[![Recovery runner dashboard before fault injection](v1.1.0/dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/dashboard.png)
+[![Recovery runner dashboard before fault injection](v1.1.0/dashboard.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/dashboard.png)
 
-[![Recovery runner router rules](v1.1.0/routers.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/main/docs/evidence/v1.1.0/routers.png)
+[![Recovery runner router rules](v1.1.0/routers.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/routers.png)
 
 The scans report 0 high/critical findings for the edge, 118 high and 1 critical for WordPress, and 59 high for Superset. Six Superset high-severity records have listed fixes outside the selected dependency ranges. The upstream inventory has 16 critical records with listed fixes. Only the custom-image builds enforce the release vulnerability gate. See [security scope](../SECURITY.md) and the complete signed release reports.
 
