@@ -15,11 +15,11 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from lab import TEMP, docker, require_job_swarm, service_container, wait
+from lab import TEMP, HTTPS_ORIGIN, docker, require_job_swarm, service_container, wait
 
 EDGE = "traefik_RP"
 APP = "rollback-probe"
-DASHBOARD = "https://127.0.0.1/dashboard/"
+DASHBOARD = HTTPS_ORIGIN + "/dashboard/"
 TLS = ssl.create_default_context(cafile=str(TEMP / "lab-ca.crt"))
 RESULTS = {}
 
@@ -32,7 +32,7 @@ def response(password=None):
         url = DASHBOARD
     else:
         headers["Host"] = "rollback.invalid"
-        url = "https://127.0.0.1/"
+        url = HTTPS_ORIGIN + "/"
     try:
         with urlopen(Request(url, headers=headers), context=TLS, timeout=2) as result:
             return result.status, result.read()

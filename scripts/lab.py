@@ -6,6 +6,8 @@ import time
 from pathlib import Path
 
 TEMP = Path(os.environ["RUNNER_TEMP"])
+HTTPS_PORT = int(os.environ.get("LAB_HTTPS_PORT", "18443"))
+HTTPS_ORIGIN = f"https://127.0.0.1:{HTTPS_PORT}"
 
 
 def require_job_swarm():

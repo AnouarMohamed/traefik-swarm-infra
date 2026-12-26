@@ -14,6 +14,8 @@ permissions:
 # The verification branch rehearses the tag-only image transfer without write permissions.
 env:
   USE_CANDIDATES: ${{ github.ref_type == 'tag' || github.ref == 'refs/heads/verify/swarm' }}
+  LAB_HTTP_PORT: '18080'
+  LAB_HTTPS_PORT: '18443'
 
 defaults:
   run:
@@ -310,6 +312,6 @@ jobs:
             echo
             echo "Review unresolved findings before use. The three custom-image builds block fixable critical vulnerabilities and fixable high-severity OS vulnerabilities. The full upstream inventory in catalog-scans.tar.gz reports findings without applying that gate; it contains unresolved critical findings."
             echo
-            echo "The single-node tests use loopback and isolated client namespaces, disposable credentials and local TLS. ACME is disabled in CI. This is a verified reference release, not a production-readiness certification."
+            echo "The single-node tests publish CI edge ports 18080/18443 and use loopback and isolated client namespaces, disposable credentials and local TLS. ACME is disabled in CI. This is a verified reference release, not a production-readiness certification."
           } > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" ./* --verify-tag --notes-file "$RUNNER_TEMP/notes.md"

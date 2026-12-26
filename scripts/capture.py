@@ -5,6 +5,7 @@ from base64 import b64encode
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from lab import HTTPS_ORIGIN
 
 
 def capture_edge(browser, catalog=False):
@@ -15,20 +16,20 @@ def capture_edge(browser, catalog=False):
                             device_scale_factor=1.5)
 
     def local_only(route):
-        if route.request.url.startswith("https://127.0.0.1/"):
+        if route.request.url.startswith(HTTPS_ORIGIN + "/"):
             route.continue_(headers={**route.request.headers, "Authorization": f"Basic {token}"})
         else:
             route.abort()
 
     page.route("**/*", local_only)
-    page.goto("https://127.0.0.1/dashboard/", wait_until="domcontentloaded")
+    page.goto(HTTPS_ORIGIN + "/dashboard/", wait_until="domcontentloaded")
     page.get_by_text("websecure").first.wait_for()
     page.evaluate("document.fonts.ready")
     # Wait until the browser has finished drawing the animated Traefik charts.
     page.wait_for_timeout(1800)
     page.screenshot(path=f"dist/{prefix}dashboard.png", animations="disabled",
                     clip={"x": 0, "y": 0, "width": 1600, "height": 695})
-    page.goto("https://127.0.0.1/dashboard/#/http/routers")
+    page.goto(HTTPS_ORIGIN + "/dashboard/#/http/routers")
     if catalog:
         page.get_by_text("awka-wp", exact=False).first.wait_for()
         page.wait_for_timeout(750)

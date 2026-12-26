@@ -4,7 +4,9 @@ set -euo pipefail
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && ${GITHUB_ACTIONS:-} == true ]]
 [[ $(docker info --format '{{.Swarm.LocalNodeState}}') == inactive ]]
 mkdir -p dist
-sudo ss -ltnp "( sport = :80 or sport = :443 )"
+export LAB_HTTP_PORT=${LAB_HTTP_PORT:-18080} LAB_HTTPS_PORT=${LAB_HTTPS_PORT:-18443}
+echo "CI host publication: HTTP $LAB_HTTP_PORT, HTTPS $LAB_HTTPS_PORT (deployment templates remain 80/443)"
+sudo ss -ltnp "( sport = :$LAB_HTTP_PORT or sport = :$LAB_HTTPS_PORT )"
 docker swarm init --advertise-addr "$(hostname -I | awk '{print $1}')" >/dev/null
 docker info --format '{{.Swarm.Cluster.ID}}' > "$RUNNER_TEMP/proof-swarm-id"
 docker network create --driver overlay traefik-net
@@ -23,18 +25,21 @@ fi
 docker image inspect "$TRAEFIK_IMAGE" --format 'Edge user {{.Config.User}}, image {{.Id}}'
 
 sed -e '/certificatesresolvers\./d' -e '/tls.certresolver=/d' \
+    -e "s/published: 80$/published: $LAB_HTTP_PORT/" \
+    -e "s/published: 443$/published: $LAB_HTTPS_PORT/" \
+    -e "/redirectscheme.scheme=https/a\\        - \"traefik.http.middlewares.redirect-to-https.redirectscheme.port=$LAB_HTTPS_PORT\"" \
     traefik/traefik.stack.yml > "$RUNNER_TEMP/edge.yml"
 cp traefik/docker-api.cfg "$RUNNER_TEMP/"
 scripts/lab-tls.sh
 docker stack deploy --resolve-image never -c "$RUNNER_TEMP/edge.yml" -c "$RUNNER_TEMP/tls-stack.yml" traefik
 trap 'docker stack ps --no-trunc traefik; docker service logs --tail 20 traefik_RP >&2' EXIT
-url=https://127.0.0.1/dashboard/
+url=https://127.0.0.1:$LAB_HTTPS_PORT/dashboard/
 auth="probe:$(<"$RUNNER_TEMP/dashboard-pass")"
 curl -4fsS --cacert "$RUNNER_TEMP/lab-ca.crt" --max-time 5 --retry 30 --retry-all-errors --retry-delay 3 -u "$auth" "$url" -o /dev/null
 docker stack services traefik
 echo 'PASS  HTTPS verified the lab certificate chain and loopback identity'
 if curl --silent --max-time 5 --cacert "$RUNNER_TEMP/lab-ca.crt" --noproxy '*' \
-    --resolve wrong.invalid:443:127.0.0.1 https://wrong.invalid/ -o /dev/null; then
+    --resolve "wrong.invalid:$LAB_HTTPS_PORT:127.0.0.1" "https://wrong.invalid:$LAB_HTTPS_PORT/" -o /dev/null; then
     echo 'Unexpected TLS acceptance for wrong.invalid' >&2
     exit 1
 else
@@ -49,7 +54,7 @@ check() {
     echo "HTTP $actual  $probe  ${*: -1}  (expected $expected)"
     [[ $actual == "$expected" ]]
 }
-check redirect 301 http://127.0.0.1/dashboard/
+check redirect 301 "http://127.0.0.1:$LAB_HTTP_PORT/dashboard/"
 check anonymous 401 "$url"
 check wrong-password 401 -u "probe:$(openssl rand -hex 12)" "$url"
 check authenticated 200 -u "$auth" "$url"

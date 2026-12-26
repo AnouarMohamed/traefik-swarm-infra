@@ -12,7 +12,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from capture import capture_edge, launch_chrome
-from lab import TEMP, docker, require_job_swarm, service_container, wait
+from lab import TEMP, HTTPS_PORT, docker, require_job_swarm, service_container, wait
 
 OUTPUT = Path("dist")
 SITES = sorted(Path("wordpress-apps").glob("*/*.stack.yml"))
@@ -26,7 +26,7 @@ SERVICES = {
     "jenkins-stack": "jenkins/jenkins-stack.yml",
     "glpi": "glpi/glpi.stack.yml",
 }
-REPORT = {"routes": {}, "sites": {}}
+REPORT = {"routes": {}, "sites": {}, "https_port": HTTPS_PORT}
 CLIENT_NAMESPACE = False
 
 
@@ -63,7 +63,7 @@ def probe(host, path="/", auth=None, source=None):
         (["sudo", "ip", "netns", "exec", "proof-client"] if CLIENT_NAMESPACE else []) +
         ["curl", *(["--interface", source] if source else []), "--silent", "--max-time", "5", "--noproxy", "*", "--header", "@-",
          "--write-out", "\n%{http_code}", "--cacert", str(TEMP / "lab-ca.crt"),
-         "--resolve", f"{fqdn}:443:{'198.18.0.1' if CLIENT_NAMESPACE else '127.0.0.1'}", f"https://{fqdn}{path}"],
+         "--resolve", f"{fqdn}:{HTTPS_PORT}:{'198.18.0.1' if CLIENT_NAMESPACE else '127.0.0.1'}", f"https://{fqdn}:{HTTPS_PORT}{path}"],
         input=headers, capture_output=True, timeout=8)
     if result.returncode:
         return 0, b""
