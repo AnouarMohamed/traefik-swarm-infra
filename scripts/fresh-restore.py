@@ -238,6 +238,16 @@ def source():
     stop_writers()
     docker("service", "scale", "--detach", "traefik_RP=0", "mysql-stack_phpmyadmin=0")
     for volume in VOLUMES:
+        # Swarm retains stopped task containers; they still hold volume refs.
+        # Remove only this drill's stopped application/database tasks, never force.
+        for cid in docker("ps", "-aq", "--filter", "volume=" + volume).split():
+            info = json.loads(docker("inspect", cid))[0]
+            owner = info["Config"]["Labels"].get("com.docker.swarm.service.name")
+            if info["State"]["Running"] or owner not in {"awka-wp_wp", "mysql-stack_db"}:
+                raise RuntimeError("Refusing to remove a container outside the stopped drill workloads")
+            result = subprocess.run(["docker", "rm", cid], capture_output=True)
+            if result.returncode and subprocess.run(["docker", "inspect", cid], capture_output=True).returncode == 0:
+                raise RuntimeError("Stopped drill container could not be removed")
         docker("volume", "rm", volume)
     wait("source endpoint unavailable", lambda: probe("awka-wp")[0] == 0)
     result = {**protected, "incident_at": incident, "snapshot": snapshot["id"],
