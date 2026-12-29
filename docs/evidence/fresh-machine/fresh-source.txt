@@ -1,0 +1,8 @@
+PASS  awka-wp.swarm.test/wp-admin/install.php?step=1  anonymous=200  verified=200
+PASS  awka-wp.swarm.test/?p=4  anonymous=200  verified=200
+Capture complete. Keep writers stopped until every related volume has been captured.
+PASS  awka-wp.swarm.test/wp-login.php  anonymous=200  verified=200
+PASS  awka-wp.swarm.test/?p=6  anonymous=200  verified=200
+PASS source post, upload and original login verified
+PASS encrypted checkpoint created; one later record intentionally excluded
+PASS source application volumes removed and source endpoint unavailable

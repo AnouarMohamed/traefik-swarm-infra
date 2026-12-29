@@ -2,6 +2,10 @@
 
 The [recovery workflow](../.github/workflows/disaster-recovery.yml) uses two separate GitHub-hosted Linux machines. It exercises WordPress and MySQL using the repository's application templates and the pinned v1.1.0 edge and WordPress images. Other applications retain the earlier cold-archive coverage; this drill does not claim to restore Jenkins, MongoDB, GLPI or Passbolt.
 
+## Verified result
+
+The [December 28 run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52309251097) passed with **162.496 seconds RTO**, **52.347 seconds checkpoint age**, and exactly **one expected lost post-backup record**. [Original signed screenshots and reports](evidence/fresh-machine/README.md) are committed in the repository. Both original volumes were deleted before recovery on the independent destination.
+
 ## What the drill requires
 
 The source installs a real WordPress site with a synthetic administrator, published post and uploaded file. It stops writers, archives the two persistent volumes and backs up the archives and application credentials into an encrypted restic repository. The encryption password is the dedicated repository Actions secret `CI_DR_RESTIC_PASSWORD`, a randomly generated value of at least 32 characters. It must not be a production backup key. The password is never included in artifacts; each job writes it into a private temporary file.

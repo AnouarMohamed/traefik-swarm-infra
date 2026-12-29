@@ -1,0 +1,27 @@
+{
+  "commit": "3fa2f3b626fc430dc2c9baef165fff61a8b3d638",
+  "run_id": "52309251097",
+  "source": {
+    "machine_id_sha256": "6b8423bb8be273b6c940ed474eee5e0d8b47f22758f956b16931ccf65bcfb384",
+    "boot_id_sha256": "5c467d0ecc8ac786a58699fc4d37953cfa3f5d55df686245df316ffbf08e8e1f",
+    "swarm_id": "uq8wytako80wztg0f5njciyo2",
+    "image_ids": {
+      "edge": "sha256:9376152aa1c45e71b11aaa19bad73e469ac1aae15f873358b03adc047b310ff6",
+      "wordpress": "sha256:231b655ad698100bde6cf4bc16e77be6c45c87e5a984468c8206070a7fe7ae67"
+    }
+  },
+  "checkpoint_at": "2026-12-28T13:55:43.028607+00:00",
+  "marker": "protected-a6c1727545e4b57bf47aeced",
+  "post_id": 4,
+  "upload_url": "/wp-content/uploads/2026/12/recovery-proof.txt",
+  "upload_path": "/wp-content/uploads/2026/12/recovery-proof.txt",
+  "upload_sha256": "cbeeb4c2e5cc7dbf6874815ac1967f44b08ee006c8596c870f2580e1d7a4db8b",
+  "incident_at": "2026-12-28T13:56:35.375408+00:00",
+  "snapshot": "85dc5a32bdf1ea5c366af698616152d600b5d020cc8dc2e99dae1a9ab7064546",
+  "bundle_path": "/home/runner/work/_temp/dr-bundle",
+  "post_backup_record": {
+    "post_id": 6
+  },
+  "source_volumes_removed": true,
+  "scope": "Synthetic WordPress/MySQL state; two source volumes deleted before transfer"
+}

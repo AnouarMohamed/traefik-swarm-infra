@@ -6,3 +6,6 @@ docs/evidence/host-publication/** -text
 docs/evidence/host-publication/*.log whitespace=-blank-at-eol
 
 docs/evidence/hardening/** -text
+
+docs/evidence/fresh-machine/** -text
+docs/evidence/fresh-machine/*.log whitespace=-blank-at-eol
