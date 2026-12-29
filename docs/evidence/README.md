@@ -12,11 +12,11 @@ Open any screenshot at full resolution. The linked run identifies the exact comm
 
 WordPress and MySQL recovered on a different hosted VM after deleting the original volumes: **162.496 seconds RTO**, **52.347 seconds checkpoint age**, and **one expected lost post-backup record**. The original login and uploaded-file hash passed; an authenticated new write survived a database/application restart. This is a separate December 28 drill using v1.1.0 images, not part of the historical v1.1.0 release evidence.
 
-![Source WordPress with the deliberately unprotected later post](fresh-machine/source-wordpress.png)
+[![Source WordPress with the deliberately unprotected later post](fresh-machine/source-wordpress.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/source-wordpress.png)
 
-![Recovered WordPress with the protected post and new authenticated write](fresh-machine/restored-wordpress.png)
+[![Recovered WordPress with the protected post and new authenticated write](fresh-machine/restored-wordpress.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/restored-wordpress.png)
 
-![Real terminal showing recovery checks and measured timings](fresh-machine/fresh-restore.png)
+[![Real terminal showing recovery checks and measured timings](fresh-machine/fresh-restore.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/fresh-restore.png)
 
 ## v1.1.0 · Backend isolation, webhook delivery and encrypted recovery
 

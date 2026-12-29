@@ -21,17 +21,17 @@ Captured on 28 December 2026 from commit `3fa2f3b626fc430dc2c9baef165fff61a8b3d6
 
 The later post is deliberately outside the encrypted checkpoint.
 
-![Source WordPress posts before deleting the original volumes](source-wordpress.png)
+[![Source WordPress posts before deleting the original volumes](source-wordpress.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/source-wordpress.png)
 
 ## Restored on another machine
 
 The protected record remains, the excluded record is absent, and a new authenticated write succeeds.
 
-![Restored WordPress posts and authenticated administrator](restored-wordpress.png)
+[![Restored WordPress posts and authenticated administrator](restored-wordpress.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/restored-wordpress.png)
 
 ## Measured checks
 
-![Actual recovery terminal with timing and running services](fresh-restore.png)
+[![Actual recovery terminal with timing and running services](fresh-restore.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/fresh-restore.png)
 
 ## Verify
 

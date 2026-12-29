@@ -48,7 +48,7 @@ Two disposable single-manager Swarms ran these tests using temporary credentials
 
 After deleting the source WordPress and MySQL volumes, a different hosted VM restored the encrypted checkpoint and passed application checks in **162.496 seconds**. The checkpoint was **52.347 seconds** old: exactly one deliberately added later post was lost. The original administrator login and uploaded file worked, and a new authenticated write survived a database/application restart.
 
-![Actual terminal showing the fresh-machine restore checks and running services](docs/evidence/fresh-machine/fresh-restore.png)
+[![Actual terminal showing the fresh-machine restore checks and running services](docs/evidence/fresh-machine/fresh-restore.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/fresh-restore.png)
 
 [Before/after browser screenshots and signed proof](docs/evidence/fresh-machine/README.md) · [Successful two-machine run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52309251097) · [Reproduce and interpret the timings](docs/FRESH_MACHINE_RECOVERY.md)
 
