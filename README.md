@@ -10,11 +10,11 @@ A fresh VM restored GLPI and MySQL after both original data volumes were deleted
 
 ### Restored ticket and attachment
 
-![Actual GLPI ticket with its restored attachment after database and application restart](docs/evidence/glpi-recovery/restarted-glpi-ticket.png)
+[![Actual GLPI ticket with its restored attachment after database and application restart](docs/evidence/glpi-recovery/restarted-glpi-ticket.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restarted-glpi-ticket.png)
 
 ### Original and new tickets after restart
 
-![Actual GLPI list showing the protected ticket and the new authenticated write](docs/evidence/glpi-recovery/restarted-glpi-tickets.png)
+[![Actual GLPI list showing the protected ticket and the new authenticated write](docs/evidence/glpi-recovery/restarted-glpi-tickets.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restarted-glpi-tickets.png)
 
 [Before/after screenshots and signed proof](docs/evidence/glpi-recovery/README.md) · [Successful workflow](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52550485952) · [Measured checks](docs/evidence/glpi-recovery/fresh-restore.json) · [Reproduce the drill](docs/GLPI_RECOVERY.md)
 

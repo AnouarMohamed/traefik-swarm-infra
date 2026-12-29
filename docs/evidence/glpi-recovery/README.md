@@ -17,29 +17,29 @@ These 14 original assets were captured on 29 December 2026 from commit `2a5d606d
 
 The original ticket and attachment remain accessible to the original administrator.
 
-![Restored GLPI ticket with its original attachment after restart](restarted-glpi-ticket.png)
+[![Restored GLPI ticket with its original attachment after restart](restarted-glpi-ticket.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restarted-glpi-ticket.png)
 
 The original ticket and a new authenticated ticket survive restart.
 
-![GLPI ticket list after restart](restarted-glpi-tickets.png)
+[![GLPI ticket list after restart](restarted-glpi-tickets.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restarted-glpi-tickets.png)
 
 ## Source before loss
 
 The second ticket is deliberately outside the encrypted checkpoint.
 
-![Source GLPI ticket list](source-glpi-tickets.png)
+[![Source GLPI ticket list](source-glpi-tickets.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/source-glpi-tickets.png)
 
-![Source GLPI ticket and attachment](source-glpi-ticket.png)
+[![Source GLPI ticket and attachment](source-glpi-ticket.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/source-glpi-ticket.png)
 
 ## Immediately after recovery
 
-![Recovered GLPI ticket list](restored-glpi-tickets.png)
+[![Recovered GLPI ticket list](restored-glpi-tickets.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restored-glpi-tickets.png)
 
-![Recovered GLPI ticket and attachment](restored-glpi-ticket.png)
+[![Recovered GLPI ticket and attachment](restored-glpi-ticket.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restored-glpi-ticket.png)
 
 ## Executed checks
 
-![Actual terminal showing GLPI restore checks and measured recovery time](fresh-restore.png)
+[![Actual terminal showing GLPI restore checks and measured recovery time](fresh-restore.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/fresh-restore.png)
 
 [Source report](fresh-source.json) · [Raw destination checks](fresh-restore.txt) · [Signature bundle](FRESH_RESTORE_SHA256SUMS.sigstore.json)
 
