@@ -1,0 +1,118 @@
+name: Fresh-machine GLPI recovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'verify/recovery/glpi']
+    paths:
+      - .github/workflows/glpi-recovery.yml
+      - scripts/glpi-restore.py
+      - scripts/volume-backup.sh
+      - scripts/volume-restore.sh
+      - scripts/backup-store.sh
+      - scripts/backup-restore.sh
+      - scripts/smoke.sh
+      - scripts/lab.py
+      - scripts/applications.py
+      - scripts/capture-terminal.sh
+      - mysql-stack/mysql-stack.yml
+      - glpi/**
+
+concurrency:
+  group: glpi-recovery-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  LAB_HTTP_PORT: '18080'
+  LAB_HTTPS_PORT: '18443'
+  DR_RTO_BUDGET_SECONDS: '1200'
+  DR_RPO_BUDGET_SECONDS: '600'
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install recovery and browser tooling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends restic apache2-utils
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.56.0
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Seed application, encrypt checkpoint and remove source volumes
+        env:
+          CI_DR_RESTIC_PASSWORD: ${{ secrets.CI_DR_RESTIC_PASSWORD }}
+        run: |
+          mkdir -p dist
+          python3 scripts/glpi-restore.py source | tee dist/fresh-source.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dr-encrypted-state
+          path: ${{ runner.temp }}/fresh-restore-transfer/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fresh-source-evidence
+          path: dist/
+          if-no-files-found: error
+
+  restore:
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare a separate destination machine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends restic apache2-utils
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.56.0
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dr-encrypted-state
+          path: ${{ runner.temp }}/fresh-restore-transfer/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fresh-source-evidence
+          path: dist/
+      - name: Recover application, authenticate, write and restart
+        env:
+          CI_DR_RESTIC_PASSWORD: ${{ secrets.CI_DR_RESTIC_PASSWORD }}
+        run: |
+          python3 scripts/glpi-restore.py restore | tee dist/fresh-restore.txt
+          scripts/capture-terminal.sh fresh-restore
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Sign and verify the actual recovery evidence
+        run: |
+          cd dist
+          sha256sum fresh-*.json fresh-*.txt fresh-*.log *.png > FRESH_RESTORE_SHA256SUMS
+          cosign sign-blob --yes --bundle FRESH_RESTORE_SHA256SUMS.sigstore.json FRESH_RESTORE_SHA256SUMS
+          cosign verify-blob --bundle FRESH_RESTORE_SHA256SUMS.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com FRESH_RESTORE_SHA256SUMS
+          sha256sum --check --strict FRESH_RESTORE_SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fresh-restore-evidence
+          path: dist/
+          if-no-files-found: error

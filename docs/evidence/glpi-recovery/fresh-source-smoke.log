@@ -1,0 +1,50 @@
+CI host publication: HTTP 18080, HTTPS 18443 (deployment templates remain 80/443)
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+h1m3a5eq2wm9x0whw60yfyo2p
+j2o6pmb3na2rvia55tpq5bxqm
+z6pndrtm9d10t153ym5qeeuzc
+cib348s9eqedljomfihj2i36r
+gzidya413m5w2lj697u499ds7
+jx3s25dfp7vc02s2wxitle3rs
+ltqvd9pnm1g9wf4fex6pkuvoo
+ml4hhlcztb8cxix9jx2txgmr7
+yzt9ttve6u0ps92etnohkkt62
+ujr3dsp9nl8dt8210xbqwbp6a
+7iavy4b4ujt5ggjbtzun3we71
+onk1w8po3z6p9q912w236maop
+zno3phipbg5v7j7u0vgrcient
+lilqn8jxqg3i731fp53zzlxd7
+lek4bzcbvp33949gsjlinvoi7
+letsencrypt
+traefik-logs
+Edge user 65532:65532, image sha256:9376152aa1c45e71b11aaa19bad73e469ac1aae15f873358b03adc047b310ff6
+edge.crt: OK
+edge.crt: OK
+issuer=CN = Disposable Swarm lab CA
+notBefore=Dec 29 15:18:21 2026 GMT
+notAfter=Dec 30 15:18:21 2026 GMT
+sha256 Fingerprint=B5:BC:61:13:FE:9B:25:8E:64:60:AB:4B:53:A5:21:9A:4A:F9:8A:9F:4F:30:5C:99:47:F3:DB:23:58:AD:D3:93
+Creating network traefik_telemetry
+Creating network traefik_discovery
+Creating config traefik_discovery-v1
+Creating config traefik_tls-file
+Creating config traefik_tls-cert
+Creating service traefik_RP
+Creating service traefik_docker-api
+ID             NAME                 MODE         REPLICAS   IMAGE                   PORTS
+ro05n5lzrwmw   traefik_RP           replicated   1/1        ito/edge:ci             
+n61j6dbelsnt   traefik_docker-api   replicated   1/1        haproxy:3.2.29-alpine   
+PASS  HTTPS verified the lab certificate chain and loopback identity
+PASS  HTTPS rejected a hostname outside the certificate SANs (curl 60)
+HTTP 301  redirect  http://127.0.0.1:18080/dashboard/  (expected 301)
+HTTP 401  anonymous  https://127.0.0.1:18443/dashboard/  (expected 401)
+HTTP 401  wrong-password  https://127.0.0.1:18443/dashboard/  (expected 401)
+HTTP 200  authenticated  https://127.0.0.1:18443/dashboard/  (expected 200)
+HTTP 404  unknown-host  https://127.0.0.1:18443/dashboard/  (expected 404)
+Discovery proxy GET /services returned 200 (expected 200)
+Discovery proxy GET /secrets returned 403 (expected 403)
+Discovery proxy GET /containers/json returned 403 (expected 403)
+Discovery proxy POST /_ping returned 403 (expected 403)
+ID                          NAME                   IMAGE                                                                                           NODE              DESIRED STATE   CURRENT STATE            ERROR     PORTS
+mb6zj4sl0vpffldakbwuzglav   traefik_RP.1           ito/edge:ci                                                                                     ip-10-0-137-251   Running         Running 13 seconds ago             *:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp
+4fjph3orxq3ml0k8fl0sajz6b   traefik_docker-api.1   haproxy:3.2.29-alpine@sha256:eb3d4d5e5fa85cdcd6411e6408c059503c4cdfb51482845cd50c4e38a54b69cc   ip-10-0-137-251   Running         Running 8 seconds ago              

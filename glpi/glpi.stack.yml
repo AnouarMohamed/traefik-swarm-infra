@@ -10,7 +10,10 @@ services:
       retries: 4
       start_period: 30s
     volumes:
-      - glpi-vol:/var/www/html/glpi
+      - glpi-vol:/var/glpi
+    environment:
+      GLPI_SKIP_AUTOINSTALL: "true"
+      GLPI_SKIP_AUTOUPDATE: "true"
     deploy:
       resources:
         limits:

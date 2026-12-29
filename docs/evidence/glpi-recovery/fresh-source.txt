@@ -1,0 +1,10 @@
+PASS  glpi.swarm.test/  anonymous=200  verified=200
+PASS GLPI installed; default accounts rotated or disabled
+PASS  glpi.swarm.test/  anonymous=200  verified=200
+PASS protected ticket, attachment association and downloaded-file SHA-256
+Capture complete. Keep writers stopped until every related volume has been captured.
+PASS  glpi.swarm.test/  anonymous=200  verified=200
+PASS original GLPI browser login and ticket views
+PASS source ticket, attachment and original login verified
+PASS encrypted checkpoint created; one later record intentionally excluded
+PASS source application volumes removed and source endpoint unavailable
