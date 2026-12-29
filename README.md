@@ -4,6 +4,22 @@ This repository runs six WordPress sites, MySQL, MongoDB, Superset, Passbolt, GL
 
 [Evidence gallery](docs/evidence/README.md) · [Workflow runs](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/workflows/release.yml) · [Release downloads](https://github.com/AnouarMohamed/traefik-swarm-infra/releases) · [Verification guide](docs/RELEASE.md) · [Architecture](docs/ARCHITECTURE.md)
 
+## GLPI: verified recovery and screenshots
+
+A fresh VM restored GLPI and MySQL after both original data volumes were deleted. Recovery took **193.856 seconds**. The checkpoint was **46.854 seconds** old, with one expected lost ticket. The original administrator logged in, the ticket attachment matched its original hash, and a new authenticated ticket survived restart.
+
+### Restored ticket and attachment
+
+![Actual GLPI ticket with its restored attachment after database and application restart](docs/evidence/glpi-recovery/restarted-glpi-ticket.png)
+
+### Original and new tickets after restart
+
+![Actual GLPI list showing the protected ticket and the new authenticated write](docs/evidence/glpi-recovery/restarted-glpi-tickets.png)
+
+[Before/after screenshots and signed proof](docs/evidence/glpi-recovery/README.md) · [Successful workflow](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52550485952) · [Measured checks](docs/evidence/glpi-recovery/fresh-restore.json) · [Reproduce the drill](docs/GLPI_RECOVERY.md)
+
+**Existing GLPI deployments:** the template now mounts the image's actual data directory, `/var/glpi`. Preserve the old installation's actual volume before redeploying; see the [migration procedure](docs/GLPI_RECOVERY.md#existing-deployment-migration). The old `/var/www/html/glpi` archive did not protect active GLPI data.
+
 ## Hardening verification
 
 The [hardening evidence](docs/evidence/README.md#v110--backend-isolation-webhook-delivery-and-encrypted-recovery) verifies host publication with separate allowed and denied clients. All 21 catalog services now have resource limits and all HTTPS routers have rate limiting. The lab also blocks 30 direct cross-site backend connections, delivers an alert to a test webhook, and restores 20 encrypted cold volume archives with matching bytes. [Deployment migration notes](docs/HARDENING.md) describe the changed contracts.
@@ -52,11 +68,11 @@ After deleting the source WordPress and MySQL volumes, a different hosted VM res
 
 [Before/after browser screenshots and signed proof](docs/evidence/fresh-machine/README.md) · [Successful two-machine run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52309251097) · [Reproduce and interpret the timings](docs/FRESH_MACHINE_RECOVERY.md)
 
-This synthetic lab verifies WordPress/MySQL recovery using v1.1.0 images. Other stateful applications and production backup schedules, retention and key escrow still need equivalent validation.
+This synthetic lab verifies WordPress/MySQL recovery using v1.1.0 images. GLPI/MySQL is also verified above. Other stateful applications and production backup schedules, retention and key escrow still need equivalent validation.
 
 ### Encrypted volume recovery
 
-The cold backup drill stopped catalog writers, captured **20 volumes**, encrypted their archives with restic and restored matching bytes to a fresh directory in **83.475 seconds**. This covers application files, databases and Passbolt GPG/JWT keys. The separate fresh-machine drill above verifies WordPress/MySQL startup and application behavior. Startup for the remaining applications, external secret recovery and durable off-site recovery remain operator checks.
+The cold backup drill stopped catalog writers, captured **20 volumes**, encrypted their archives with restic and restored matching bytes to a fresh directory in **83.475 seconds**. This covers application files, databases and Passbolt GPG/JWT keys. The separate fresh-machine drills above verify WordPress/MySQL and GLPI/MySQL application behavior. The historical GLPI archive used the old wrong mount; it did not prove protection of active GLPI data. Startup for the remaining applications, external secret recovery and durable off-site recovery remain operator checks.
 
 [![Real terminal capture of all 20 matching restored archives](docs/evidence/v1.1.0/volume-recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/volume-recovery.png)
 

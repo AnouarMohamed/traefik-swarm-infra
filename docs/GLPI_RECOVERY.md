@@ -2,6 +2,10 @@
 
 The [GLPI recovery workflow](../.github/workflows/glpi-recovery.yml) uses two independent GitHub-hosted VMs and the catalog's pinned GLPI and MySQL images. This extends the earlier byte-matching cold archive tests into application behavior. It does not change or deploy an operator's installation.
 
+## Verified result
+
+The [successful run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52550485952) recovered in **193.856 seconds**, with a **46.854-second checkpoint window** and exactly one expected lost ticket. [Original screenshots and signed reports](evidence/glpi-recovery/README.md) show the original ticket and attachment, a new authenticated ticket and persistence after restart.
+
 ## Recovery contract
 
 The source installs GLPI through its [documented CLI](https://help.glpi-project.org/documentation/cli), rotates the default administrator password, disables the other default accounts and enables a synthetic authenticated API client. Using the [GLPI REST API](https://help.glpi-project.org/documentation/modules/configuration/general/api/api), it creates a ticket, uploads a text attachment and associates that document with the ticket. Original browser login, ticket reads and downloaded attachment bytes must work before backup.

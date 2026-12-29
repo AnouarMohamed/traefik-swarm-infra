@@ -1,0 +1,51 @@
+{
+  "commit": "2a5d606d977b42e81266821625acdb5f1f03da7c",
+  "run_id": "52550485952",
+  "source": {
+    "machine_id_sha256": "36c720472eecb6096515f5ae88bd4d10a732b660d5a592101f94d940f23f02c6",
+    "boot_id_sha256": "62961eaf173f079b8fcc434c96b61531531c82894c4ae7f615c738ce449c91e0",
+    "vm_id_sha256": "7b4ba4c59585d56552a86395977a670ac4f3ac862ee6cb011cf098cada41dab4",
+    "swarm_id": "37xnmus5y7ng4q8is706cxrtf",
+    "image_ids": {
+      "edge": "sha256:9376152aa1c45e71b11aaa19bad73e469ac1aae15f873358b03adc047b310ff6",
+      "glpi": "sha256:00d52bc184866427678546dbf0d5fa2231ebe4a3ffefdbc93ea7e1d621b1a34e",
+      "mysql": "sha256:b95150ba8d7fe1febd2ea2de206c0c5b8ba748d0d852b9c74556dba19b345e8c"
+    }
+  },
+  "destination": {
+    "machine_id_sha256": "36c720472eecb6096515f5ae88bd4d10a732b660d5a592101f94d940f23f02c6",
+    "boot_id_sha256": "8f9b96ec277f5c017bfbf097a92b49f53d23391d6ff8b332fc6bc5006fa38152",
+    "vm_id_sha256": "e2620a0e6fa3dd35d27f24359ad43d005eb229411e918cbbbd9199f7b889a198",
+    "swarm_id": "y6v62uioedu6z299rcsdva6kf",
+    "image_ids": {
+      "edge": "sha256:9376152aa1c45e71b11aaa19bad73e469ac1aae15f873358b03adc047b310ff6",
+      "glpi": "sha256:00d52bc184866427678546dbf0d5fa2231ebe4a3ffefdbc93ea7e1d621b1a34e",
+      "mysql": "sha256:b95150ba8d7fe1febd2ea2de206c0c5b8ba748d0d852b9c74556dba19b345e8c"
+    }
+  },
+  "checkpoint_at": "2026-12-29T15:19:29.776629+00:00",
+  "incident_at": "2026-12-29T15:20:16.630561+00:00",
+  "verified_at": "2026-12-29T15:23:30.486061+00:00",
+  "rto_seconds": 193.856,
+  "observed_rpo_window_seconds": 46.854,
+  "lab_budgets": {
+    "rto_seconds": 1200,
+    "rpo_seconds": 600
+  },
+  "destination_execution_seconds": 114.818,
+  "lost_post_backup_records": 1,
+  "ticket_id": 1,
+  "document_id": 1,
+  "attachment_link_verified": true,
+  "restored_upload_sha256": "cefdf4b0942dd747294cef60f7cb2024703a7974c65360a05e6300d4ae966a2e",
+  "original_login_verified": true,
+  "authenticated_write_http": 201,
+  "post_restore_restart_verified": true,
+  "existing_volume_overwrite_refused": true,
+  "source_volumes_removed": true,
+  "restored_volumes": [
+    "mysql-vol",
+    "glpi_glpi-vol"
+  ],
+  "scope": "GLPI/MySQL on a separate hosted VM; synthetic state and local TLS"
+}

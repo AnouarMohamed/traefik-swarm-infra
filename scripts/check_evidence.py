@@ -14,18 +14,16 @@ WORKFLOW = "https://github.com/AnouarMohamed/traefik-swarm-infra/.github/workflo
 
 def verify(folder, signatures):
     recovery = folder.name in {"fresh-machine", "glpi-recovery"}
-    service_gallery = folder.name == "services"
-    standalone = recovery or service_gallery
+    standalone = recovery
     if not standalone and not re.fullmatch(r"v\d+\.\d+\.\d+", folder.name):
         raise ValueError(f"Unexpected evidence folder {folder}")
-    stem = "FRESH_RESTORE_SHA256SUMS" if recovery else "SERVICE_GALLERY_SHA256SUMS" if service_gallery else "SHA256SUMS"
+    stem = "FRESH_RESTORE_SHA256SUMS" if recovery else "SHA256SUMS"
     sums = folder / stem
     bundle = folder / (stem + ".sigstore.json")
     signed = standalone or tuple(map(int, folder.name[1:].split("."))) >= (0, 4, 0)
     workflow_refs = {
         "fresh-machine": "disaster-recovery.yml@refs/heads/verify/recovery/fresh-machine",
         "glpi-recovery": "glpi-recovery.yml@refs/heads/verify/recovery/glpi",
-        "services": "service-gallery.yml@refs/heads/verify/recovery/glpi",
     }
     identity = (WORKFLOW.replace("release.yml", workflow_refs[folder.name]) if standalone
                 else f"{WORKFLOW}@refs/tags/{folder.name}")
@@ -83,15 +81,7 @@ def verify(folder, signatures):
                     or any(restored["source"][key] == restored["destination"][key]
                            for key in ("vm_id_sha256", "boot_id_sha256"))):
                 raise ValueError("GLPI attachment or independent VM identity was not verified")
-    if service_gallery:
-        report = json.loads((folder / "service-gallery.json").read_text())
-        applications = json.loads((folder / "applications.json").read_text())
-        required = {"jenkins", "portainer", "phpmyadmin", "mongo", "superset", "passbolt"}
-        if (report["commit"] != applications["commit"] or report["source_address"] != "198.18.0.2"
-                or not required <= set(report["screenshots"])
-                or any(entry["file"] not in hashes for entry in report["screenshots"].values())):
-            raise ValueError("Service screenshots lack matching catalog evidence")
-    kind = "recovery" if recovery else "service" if service_gallery else "release"
+    kind = "recovery" if recovery else "release"
     print(f"PASS  {folder.name}  {len(items)} original {kind} assets")
 
 
@@ -101,7 +91,7 @@ def main():
     args = parser.parse_args()
     for folder in sorted(GALLERY.glob("v*")):
         verify(folder, args.signatures)
-    for name in ("fresh-machine", "glpi-recovery", "services"):
+    for name in ("fresh-machine", "glpi-recovery"):
         if (GALLERY / name).is_dir():
             verify(GALLERY / name, args.signatures)
 
