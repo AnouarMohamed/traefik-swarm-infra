@@ -19,3 +19,4 @@ dist/
 *.sql.gz
 *.tgz
 *.tar.gz
+!docs/evidence/fresh-machine/*.log

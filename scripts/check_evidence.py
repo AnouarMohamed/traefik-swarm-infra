@@ -13,17 +13,22 @@ WORKFLOW = "https://github.com/AnouarMohamed/traefik-swarm-infra/.github/workflo
 
 
 def verify(folder, signatures):
-    if not re.fullmatch(r"v\d+\.\d+\.\d+", folder.name):
+    recovery = folder.name == "fresh-machine"
+    if not recovery and not re.fullmatch(r"v\d+\.\d+\.\d+", folder.name):
         raise ValueError(f"Unexpected release folder {folder}")
-    sums = folder / "SHA256SUMS"
-    bundle = folder / "SHA256SUMS.sigstore.json"
-    signed = tuple(map(int, folder.name[1:].split("."))) >= (0, 4, 0)
+    stem = "FRESH_RESTORE_SHA256SUMS" if recovery else "SHA256SUMS"
+    sums = folder / stem
+    bundle = folder / (stem + ".sigstore.json")
+    signed = recovery or tuple(map(int, folder.name[1:].split("."))) >= (0, 4, 0)
+    identity = (WORKFLOW.replace("release.yml", "disaster-recovery.yml")
+                + "@refs/heads/verify/recovery/fresh-machine" if recovery
+                else f"{WORKFLOW}@refs/tags/{folder.name}")
     if signed and not bundle.is_file():
         raise ValueError(f"Missing signature bundle for {folder.name}")
     if signed and signatures:
         subprocess.run([
             "cosign", "verify-blob", "--bundle", str(bundle),
-            "--certificate-identity", f"{WORKFLOW}@refs/tags/{folder.name}",
+            "--certificate-identity", identity,
             "--certificate-oidc-issuer", "https://token.actions.githubusercontent.com", str(sums),
         ], check=True)
     hashes = {}
@@ -34,6 +39,10 @@ def verify(folder, signatures):
         hashes[name] = digest
 
     items = sorted(set(folder.iterdir()) - {sums, bundle})
+    if recovery:
+        items = [item for item in items if item.name != "README.md"]
+        if {item.name for item in items} != set(hashes):
+            raise ValueError("Recovery gallery must contain every signed asset")
     gallery = (GALLERY / "README.md").read_text()
     if not items:
         raise ValueError(f"Empty evidence directory {folder}")
@@ -42,21 +51,39 @@ def verify(folder, signatures):
             raise ValueError(f"Missing or invalid release checksum for {item}")
         if item.suffix == ".png" and f"]({item.relative_to(GALLERY)})" not in gallery:
             raise ValueError(f"Screenshot is missing from the gallery: {item}")
-        if item.suffix == ".json" and (ROOT / ".git").exists():
+        if not recovery and item.suffix == ".json" and (ROOT / ".git").exists():
             commit = json.loads(item.read_text()).get("commit")
             ref = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{folder.name}^{{commit}}"],
                                  cwd=ROOT, capture_output=True, text=True)
             if commit and ref.returncode == 0 and commit != ref.stdout.strip():
                 raise ValueError(f"Report {item} points to a different commit")
-    print(f"PASS  {folder.name}  {len(items)} original release assets")
+    if recovery:
+        source = json.loads((folder / "fresh-source.json").read_text())
+        restored = json.loads((folder / "fresh-restore.json").read_text())
+        if (source["commit"] != restored["commit"] or source["run_id"] != restored["run_id"]
+                or source["source"] != restored["source"]
+                or restored["source"]["machine_id_sha256"] == restored["destination"]["machine_id_sha256"]
+                or restored["source"]["swarm_id"] == restored["destination"]["swarm_id"]
+                or restored["source"]["image_ids"] != restored["destination"]["image_ids"]
+                or not 0 < restored["rto_seconds"] <= restored["lab_budgets"]["rto_seconds"]
+                or not 0 < restored["observed_rpo_window_seconds"] <= restored["lab_budgets"]["rpo_seconds"]
+                or not source["source_volumes_removed"] or not restored["original_login_verified"]
+                or not restored["source_volumes_removed"] or not restored["existing_volume_overwrite_refused"]
+                or restored["lost_post_backup_records"] != 1
+                or not restored["post_restore_restart_verified"] or restored["authenticated_write_http"] != 201):
+            raise ValueError("Recovery reports do not describe a matching fresh-machine application restore")
+    kind = "recovery" if recovery else "release"
+    print(f"PASS  {folder.name}  {len(items)} original {kind} assets")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--signatures", action="store_true", help="verify bundles with Cosign 3 for v0.4.0+")
+    parser.add_argument("--signatures", action="store_true", help="verify release and recovery bundles with Cosign 3")
     args = parser.parse_args()
     for folder in sorted(GALLERY.glob("v*")):
         verify(folder, args.signatures)
+    if (GALLERY / "fresh-machine").is_dir():
+        verify(GALLERY / "fresh-machine", args.signatures)
 
 
 if __name__ == "__main__":

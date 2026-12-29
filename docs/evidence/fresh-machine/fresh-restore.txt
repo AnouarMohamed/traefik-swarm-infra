@@ -1,0 +1,26 @@
+./awka-wp.tar: OK
+./mysql-vol.tar: OK
+credentials.json: OK
+protected.json: OK
+./awka-wp.tar: OK
+./mysql-vol.tar: OK
+credentials.json: OK
+protected.json: OK
+mysql-vol
+Restored cold archive into new volume mysql-vol
+awka-wp
+Restored cold archive into new volume awka-wp
+PASS  awka-wp.swarm.test/wp-login.php  anonymous=200  verified=200
+PASS  awka-wp.swarm.test/?p=4  anonymous=200  verified=200
+PASS  awka-wp.swarm.test/?p=7  anonymous=200  verified=200
+PASS  awka-wp.swarm.test/wp-login.php  anonymous=200  verified=200
+PASS  awka-wp.swarm.test/?p=7  anonymous=200  verified=200
+PASS  awka-wp.swarm.test/?p=4  anonymous=200  verified=200
+PASS independent machine and new Swarm identity
+PASS original post, uploaded-file hash and administrator login
+PASS authenticated HTTP 201 write persisted after database/application restart
+PASS one post-backup record lost, matching the defined recovery point
+PASS existing-volume overwrite refused
+RTO 162.496s; observed recovery-point window 52.347s
+RTO includes source loss, artifact transfer, runner queue, restore and application checks
+Scope: WordPress/MySQL only; lab budgets are not production guarantees

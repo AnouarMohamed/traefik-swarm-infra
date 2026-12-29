@@ -1,0 +1,50 @@
+CI host publication: HTTP 18080, HTTPS 18443 (deployment templates remain 80/443)
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+iazcxyxgmn5ooocq10u0bdko9
+ufef1mdl2826c2duykt4132c5
+omdditbdxtzwvam0xr0x4glib
+uog76ctm4vx2urrvcf4nuzfc4
+xswb6x5grepcqphssojleocsm
+qiuutcgnc09n8n3t322dj24id
+9x0xrgcwvrazfpsn5erji8uzd
+rvfmaq4ehun038f7h43zj2v4o
+qscydczmvvi7ny1g53ogennbn
+5vdzhmp5zfjd77hhqmc0heucr
+i1896xeja5lqi9as1vkkcm2d2
+k46zczizhvflhzyxo6bnqj94y
+len94p544wsksijwpp3aeq3pg
+oiuz9vp6ady6aeitfh3refupu
+riqnnkdx1a7f3h29157aubahw
+letsencrypt
+traefik-logs
+Edge user 65532:65532, image sha256:9376152aa1c45e71b11aaa19bad73e469ac1aae15f873358b03adc047b310ff6
+edge.crt: OK
+edge.crt: OK
+issuer=CN = Disposable Swarm lab CA
+notBefore=Dec 28 13:54:40 2026 GMT
+notAfter=Dec 29 13:54:40 2026 GMT
+sha256 Fingerprint=78:10:7E:70:FF:89:FD:1C:D0:D0:65:C5:78:6E:AC:97:83:CC:CF:91:52:7A:BD:77:45:15:97:AB:87:FB:8C:E9
+Creating network traefik_discovery
+Creating network traefik_telemetry
+Creating config traefik_discovery-v1
+Creating config traefik_tls-cert
+Creating config traefik_tls-file
+Creating service traefik_RP
+Creating service traefik_docker-api
+ID             NAME                 MODE         REPLICAS   IMAGE                   PORTS
+fr4p76abfki8   traefik_RP           replicated   1/1        ito/edge:ci             
+v3wgzw5r3f2s   traefik_docker-api   replicated   1/1        haproxy:3.2.29-alpine   
+PASS  HTTPS verified the lab certificate chain and loopback identity
+PASS  HTTPS rejected a hostname outside the certificate SANs (curl 60)
+HTTP 301  redirect  http://127.0.0.1:18080/dashboard/  (expected 301)
+HTTP 401  anonymous  https://127.0.0.1:18443/dashboard/  (expected 401)
+HTTP 401  wrong-password  https://127.0.0.1:18443/dashboard/  (expected 401)
+HTTP 200  authenticated  https://127.0.0.1:18443/dashboard/  (expected 200)
+HTTP 404  unknown-host  https://127.0.0.1:18443/dashboard/  (expected 404)
+Discovery proxy GET /services returned 200 (expected 200)
+Discovery proxy GET /secrets returned 403 (expected 403)
+Discovery proxy GET /containers/json returned 403 (expected 403)
+Discovery proxy POST /_ping returned 403 (expected 403)
+ID                          NAME                   IMAGE                                                                                           NODE            DESIRED STATE   CURRENT STATE            ERROR     PORTS
+prc0wr09wygoxok8i1inz9emw   traefik_RP.1           ito/edge:ci                                                                                     runnervmdxvd2   Running         Running 12 seconds ago             *:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18443->8443/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp,*:18080->8080/tcp
+izxgw6ord8o4q6ys55eqh4eu9   traefik_docker-api.1   haproxy:3.2.29-alpine@sha256:eb3d4d5e5fa85cdcd6411e6408c059503c4cdfb51482845cd50c4e38a54b69cc   runnervmdxvd2   Running         Running 7 seconds ago              

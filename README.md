@@ -44,9 +44,19 @@ Swarm restored authenticated HTTPS **16.571 seconds** after the test killed the 
 
 Two disposable single-manager Swarms ran these tests using temporary credentials, loopback, isolated client namespaces and a per-run certificate authority. Both used the released edge image. The lab checks startup and selected application paths. Public ACME, production backups and multi-node failover remain operator checks.
 
+### Application recovery on a fresh machine
+
+After deleting the source WordPress and MySQL volumes, a different hosted VM restored the encrypted checkpoint and passed application checks in **162.496 seconds**. The checkpoint was **52.347 seconds** old: exactly one deliberately added later post was lost. The original administrator login and uploaded file worked, and a new authenticated write survived a database/application restart.
+
+[![Actual terminal showing the fresh-machine restore checks and running services](docs/evidence/fresh-machine/fresh-restore.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/fresh-restore.png)
+
+[Before/after browser screenshots and signed proof](docs/evidence/fresh-machine/README.md) · [Successful two-machine run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52309251097) · [Reproduce and interpret the timings](docs/FRESH_MACHINE_RECOVERY.md)
+
+This synthetic lab verifies WordPress/MySQL recovery using v1.1.0 images. Other stateful applications and production backup schedules, retention and key escrow still need equivalent validation.
+
 ### Encrypted volume recovery
 
-The cold backup drill stopped catalog writers, captured **20 volumes**, encrypted their archives with restic and restored matching bytes to a fresh directory in **83.475 seconds**. This covers application files, databases and Passbolt GPG/JWT keys. Application startup from these archives, external secret recovery and off-site recovery remain operator checks.
+The cold backup drill stopped catalog writers, captured **20 volumes**, encrypted their archives with restic and restored matching bytes to a fresh directory in **83.475 seconds**. This covers application files, databases and Passbolt GPG/JWT keys. The separate fresh-machine drill above verifies WordPress/MySQL startup and application behavior. Startup for the remaining applications, external secret recovery and durable off-site recovery remain operator checks.
 
 [![Real terminal capture of all 20 matching restored archives](docs/evidence/v1.1.0/volume-recovery.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/d4efc0a79065489c53ed7a6c5ba43c358f603b3d/docs/evidence/v1.1.0/volume-recovery.png)
 

@@ -1,0 +1,44 @@
+{
+  "commit": "3fa2f3b626fc430dc2c9baef165fff61a8b3d638",
+  "run_id": "52309251097",
+  "source": {
+    "machine_id_sha256": "6b8423bb8be273b6c940ed474eee5e0d8b47f22758f956b16931ccf65bcfb384",
+    "boot_id_sha256": "5c467d0ecc8ac786a58699fc4d37953cfa3f5d55df686245df316ffbf08e8e1f",
+    "swarm_id": "uq8wytako80wztg0f5njciyo2",
+    "image_ids": {
+      "edge": "sha256:9376152aa1c45e71b11aaa19bad73e469ac1aae15f873358b03adc047b310ff6",
+      "wordpress": "sha256:231b655ad698100bde6cf4bc16e77be6c45c87e5a984468c8206070a7fe7ae67"
+    }
+  },
+  "destination": {
+    "machine_id_sha256": "36c720472eecb6096515f5ae88bd4d10a732b660d5a592101f94d940f23f02c6",
+    "boot_id_sha256": "680040fd4643d140a688e8bb2f4cbeec4e0f825ece63f4c42341cbbca7791922",
+    "swarm_id": "ef2m3j4a1u6b7p1d9ouye5u7n",
+    "image_ids": {
+      "edge": "sha256:9376152aa1c45e71b11aaa19bad73e469ac1aae15f873358b03adc047b310ff6",
+      "wordpress": "sha256:231b655ad698100bde6cf4bc16e77be6c45c87e5a984468c8206070a7fe7ae67"
+    }
+  },
+  "checkpoint_at": "2026-12-28T13:55:43.028607+00:00",
+  "incident_at": "2026-12-28T13:56:35.375408+00:00",
+  "verified_at": "2026-12-28T13:59:17.871077+00:00",
+  "rto_seconds": 162.496,
+  "observed_rpo_window_seconds": 52.347,
+  "lab_budgets": {
+    "rto_seconds": 900,
+    "rpo_seconds": 300
+  },
+  "destination_execution_seconds": 99.544,
+  "lost_post_backup_records": 1,
+  "restored_upload_sha256": "cbeeb4c2e5cc7dbf6874815ac1967f44b08ee006c8596c870f2580e1d7a4db8b",
+  "original_login_verified": true,
+  "authenticated_write_http": 201,
+  "post_restore_restart_verified": true,
+  "existing_volume_overwrite_refused": true,
+  "source_volumes_removed": true,
+  "restored_volumes": [
+    "mysql-vol",
+    "awka-wp"
+  ],
+  "scope": "WordPress/MySQL on a separate hosted VM; synthetic state and local TLS"
+}

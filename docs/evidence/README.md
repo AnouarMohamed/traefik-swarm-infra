@@ -6,6 +6,18 @@
 
 Open any screenshot at full resolution. The linked run identifies the exact commit, job and runner. Use `python3 scripts/check_evidence.py --signatures` with Cosign 3 from the repository root to verify the original files. Releases before v0.4.0 have checksums only.
 
+## Fresh-machine application recovery
+
+[Successful run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52309251097) · [Complete signed evidence](fresh-machine/README.md) · [Timing definitions](../FRESH_MACHINE_RECOVERY.md)
+
+WordPress and MySQL recovered on a different hosted VM after deleting the original volumes: **162.496 seconds RTO**, **52.347 seconds checkpoint age**, and **one expected lost post-backup record**. The original login and uploaded-file hash passed; an authenticated new write survived a database/application restart. This is a separate December 28 drill using v1.1.0 images, not part of the historical v1.1.0 release evidence.
+
+[![Source WordPress with the deliberately unprotected later post](fresh-machine/source-wordpress.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/source-wordpress.png)
+
+[![Recovered WordPress with the protected post and new authenticated write](fresh-machine/restored-wordpress.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/restored-wordpress.png)
+
+[![Real terminal showing recovery checks and measured timings](fresh-machine/fresh-restore.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/5e30fd7040f7bde86ce79f85cf57875776b8ee18/docs/evidence/fresh-machine/fresh-restore.png)
+
 ## v1.1.0 · Backend isolation, webhook delivery and encrypted recovery
 
 [Run 51076237373](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/51076237373) · [Signed checksums](v1.1.0/SHA256SUMS) · [Signature bundle](v1.1.0/SHA256SUMS.sigstore.json) · [Release downloads](https://github.com/AnouarMohamed/traefik-swarm-infra/releases/tag/v1.1.0)

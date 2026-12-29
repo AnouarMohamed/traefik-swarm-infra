@@ -60,3 +60,9 @@ Initialize an operator-owned restic repository once, then set RESTIC_REPOSITORY 
 Run scripts/backup-restore.sh FULL_SNAPSHOT_ID NEW_DIRECTORY to restore and verify into a fresh directory. Check SHA256SUMS inside the restored bundle. Import volume archives only into empty replacement volumes on a separate environment. Recreate the original volume mappings, accounts and private runtime secrets before starting the applications. Verify login, existing attachments and decryption of a test Passbolt item before cutover.
 
 The CI volume drill restores every captured archive and compares its SHA-256. It does not yet prove that each restored application can start, nor does it cover a separate backup host. Existing MySQL logical restoration continues to verify all 500 rows independently.
+
+## Verified fresh-machine application restore
+
+The [two-machine drill](FRESH_MACHINE_RECOVERY.md) restores WordPress/MySQL from encrypted cold archives after deleting the source volumes. It verifies original login, uploaded-file bytes, a new authenticated write and persistence after restart. Recovery took 162.496 seconds with a 52.347-second checkpoint window and one expected lost post. [Signed screenshots and reports](evidence/fresh-machine/README.md) record the scope.
+
+Use `scripts/volume-restore.sh CONTEXT BUNDLE VOLUME...` with the pinned GNU tar helper to restore into newly created volumes; it refuses existing volumes. The remaining applications still require their own functional recovery drills, and this temporary CI transfer does not provide production off-site retention.
