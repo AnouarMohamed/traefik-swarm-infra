@@ -38,9 +38,16 @@ def save(path, data):
 
 
 def machine():
-    return {name: hashlib.sha256(Path(path).read_bytes()).hexdigest() for name, path in (
+    identity = {name: hashlib.sha256(Path(path).read_bytes()).hexdigest() for name, path in (
         ("machine_id_sha256", "/etc/machine-id"),
         ("boot_id_sha256", "/proc/sys/kernel/random/boot_id"))}
+    # An OS image may clone /etc/machine-id. Require the VM UUID and boot ID,
+    # rather than treating that image-level identifier as unique to a runner.
+    vm_id = subprocess.check_output(["sudo", "cat", "/sys/class/dmi/id/product_uuid"]).strip()
+    if not re.fullmatch(rb"[0-9a-fA-F-]{36}", vm_id) or vm_id.replace(b"-", b"") == b"0" * 32:
+        raise RuntimeError("A valid VM identity is required")
+    identity["vm_id_sha256"] = hashlib.sha256(vm_id.lower()).hexdigest()
+    return identity
 
 
 def prepare():
@@ -208,7 +215,7 @@ def browser_proof(credentials, prefix, ticket_id):
         page.get_by_text("Protected recovery ticket", exact=True).first.wait_for()
         page.screenshot(path=f"dist/{prefix}-glpi-tickets.png", full_page=True)
         page.goto(ORIGIN + f"/front/ticket.form.php?id={ticket_id}")
-        page.locator("body").filter(has_text="Protected recovery ticket").wait_for()
+        page.get_by_text(re.compile(r"protected-[0-9a-f]{24}")).first.wait_for()
         page.screenshot(path=f"dist/{prefix}-glpi-ticket.png", full_page=True)
         browser.close()
         print("PASS original GLPI browser login and ticket views", flush=True)
@@ -299,7 +306,11 @@ def restore():
     source_report = json.loads((TRANSFER / "source.json").read_text())
     if source_report["commit"] != os.environ["GITHUB_SHA"] or source_report["run_id"] != os.environ["GITHUB_RUN_ID"]:
         raise RuntimeError("Recovery artifact belongs to a different workflow execution")
-    if not source_report["source_volumes_removed"] or machine()["machine_id_sha256"] == source_report["source"]["machine_id_sha256"]:
+    destination_machine = machine()
+    save(Path("dist/fresh-destination-machine.json"), destination_machine)
+    if (not source_report["source_volumes_removed"]
+            or any(destination_machine[key] == source_report["source"][key]
+                   for key in ("vm_id_sha256", "boot_id_sha256"))):
         raise RuntimeError("A different fresh machine and removed source volumes are required")
     run("restic", "check", stdout=subprocess.DEVNULL)
     target = TEMP / "fresh-restored"

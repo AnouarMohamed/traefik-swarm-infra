@@ -134,7 +134,7 @@ def capture():
             page.locator("input#username").fill("admin")
             page.locator("input#password").fill(credentials["portainer"])
             page.get_by_role("button", name="Login", exact=False).click()
-            page.get_by_text("Environments", exact=True).first.wait_for(timeout=60000)
+            page.get_by_text("primary", exact=True).wait_for(timeout=60000)
         except Exception as error:
             fail(page, "portainer", error)
         page.wait_for_timeout(2000)

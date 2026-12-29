@@ -68,7 +68,7 @@ def verify(folder, signatures):
         restored = json.loads((folder / "fresh-restore.json").read_text())
         if (source["commit"] != restored["commit"] or source["run_id"] != restored["run_id"]
                 or source["source"] != restored["source"]
-                or restored["source"]["machine_id_sha256"] == restored["destination"]["machine_id_sha256"]
+                or (folder.name == "fresh-machine" and restored["source"]["machine_id_sha256"] == restored["destination"]["machine_id_sha256"])
                 or restored["source"]["swarm_id"] == restored["destination"]["swarm_id"]
                 or restored["source"]["image_ids"] != restored["destination"]["image_ids"]
                 or not 0 < restored["rto_seconds"] <= restored["lab_budgets"]["rto_seconds"]
@@ -78,8 +78,11 @@ def verify(folder, signatures):
                 or restored["lost_post_backup_records"] != 1
                 or not restored["post_restore_restart_verified"] or restored["authenticated_write_http"] != 201):
             raise ValueError("Recovery reports do not describe a matching fresh-machine application restore")
-        if folder.name == "glpi-recovery" and not restored["attachment_link_verified"]:
-            raise ValueError("GLPI document association was not verified")
+        if folder.name == "glpi-recovery":
+            if (not restored["attachment_link_verified"]
+                    or any(restored["source"][key] == restored["destination"][key]
+                           for key in ("vm_id_sha256", "boot_id_sha256"))):
+                raise ValueError("GLPI attachment or independent VM identity was not verified")
     if service_gallery:
         report = json.loads((folder / "service-gallery.json").read_text())
         applications = json.loads((folder / "applications.json").read_text())

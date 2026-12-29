@@ -10,7 +10,7 @@ The drill stops GLPI and MySQL together. It archives `glpi_glpi-vol` (`/var/glpi
 
 The source resumes and creates one later ticket that is intentionally outside the checkpoint. It captures the real UI, stops services, deletes both original volumes and requires the source endpoint to become unavailable. No source data volume is available to the destination.
 
-The destination must have a different machine identity and Swarm ID and no pre-existing target volumes. It verifies and restores the encrypted archives, recreates runtime secrets and starts the same pinned images without reinstalling GLPI. It must then:
+The destination must have a different VM UUID, boot identity and Swarm ID and no pre-existing target volumes. It verifies and restores the encrypted archives, recreates runtime secrets and starts the same pinned images without reinstalling GLPI. It must then:
 
 1. Accept the original administrator credentials through the API and browser.
 2. Read the original ticket and its document association.
@@ -35,3 +35,5 @@ To reproduce, configure the dedicated CI secret and dispatch **Fresh-machine GLP
 The old template mounted `glpi-vol` at `/var/www/html/glpi`. The pinned image declares `/var/glpi` as its data volume and `/var/www/glpi` as its working directory. This change corrects the named volume mount to `/var/glpi` and disables automatic installation and upgrades so operators control schema changes.
 
 Do not redeploy over an existing installation before locating its actual `/var/glpi` mount using container inspection. It may be an anonymous volume that was absent from the old named-volume archives. Preserve that volume, its matching database and keys; copy a quiesced backup into the replacement named volume and verify a private restore first. An old empty archive from the wrong mount cannot reconstruct missing GLPI data. Earlier gallery claims remain byte-matching archive tests, not application recovery proof.
+
+The reports also record the OS machine ID, but do not use it as the unique runner identity: hosted OS images can clone `/etc/machine-id`. The drill requires distinct hashed DMI VM UUIDs and boot IDs, an inactive destination Swarm and absent destination volumes.
