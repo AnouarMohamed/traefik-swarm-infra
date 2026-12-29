@@ -13,19 +13,15 @@ WORKFLOW = "https://github.com/AnouarMohamed/traefik-swarm-infra/.github/workflo
 
 
 def verify(folder, signatures):
-    recovery = folder.name in {"fresh-machine", "glpi-recovery"}
-    standalone = recovery
-    if not standalone and not re.fullmatch(r"v\d+\.\d+\.\d+", folder.name):
-        raise ValueError(f"Unexpected evidence folder {folder}")
+    recovery = folder.name == "fresh-machine"
+    if not recovery and not re.fullmatch(r"v\d+\.\d+\.\d+", folder.name):
+        raise ValueError(f"Unexpected release folder {folder}")
     stem = "FRESH_RESTORE_SHA256SUMS" if recovery else "SHA256SUMS"
     sums = folder / stem
     bundle = folder / (stem + ".sigstore.json")
-    signed = standalone or tuple(map(int, folder.name[1:].split("."))) >= (0, 4, 0)
-    workflow_refs = {
-        "fresh-machine": "disaster-recovery.yml@refs/heads/verify/recovery/fresh-machine",
-        "glpi-recovery": "glpi-recovery.yml@refs/heads/verify/recovery/glpi",
-    }
-    identity = (WORKFLOW.replace("release.yml", workflow_refs[folder.name]) if standalone
+    signed = recovery or tuple(map(int, folder.name[1:].split("."))) >= (0, 4, 0)
+    identity = (WORKFLOW.replace("release.yml", "disaster-recovery.yml")
+                + "@refs/heads/verify/recovery/fresh-machine" if recovery
                 else f"{WORKFLOW}@refs/tags/{folder.name}")
     if signed and not bundle.is_file():
         raise ValueError(f"Missing signature bundle for {folder.name}")
@@ -43,10 +39,10 @@ def verify(folder, signatures):
         hashes[name] = digest
 
     items = sorted(set(folder.iterdir()) - {sums, bundle})
-    if standalone:
+    if recovery:
         items = [item for item in items if item.name != "README.md"]
         if {item.name for item in items} != set(hashes):
-            raise ValueError("Standalone gallery must contain every signed asset")
+            raise ValueError("Recovery gallery must contain every signed asset")
     gallery = (GALLERY / "README.md").read_text()
     if not items:
         raise ValueError(f"Empty evidence directory {folder}")
@@ -55,7 +51,7 @@ def verify(folder, signatures):
             raise ValueError(f"Missing or invalid release checksum for {item}")
         if item.suffix == ".png" and f"]({item.relative_to(GALLERY)})" not in gallery:
             raise ValueError(f"Screenshot is missing from the gallery: {item}")
-        if not standalone and item.suffix == ".json" and (ROOT / ".git").exists():
+        if not recovery and item.suffix == ".json" and (ROOT / ".git").exists():
             commit = json.loads(item.read_text()).get("commit")
             ref = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{folder.name}^{{commit}}"],
                                  cwd=ROOT, capture_output=True, text=True)
@@ -66,7 +62,7 @@ def verify(folder, signatures):
         restored = json.loads((folder / "fresh-restore.json").read_text())
         if (source["commit"] != restored["commit"] or source["run_id"] != restored["run_id"]
                 or source["source"] != restored["source"]
-                or (folder.name == "fresh-machine" and restored["source"]["machine_id_sha256"] == restored["destination"]["machine_id_sha256"])
+                or restored["source"]["machine_id_sha256"] == restored["destination"]["machine_id_sha256"]
                 or restored["source"]["swarm_id"] == restored["destination"]["swarm_id"]
                 or restored["source"]["image_ids"] != restored["destination"]["image_ids"]
                 or not 0 < restored["rto_seconds"] <= restored["lab_budgets"]["rto_seconds"]
@@ -76,11 +72,6 @@ def verify(folder, signatures):
                 or restored["lost_post_backup_records"] != 1
                 or not restored["post_restore_restart_verified"] or restored["authenticated_write_http"] != 201):
             raise ValueError("Recovery reports do not describe a matching fresh-machine application restore")
-        if folder.name == "glpi-recovery":
-            if (not restored["attachment_link_verified"]
-                    or any(restored["source"][key] == restored["destination"][key]
-                           for key in ("vm_id_sha256", "boot_id_sha256"))):
-                raise ValueError("GLPI attachment or independent VM identity was not verified")
     kind = "recovery" if recovery else "release"
     print(f"PASS  {folder.name}  {len(items)} original {kind} assets")
 
@@ -91,9 +82,8 @@ def main():
     args = parser.parse_args()
     for folder in sorted(GALLERY.glob("v*")):
         verify(folder, args.signatures)
-    for name in ("fresh-machine", "glpi-recovery"):
-        if (GALLERY / name).is_dir():
-            verify(GALLERY / name, args.signatures)
+    if (GALLERY / "fresh-machine").is_dir():
+        verify(GALLERY / "fresh-machine", args.signatures)
 
 
 if __name__ == "__main__":

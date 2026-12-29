@@ -9,6 +9,3 @@ docs/evidence/hardening/** -text
 
 docs/evidence/fresh-machine/** -text
 docs/evidence/fresh-machine/*.log whitespace=-blank-at-eol
-
-docs/evidence/glpi-recovery/** -text
-docs/evidence/glpi-recovery/*.log whitespace=-blank-at-eol

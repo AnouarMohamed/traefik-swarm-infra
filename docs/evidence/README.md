@@ -6,26 +6,6 @@
 
 Open any screenshot at full resolution. The linked run identifies the exact commit, job and runner. Use `python3 scripts/check_evidence.py --signatures` with Cosign 3 from the repository root to verify the original files. Releases before v0.4.0 have checksums only.
 
-## GLPI recovery on a separate VM
-
-[Complete signed GLPI evidence](glpi-recovery/README.md) · [Successful run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52550485952) · [Migration and procedure](../GLPI_RECOVERY.md)
-
-**193.856 seconds recovery**, **46.854 seconds checkpoint age**, and one expected lost ticket. Original login, ticket content, attachment association and bytes, a new authenticated write, and persistence after restart all passed. Both source volumes were deleted; VM UUIDs, boot IDs and Swarm IDs differ.
-
-[![Original GLPI evidence: restarted glpi ticket](glpi-recovery/restarted-glpi-ticket.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restarted-glpi-ticket.png)
-
-[![Original GLPI evidence: restarted glpi tickets](glpi-recovery/restarted-glpi-tickets.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restarted-glpi-tickets.png)
-
-[![Original GLPI evidence: source glpi ticket](glpi-recovery/source-glpi-ticket.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/source-glpi-ticket.png)
-
-[![Original GLPI evidence: source glpi tickets](glpi-recovery/source-glpi-tickets.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/source-glpi-tickets.png)
-
-[![Original GLPI evidence: restored glpi ticket](glpi-recovery/restored-glpi-ticket.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restored-glpi-ticket.png)
-
-[![Original GLPI evidence: restored glpi tickets](glpi-recovery/restored-glpi-tickets.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/restored-glpi-tickets.png)
-
-[![Original GLPI evidence: fresh restore](glpi-recovery/fresh-restore.png)](https://raw.githubusercontent.com/AnouarMohamed/traefik-swarm-infra/989125abdbb030bb801a3e533c224fe89b1f876e/docs/evidence/glpi-recovery/fresh-restore.png)
-
 ## Fresh-machine application recovery
 
 [Successful run](https://github.com/AnouarMohamed/traefik-swarm-infra/actions/runs/52309251097) · [Complete signed evidence](fresh-machine/README.md) · [Timing definitions](../FRESH_MACHINE_RECOVERY.md)
