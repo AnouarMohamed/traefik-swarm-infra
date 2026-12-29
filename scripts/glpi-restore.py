@@ -114,7 +114,7 @@ $_SERVER['argv']=['bin/console','database:install','--no-interaction','--db-host
 require 'bin/console';
 '''
         try:
-            docker("exec", "-i", "--user", "www-data", "--workdir", "/var/www/html/glpi", cid,
+            docker("exec", "-i", "--user", "www-data", "--workdir", "/var/www/glpi", cid,
                    "php", "-r", install, data=json.dumps(credentials).encode())
             password_hash = docker("exec", "-i", cid, "php", "-r",
                                    "echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT);",

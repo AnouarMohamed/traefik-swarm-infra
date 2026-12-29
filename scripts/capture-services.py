@@ -67,8 +67,10 @@ job.scheduleBuild2(0)
         raise RuntimeError("Synthetic Superset account setup failed; private output omitted") from None
     check("pip", "/login", b"jenkins", "probe:" + credentials["edge"], timeout=240)
     user = pwd.getpwuid(os.getuid()).pw_name
-    subprocess.run(["sudo", "ip", "netns", "exec", "proof-client", "runuser", "-u", user, "--preserve-environment", "--",
-                    sys.executable, __file__, "browser"], check=True)
+    browser_env = [f"{name}={os.environ[name]}" for name in
+                   ("RUNNER_TEMP", "GITHUB_SHA", "GITHUB_RUN_ID", "LAB_HTTPS_PORT")]
+    subprocess.run(["sudo", "ip", "netns", "exec", "proof-client", "runuser", "-u", user, "--",
+                    "env", *browser_env, sys.executable, __file__, "browser"], check=True)
     PRIVATE.unlink()
     jenkins = service_container("jenkins-stack_jenkins")
     docker("exec", jenkins, "rm", "/var/jenkins_home/init.groovy.d/gallery.groovy")
@@ -97,6 +99,15 @@ def capture():
             page.route("**/*", route)
             return page, origin
 
+        def fail(page, name, error):
+            diagnostic = str(error)
+            for value in credentials.values():
+                diagnostic = diagnostic.replace(value, "[REDACTED]")
+            for field in page.locator("input[type=password]").all():
+                field.fill("")
+            page.screenshot(path=f"dist/debug-{name}.png", full_page=True)
+            raise RuntimeError(name + " verification failed: " + diagnostic) from None
+
         def snap(page, name, claim):
             page.evaluate("document.fonts.ready")
             page.screenshot(path=f"dist/service-{name}.png", animations="disabled", full_page=True)
@@ -112,8 +123,8 @@ def capture():
             page.wait_for_url(origin + "/**")
             page.goto(origin + "/job/swarm-reference-check/lastBuild/console")
             page.get_by_text("Finished: SUCCESS", exact=False).wait_for(timeout=120000)
-        except Exception:
-            raise RuntimeError("Jenkins authenticated build verification failed; credentials omitted") from None
+        except Exception as error:
+            fail(page, "jenkins", error)
         snap(page, "jenkins", "Authenticated Jenkins console of a real successful shell build")
         page.close()
 
@@ -124,8 +135,8 @@ def capture():
             page.locator("input#password").fill(credentials["portainer"])
             page.get_by_role("button", name="Login", exact=False).click()
             page.get_by_text("Environments", exact=True).first.wait_for(timeout=60000)
-        except Exception:
-            raise RuntimeError("Portainer login failed; credentials omitted") from None
+        except Exception as error:
+            fail(page, "portainer", error)
         page.wait_for_timeout(2000)
         snap(page, "portainer", "Authenticated Portainer environment view through the allowed client address")
         page.close()
@@ -137,8 +148,8 @@ def capture():
             page.locator("#input_password").fill(credentials["mysql"])
             page.locator("#input_go").click()
             page.get_by_text("Database server", exact=False).first.wait_for()
-        except Exception:
-            raise RuntimeError("phpMyAdmin login failed; credentials omitted") from None
+        except Exception as error:
+            fail(page, "phpmyadmin", error)
         snap(page, "phpmyadmin", "Authenticated MySQL server and schema navigation; synthetic lab root account")
         page.close()
 
@@ -155,8 +166,8 @@ def capture():
             page.locator("#password").fill(credentials["superset"])
             page.locator("input[type=submit],button[type=submit]").click()
             page.wait_for_url("**/superset/**")
-        except Exception:
-            raise RuntimeError("Superset login failed; credentials omitted") from None
+        except Exception as error:
+            fail(page, "superset", error)
         snap(page, "superset", "Authenticated Superset workspace; no production data sources configured")
         page.close()
 
