@@ -20,4 +20,3 @@ dist/
 *.tgz
 *.tar.gz
 !docs/evidence/fresh-machine/*.log
-!docs/evidence/glpi-recovery/*.log

@@ -66,7 +66,3 @@ The CI volume drill restores every captured archive and compares its SHA-256. It
 The [two-machine drill](FRESH_MACHINE_RECOVERY.md) restores WordPress/MySQL from encrypted cold archives after deleting the source volumes. It verifies original login, uploaded-file bytes, a new authenticated write and persistence after restart. Recovery took 162.496 seconds with a 52.347-second checkpoint window and one expected lost post. [Signed screenshots and reports](evidence/fresh-machine/README.md) record the scope.
 
 Use `scripts/volume-restore.sh CONTEXT BUNDLE VOLUME...` with the pinned GNU tar helper to restore into newly created volumes; it refuses existing volumes. The remaining applications still require their own functional recovery drills, and this temporary CI transfer does not provide production off-site retention.
-
-## GLPI data mount correction
-
-The current GLPI template mounts `/var/glpi`, the pinned image's persistent data directory. The previous `/var/www/html/glpi` mount did not protect the active GLPI data. Before updating an existing installation, identify and preserve its actual data volume and matching MySQL state; follow the [GLPI migration and recovery procedure](GLPI_RECOVERY.md#existing-deployment-migration). A byte-matching archive of the old wrong mount is not evidence of recoverable GLPI attachments or configuration.
