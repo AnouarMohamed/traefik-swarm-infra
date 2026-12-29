@@ -119,8 +119,11 @@ require 'bin/console';
             password_hash = docker("exec", "-i", cid, "php", "-r",
                                    "echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT);",
                                    data=credentials["admin"].encode())
-        except RuntimeError:
-            raise RuntimeError("GLPI installation failed; private console output omitted") from None
+        except RuntimeError as error:
+            diagnostic = str(error)
+            for value in credentials.values():
+                diagnostic = diagnostic.replace(value, "[REDACTED]")
+            raise RuntimeError("GLPI installation failed: " + diagnostic) from None
         if not re.fullmatch(r"[a-zA-Z0-9$./]+", password_hash):
             raise RuntimeError("Unexpected password hash encoding")
         sql("USE glpi; UPDATE glpi_users SET name='recoveryadmin', password='" + password_hash

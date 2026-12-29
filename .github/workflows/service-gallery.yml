@@ -1,0 +1,68 @@
+name: Live service screenshot gallery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'verify/recovery/glpi']
+    paths:
+      - .github/workflows/service-gallery.yml
+      - scripts/capture-services.py
+concurrency:
+  group: service-gallery-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  LAB_HTTP_PORT: '18080'
+  LAB_HTTPS_PORT: '18443'
+  USE_CANDIDATES: 'true'
+defaults:
+  run:
+    shell: bash
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare browser and released images
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends apache2-utils
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.56.0
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          for kind in edge wordpress superset; do
+            ref=$(cat "docs/evidence/v1.1.0/$kind.digest.txt")
+            docker pull "$ref"
+            docker tag "$ref" "ito/$kind:ci"
+          done
+      - name: Deploy and verify the real catalog
+        run: |
+          mkdir -p dist
+          scripts/smoke.sh catalog | tee dist/integration-smoke.log
+          python3 scripts/applications.py | tee dist/applications.txt
+      - name: Capture authenticated service views
+        run: python3 scripts/capture-services.py | tee dist/service-gallery.txt
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Sign original screenshots and supporting reports
+        run: |
+          cd dist
+          sha256sum *.png *.json *.txt *.log > SERVICE_GALLERY_SHA256SUMS
+          cosign sign-blob --yes --bundle SERVICE_GALLERY_SHA256SUMS.sigstore.json SERVICE_GALLERY_SHA256SUMS
+          cosign verify-blob --bundle SERVICE_GALLERY_SHA256SUMS.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com SERVICE_GALLERY_SHA256SUMS
+          sha256sum --check --strict SERVICE_GALLERY_SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: live-service-gallery
+          path: dist/
+          if-no-files-found: error
