@@ -1,4 +1,4 @@
-FROM wordpress:7.2.0-php8.4-apache@sha256:00612fa4596cd40e43a7f193c72286bb78019f175f37c00d7ed41be40c0454f3
+FROM wordpress:7.2.0-php8.4-apache@sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311
 
 COPY custom.ini $PHP_INI_DIR/conf.d/
 # Remove compiler headers and their dependent development tools from the PHP runtime.
